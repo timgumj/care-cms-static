@@ -1,0 +1,63 @@
+name: Care CMS checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, dom, fileinfo, gd, mbstring, openssl, zip
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist --no-plugins --no-scripts
+      - run: composer check-platform-reqs
+      - run: composer audit --locked
+      - run: php tools/check-distribution.php
+      - run: php tools/lint.php
+      - run: composer test
+      - run: php tests/http.php
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: npm ci && npm audit --audit-level=low && npm run build:assets
+      - run: php tests/hosting.php
+  browser:
+    name: Browser and Svelte integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, mbstring, openssl, zip
+          coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: composer install --no-interaction --prefer-dist --no-plugins --no-scripts
+      - run: npm ci && npm audit --audit-level=low
+      - run: npx playwright install --with-deps chromium
+      - run: npm ci && npm audit --audit-level=low && npm run build
+        working-directory: examples/svelte-frontend
+      - run: npm test

@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+namespace CareFile;
+
+/** Give changed assets a new URL so browsers cannot retain an older release. */
+final class Assets
+{
+    private static array $versions=[];
+
+    public static function siteVersion(array $site): string
+    {
+        $urls=['/assets/site-runtime.js'];$seen=[];
+        foreach($site['pages'] as $page){
+            $id=$page['template']??null;
+            if($id===null||isset($seen[$id]))continue;
+            $seen[$id]=true;
+            $template=SitePackage::resolvedTemplate($page,$site);
+            $urls=[...$urls,...$template['styles'],...$template['scripts'],...($template['fontPreloads']??[])];
+        }
+        $urls=array_values(array_unique($urls));sort($urls);
+        return hash('sha256',implode("\n",array_map(self::url(...),$urls)));
+    }
+
+    public static function url(string $url): string
+    {
+        $parts=parse_url($url);
+        if($parts===false||isset($parts['host'])||isset($parts['scheme']))return $url;
+        $path=$parts['path']??'';
+        if(!preg_match('~^/(theme|assets)/[a-zA-Z0-9_./-]+$~D',$path)||str_contains($path,'..'))return $url;
+        if(str_starts_with($path,'/theme/')){
+            $root=getenv('CARE_THEME_MEDIA_ROOT');
+            $file=$root?rtrim($root,'/\\').substr($path,6):'';
+        }else{
+            $relative=substr($path,8);
+            $file=in_array($relative,['file-admin.css','file-site.css','file-announcements.js'],true)
+                ? dirname(__DIR__).'/public/'.$relative
+                : dirname(__DIR__,2).'/public/assets/'.$relative;
+            if(!is_file($file)&&!str_contains($relative,'/'))$file=dirname(__DIR__).'/public/'.$relative;
+        }
+        if($file===''||!is_file($file))return $url;
+        self::$versions[$file]??=substr(hash_file('sha256',$file),0,16);
+        parse_str($parts['query']??'',$query);
+        $query['v']=self::$versions[$file];
+        return $path.'?'.http_build_query($query,'','&',PHP_QUERY_RFC3986)
+            .(isset($parts['fragment'])?'#'.$parts['fragment']:'');
+    }
+}

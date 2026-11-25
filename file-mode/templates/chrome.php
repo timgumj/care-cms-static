@@ -1,0 +1,110 @@
+<?php
+use CareFile\Renderer as View;
+
+$active = $active ?? $view;
+$admin = ($_SESSION['userRole'] ?? '') === 'admin';
+$packageSite = isset($site['packageVersion']);
+$homepageUrl = $packageSite ? \CareFile\SitePackage::frontend().'/' : '/';
+$newPage = '/manage/new/?kind=page';
+$newArticle = '/manage/new/?kind=article';
+$groups = [
+    [$t('Content','Inhalte'), [
+        ['dashboard',$t('Dashboard','Übersicht'),'nav-dashboard','/manage/'],
+        ['pages',$t('Pages','Seiten'),'nav-pages','/manage/pages/',[
+            [$t('All pages','Alle Seiten'),'/manage/pages/'],[$t('Add page','Seite hinzufügen'),$newPage]
+        ]],
+        ['articles',$t('Articles','Artikel'),'nav-articles','/manage/articles/',[
+            [$t('All articles','Alle Artikel'),'/manage/articles/'],[$t('Add article','Artikel hinzufügen'),$newArticle]
+        ]],
+        ['media',$t('Media','Medien'),'nav-media','/manage/library/',[[$t('Library','Mediathek'),'/manage/library/'],[$t('Add files','Dateien hinzufügen'),'/manage/library/#media-upload']]],
+        ['announcements',$t('Announcements','Ankündigungen'),'nav-announcements','/manage/announcements/'],
+        ['support','Support','info','/manage/support/'],
+        ['trash',$t('Trash','Papierkorb'),'nav-trash','/manage/trash/'],
+    ]],
+    [$t('Practice','Praxis'), [
+        ['booking',$t('Booking settings','Terminbuchung'),'nav-appointments','/manage/booking/'],
+    ]],
+    ['Website', [
+        ['design','Design','nav-design','/manage/design/'],
+        ['menus',$t('Navigation menus','Menüs'),'nav-navigation','/manage/menus/'],
+        ['integrations',$t('Integrations','Integrationen'),'nav-integrations','/manage/integrations/'],
+    ]],
+    [$t('Administration','Verwaltung'), [
+        ['accounts',$t('Accounts','Konten'),'nav-users','/manage/accounts/'],
+        ['security',$t('Security','Sicherheit'),'lock','/manage/security/'],
+        ['settings',$t('Settings','Einstellungen'),'nav-settings','/manage/settings/general/',[
+            [$t('General','Allgemein'),'/manage/settings/general/'],[$t('Favicon / Website icon','Favicon / Website-Icon'),'/manage/settings/icon/'],[$t('Writing','Schreiben'),'/manage/settings/writing/'],[$t('Reading','Lesen'),'/manage/settings/reading/'],[$t('Add-ons','Erweiterungen'),'/manage/settings/add-ons/']
+        ]],
+        ['email',$t('Email','E-Mail'),'email','/manage/email/'],
+        ['releases',$t('Published releases','Veröffentlichungen'),'download','/manage/releases/'],
+        ['cache','Cache','nav-cache','/manage/cache/'],
+    ]],
+];
+?>
+<nav class="cms-toolbar" aria-label="<?= $t('Website administration','Website-Verwaltung') ?>">
+  <div class="cms-toolbar-left">
+    <button type="button" class="cms-mobile-sidebar-toggle" data-cms-sidebar-toggle aria-controls="cms-admin-sidebar" aria-expanded="false" aria-label="<?= $t('Navigation','Navigation') ?>"><?= studioIcon('menu') ?></button>
+    <div class="cms-toolbar-brand"><span class="cms-mark" aria-hidden="true">C</span><span>Care Studio</span></div>
+    <a href="<?= View::escape($homepageUrl) ?>" target="_blank" rel="noopener noreferrer"><?= studioIcon('arrow-up-right') ?><span><?= $t('Visit site','Website ansehen') ?></span></a>
+    <details class="cms-toolbar-dropdown">
+      <summary><?= studioIcon('plus') ?><?= $t('New','Neu') ?><span class="cms-chevron"><?= studioIcon('chevron-down') ?></span></summary>
+      <div class="cms-toolbar-dropdown-panel">
+        <a href="<?= $newPage ?>"><?= $t('Page','Seite') ?></a>
+        <a href="<?= $newArticle ?>"><?= $t('Article','Artikel') ?></a>
+        <a href="/manage/library/"><?= $t('Media','Medien') ?></a>
+      </div>
+    </details>
+    <?php if ($admin): ?><a class="cms-toolbar-secondary" href="/manage/booking/"><?= studioIcon('calendar') ?><span><?= $t('Booking','Termine') ?></span></a><?php endif ?>
+  </div>
+  <div class="cms-toolbar-right">
+    <div class="cms-toolbar-languages">
+      <?php foreach (['de','en'] as $locale): ?>
+      <a href="?<?= View::escape(http_build_query(array_merge($languageQuery,['_locale'=>$locale]))) ?>" lang="<?= $locale ?>"<?= $language===$locale?' aria-current="true"':'' ?>><?= strtoupper($locale) ?></a>
+      <?php endforeach ?>
+    </div>
+    <?php $accountId = $_SESSION['accountId']; $accountName = $_SESSION['displayName']; $accountAdmin = $admin; require __DIR__.'/account-menu.php'; ?>
+  </div>
+</nav>
+<aside class="cms-custom-sidebar" id="cms-admin-sidebar">
+  <div class="cms-sidebar-brand"><span class="cms-brand-square">C</span><span>Care CMS</span></div>
+  <nav class="cms-sidebar-nav" aria-label="<?= $t('Main administration navigation','Hauptnavigation Verwaltung') ?>">
+    <?php foreach ($groups as [$group,$groupItems]): ?>
+    <div class="cms-sidebar-group"><span class="cms-sidebar-label"><?= View::escape($group) ?></span>
+      <?php foreach ($groupItems as $navItem):
+        [$key,$label,$icon,$href] = $navItem;
+        if (!$admin && in_array($key,['booking','design','menus','integrations','accounts','settings','email','releases','cache'],true)) continue;
+        $children = $navItem[4] ?? [];
+        $selected = $key === $active;
+        $name = View::escape($label);
+      ?>
+      <div class="cms-sidebar-item<?= $selected?' is-active':'' ?><?= $selected && $children?' is-inline-open':'' ?>"<?= $children?' data-sidebar-parent':'' ?>>
+        <div class="cms-sidebar-item-row">
+          <?php if ($href === null): ?>
+          <span class="cms-sidebar-link file-sidebar-pending" title="<?= $name ?> · <?= $t('Not yet available in the file-based pilot','Im dateibasierten Pilotprojekt noch nicht verfügbar') ?>" aria-disabled="true"><?= studioIcon($icon) ?><span><?= $name ?></span></span>
+          <?php else: ?>
+          <a class="cms-sidebar-link<?= $selected?' is-active':'' ?>" href="<?= View::escape($href) ?>" title="<?= $name ?>"<?= $selected?' aria-current="page"':'' ?>><?= studioIcon($icon) ?><span><?= $name ?></span></a>
+          <?php endif ?>
+          <?php if ($children): ?>
+          <button type="button" data-submenu-toggle aria-controls="cms-sub-<?= $key ?>" aria-expanded="<?= $selected?'true':'false' ?>" aria-label="<?= $name ?> <?= $t('shortcuts','Verknüpfungen') ?>"><?= studioIcon('chevron-down') ?></button>
+          <?php endif ?>
+        </div>
+        <?php if ($children): ?>
+        <ul class="cms-sidebar-submenu" id="cms-sub-<?= $key ?>" aria-label="<?= $name ?>">
+          <?php foreach ($children as [$child,$link]): ?><li><a href="<?= View::escape($link) ?>"><?= View::escape($child) ?></a></li><?php endforeach ?>
+        </ul>
+        <?php endif ?>
+      </div>
+      <?php endforeach ?>
+    </div>
+    <?php endforeach ?>
+  </nav>
+  <div class="cms-sidebar-footer">
+    <button type="button" class="cms-sidebar-collapse" data-sidebar-collapse
+        data-collapse-label="<?= $t('Collapse navigation','Navigation einklappen') ?>"
+        data-expand-label="<?= $t('Expand navigation','Navigation ausklappen') ?>" aria-expanded="true">
+      <span class="cms-sidebar-collapse-icon"><?= studioIcon('arrow-left') ?></span><span class="cms-sidebar-collapse-label"><?= $t('Collapse menu','Menü einklappen') ?></span>
+    </button>
+    <div class="cms-sidebar-bottom"><span>Care CMS</span></div>
+  </div>
+</aside>
+

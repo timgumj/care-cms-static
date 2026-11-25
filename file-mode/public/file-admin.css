@@ -1,0 +1,175 @@
+/* The shared Care Studio styles are loaded in head.php. These rules adapt their layout to the file-mode views. */
+body.studio-auth.cms-workspace.cms-has-toolbar.file-workspace{padding-top:var(--care-toolbar-height,60px)!important}
+body.file-workspace .cms-custom-sidebar{top:var(--care-toolbar-height,60px);height:calc(100dvh - var(--care-toolbar-height,60px))}
+body.file-workspace .file-workspace-content{padding-top:32px!important}
+body.file-workspace .file-content-list{padding-top:0!important}
+body.file-workspace .file-list-search{padding-top:26px}
+.file-workspace-content {
+    box-sizing: border-box;
+    margin-inline-start: var(--cms-sidebar);
+    padding: 18px clamp(18px, 3vw, 42px) 36px;
+    min-width: 0;
+}
+.file-workspace-content :is(#booking,#releases) { scroll-margin-top: 78px; }
+.file-workspace .file-avatar { display: inline-grid; place-items: center; background: #292929; color: #fff; }
+.file-account-menu { margin: 0; }
+.file-account-menu button {
+    display: block;
+    width: 100%;
+    text-align: start;
+    font: inherit;
+    padding: 8px 12px;
+    cursor: pointer;
+    background: #fff;
+    border: 0;
+    color: #222;
+}
+.file-account-menu button:hover, .file-account-menu button:focus-visible { background: #eee; }
+.file-sidebar-pending { flex: 1; opacity: .72; cursor: default; }
+.file-workspace .cms-sidebar-link.file-sidebar-pending:not(.is-active):hover { background: transparent !important; color: inherit !important; }
+
+.file-editor h1 { margin: 0 0 12px; font-size: 26px; }
+.file-editor-title label { display: grid; gap: 6px; max-width: 100%; font-weight: 650; }
+.file-editor-title input { padding: 8px 12px; border: 1px solid #bbb; font: inherit; font-size: 20px; background: #fff; color: #111; }
+.file-editor .pm-editor-field { margin-top: 12px; }
+.file-editor .pm-editor-field textarea { box-sizing: border-box; width: 100%; }
+.file-editor-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pm-editor-workspace-ready .file-editor-actions { display: none; }
+.file-editor [data-save-action="publishStatic"] { background: #111; color: #fff; }
+
+.file-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 185px),1fr));
+    gap: 12px;
+    list-style: none;
+    margin: 18px 0;
+    padding: 0;
+}
+.file-media-grid a { display: grid; border: 1px solid var(--studio-line,#ddd); color: inherit; text-decoration: none; background: #fff; }
+.file-media-grid a:hover { border-color: #111; }
+.file-media-grid a span { padding: 8px 12px; }
+.file-media-grid img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+@media (min-width: 1280px) { .file-media-grid { grid-template-columns: repeat(6,minmax(0,1fr)); } }
+.file-media-details { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 20px; align-items: start; }
+.file-media-details > img { display: block; width: 100%; max-height: 72vh; object-fit: contain; background: #f5f5f5; }
+.file-language-columns { display: grid; gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.file-announcement-form { max-width: none !important; }
+.file-language-columns fieldset { margin: 0; min-width: 0; }
+.cms-settings .file-check { display: flex; align-items: center; gap: 10px; }
+.cms-settings .file-check input { width: 18px; height: 18px; margin: 0; flex: none; }
+.file-ticket-message { border-bottom: 1px solid #ddd; padding: 12px 0; }
+.file-ticket-message p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.file-trash-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: start; gap: 12px; padding-block: 12px; border-bottom: 1px solid #ddd; }
+.file-trash-row h2 { margin-top: 0; }
+.file-row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 3px 0; font-size: 13px; }
+.file-row-actions form { margin: 0; }
+.file-row-actions button { font: inherit; background: none; border: 0; padding: 0; color: #222; cursor: pointer; text-decoration: underline; }
+.file-quick-edit summary { cursor: pointer; list-style: none; text-decoration: underline; }
+.file-quick-edit[open] { flex: 1 0 100%; }
+.file-quick-edit form { margin-block: 8px; }
+.file-list-size { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 16px; }
+.file-list-size select { padding: 4px 14px 4px 6px; }
+:root { --file-accent: #E2F755; }
+.file-workspace :is(.cms-solid-button,.submit,[data-save-action="publishStatic"]), .studio-auth .auth-card .submit {
+    background: var(--file-accent) !important; border-color: #171717 !important; color: #171717 !important;
+}
+.file-workspace :is(.cms-solid-button,.submit,[data-save-action="publishStatic"]):hover, .studio-auth .auth-card .submit:hover { background: #eaf986 !important; }
+.file-content-actions > * + * { border-inline-start: 1px solid #bbb; padding-inline-start: 8px; }
+.file-content-actions > .file-quick-edit[open] { border: 0; padding-inline-start: 0; }
+@media (hover: hover) {
+    .cms-content-table tbody tr:not(:first-child):not(:hover):not(:focus-within):not(:has(.file-quick-edit[open])) .file-content-actions { opacity: 0; }
+}
+.file-menu-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 20px 0 28px; }
+.file-menu-toolbar .menu-language-tabs { margin: 0; }
+.file-menu-toolbar .submit { padding: 10px 18px; cursor: pointer; }
+.file-workspace .media-library .media-primary { background: var(--file-accent); color: #171717; border-color: #171717; }
+.file-workspace .media-library .media-primary:hover { background: #eaf986; color: #171717; }
+.file-workspace .media-library :is([data-view][aria-pressed=true],[data-bulk-toggle][aria-pressed=true]),
+.file-workspace .pm-builder-toolbar button[aria-pressed=true] { background: var(--file-accent); color: #171717; }
+.file-workspace .users-admin { max-width: 1000px; margin-inline: auto; }
+.file-content-list { padding: 0 0 30px; }
+.file-list-search { display: flex; align-items: center; gap: 8px; background: #111; padding: 0 30px 24px; color: #aaa; }
+.file-list-search input { width: min(300px,85%); min-height: 34px; padding: 6px 12px; font: inherit; border: 1px solid #ddd; }
+.file-content-table-wrap { padding: 40px 30px 0; }
+.file-content-list-head, .file-content-list-head > div { display: flex; align-items: center; gap: 12px; }
+.file-content-list-head { justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; }
+.file-content-list-head h1 { margin: 0; font-size: 18px; font-weight: 550; }
+.file-content-list-head details { position: relative; }
+.file-content-list-head summary { cursor: pointer; padding: 9px 12px; border: 1px solid #ddd; }
+.file-content-list-head details > :is(div,form) { position: absolute; z-index: 5; right: 0; min-width: 185px; background: white; border: 1px solid #ccc; padding: 12px; display: grid; gap: 8px; }
+.file-content-list-head details label, .file-content-list-head details select { display: block; width: 100%; }
+.file-content-datagrid { width: 100%; min-width: 745px; border: 1px solid #ccc; }
+.file-content-datagrid th:first-child { width: 48%; }
+.file-content-datagrid th { padding: 22px 14px; white-space: nowrap; }
+.file-content-datagrid th[aria-sort] { border-bottom: 2px solid #111; }
+.file-content-datagrid th a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.file-content-datagrid td { height: 68px; padding: 9px 14px; }
+.file-content-datagrid tbody tr:nth-child(even) { background: #f7f7f7; }
+.file-content-datagrid .care-content-actions { align-items: center; white-space: nowrap; }
+.file-content-datagrid .care-content-actions form { border-inline-start: 1px solid #aaa; }
+.file-content-datagrid .care-content-actions button { background: none; color: #333; border: 0; padding: 0 8px; cursor: pointer; font: inherit; }
+.file-content-datagrid .care-content-actions button:hover { text-decoration: underline; }
+.file-publish-switch { display: inline-flex; padding: 2px; cursor: pointer; background: #fff; border: 1px solid #111; width: 33px; height: 18px; }
+.file-publish-switch::after { content: ''; display: block; height: 12px; width: 12px; background: #111; }
+.file-publish-switch[aria-checked=true] { justify-content: end; background: #111; }
+.file-publish-switch[aria-checked=true]::after { background: #fff; }
+.file-content-datagrid td:nth-child(3), .file-content-datagrid th:nth-child(3) { text-align: center; }
+.file-editor.pm-ready { padding: 5px 10px 0; }
+body.pm-editor-workspace-ready .file-editor { padding: 5px 10px 0; }
+body.pm-editor-workspace-ready .file-editor > h1 { position: absolute; clip-path: inset(50%); }
+body.pm-editor-workspace-ready .file-editor .pm-editor-field { margin-top: 0; }
+.menu-editor .menu-item-fields { column-gap: 24px; }
+.menu-editor .menu-item-fields .menu-item-destination { grid-column: auto; grid-row: 1; grid-column-start: 2; }
+.menu-editor .file-menu-type { grid-column: 1/-1; }
+.menu-editor .menu-item-bar [data-menu-details] { display: flex; align-items: center; gap: 10px; }
+.menu-editor .menu-item-bar [data-menu-details]>span:first-child { display: inline-flex; margin: 0; }
+@media (max-width: 650px) {
+    .menu-editor .menu-item-fields .menu-item-destination { grid-row: auto; grid-column: auto; }
+    .menu-editor .file-menu-type { grid-column: auto; }
+}
+@media (max-width: 991px) {
+    .file-workspace-content { margin-inline-start: 0; padding: 18px 16px 28px; }
+    .file-workspace .cms-toolbar { flex-wrap: nowrap; height: 50px; min-height: 0; padding: 0 8px; }
+    .file-workspace .cms-toolbar .cms-toolbar-secondary { display: none; }
+    body.studio-auth.cms-workspace.cms-has-toolbar.file-workspace { padding-top:var(--care-toolbar-height,50px)!important; }
+    .file-workspace.cms-workspace .cms-toolbar .cms-mobile-sidebar-toggle {
+        position: static;
+        margin: 0;
+        padding: 0 8px;
+        background: transparent;
+        color: #fff;
+        border: 0;
+        cursor: pointer;
+    }
+}
+@media (max-width: 700px) {
+    .file-language-columns, .file-trash-row, .file-media-details { grid-template-columns: 1fr; }
+}
+
+
+
+/* Keep the Care CMS credit at the viewport bottom on short admin pages. */
+body.file-workspace .file-workspace-content:has(.cms-workspace-footer){display:flex;flex-direction:column;min-height:calc(100dvh - var(--care-toolbar-height,60px))}
+body.file-workspace .file-workspace-content>.cms-dashboard{display:flex;flex-direction:column;flex:1;min-width:0}
+body.file-workspace .cms-workspace-footer{margin-top:auto;padding-top:24px;flex-shrink:0}
+body.file-workspace .cms-sidebar-footer{margin-top:auto}
+
+/* Minimum text size for visual-editor labels and tooltips. */
+body.file-workspace .gjs-field-unit{font-size:12px!important}
+body.file-workspace .gjs-sm-field .gjs-sm-unit,body.file-workspace .gjs-clm-field .gjs-sm-unit,body.file-workspace .gjs-clm-select .gjs-sm-unit{font-size:12px!important}
+body.file-workspace .gjs-block{font-size:12px!important}
+body.file-workspace .gjs-block-label{font-size:12px!important}
+body.file-workspace .gjs-clm-sel-id{font-size:max(12px,.9em)!important}
+body.file-workspace .gjs-clm-tags #gjs-clm-checkbox{font-size:12px!important}
+body.file-workspace .gjs-am-dimensions{font-size:12px!important}
+body.file-workspace .sp-dd{font-size:12px!important}
+body.file-workspace .sp-cancel{font-size:12px!important}
+body.studio-auth small{font-size:max(12px,.875em)}
+
+/* Direct toolbar links and the New summary fill the same vertical track. */
+body.file-workspace .cms-toolbar-left{align-items:stretch}
+body.file-workspace .cms-toolbar-left>.cms-toolbar-dropdown{height:100%;align-self:stretch}
+body.file-workspace .cms-toolbar-left>a,
+body.file-workspace .cms-toolbar-left>.cms-toolbar-dropdown>summary{display:flex;align-items:center;height:100%;min-height:0;padding-block:0;margin-block:0;line-height:1.2}
+body.file-workspace .cms-toolbar-left>a>span,
+body.file-workspace .cms-toolbar-left>.cms-toolbar-dropdown>summary>.cms-chevron{display:inline-flex;align-items:center;line-height:inherit}

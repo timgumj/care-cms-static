@@ -1,0 +1,33 @@
+<?php
+declare(strict_types=1);
+
+require dirname(__DIR__,2).'/vendor/autoload.php';
+require __DIR__.'/Renderer.php';
+require __DIR__.'/Store.php';
+require __DIR__.'/GoogleSheets.php';
+require __DIR__.'/SiteOptions.php';
+require __DIR__.'/OriginalView.php';
+require __DIR__.'/FileMedia.php';
+require __DIR__.'/SitePackage.php';
+require __DIR__.'/SharedChrome.php';
+require __DIR__.'/Assets.php';
+require __DIR__.'/Sections.php';
+require __DIR__.'/EmbedPolicy.php';
+require __DIR__.'/Consent.php';
+require __DIR__.'/Seo.php';
+require __DIR__.'/SiteIcon.php';
+require_once __DIR__.'/MediaRoutes.php';
+require __DIR__.'/SitePublisher.php';
+require_once __DIR__.'/ImageDelivery.php';
+require __DIR__.'/Hosting.php';
+require_once __DIR__.'/StoragePolicy.php';
+require __DIR__.'/AccountSecurity.php';
+require __DIR__.'/SecureBackup.php';
+require __DIR__.'/SecurityStatus.php';
+\CareFile\Hosting::load();
+
+function careFileStore(): \CareFile\Store
+{
+    return new \CareFile\Store(getenv('CARE_FILE_ROOT') ?: dirname(__DIR__).'/var');
+}
+

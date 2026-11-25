@@ -1,0 +1,16 @@
+{% extends 'admin/auth_base.html.twig' %}
+{% set en = app.request.locale starts with 'en' %}
+{% block content %}
+<section class="cms-settings">
+<p><a href="{{ path('admin_content_link',{kind:kind,action:'index'}) }}">{{ en ? 'Back to list' : 'Zurück zur Liste' }}</a></p>
+<h1>{{ en ? 'Quick edit' : 'Schnellbearbeitung' }}</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form class="cms-settings-form" method="post">
+<input type="hidden" name="_token" value="{{ csrf_token('quick_edit_' ~ page.id) }}">
+<input type="hidden" name="version" value="{{ page.version }}">
+<label>{{ en ? 'Title' : 'Titel' }}<input name="title" value="{{ page.title }}" maxlength="255" required></label>
+<label>{{ en ? 'Description' : 'Beschreibung' }}<textarea name="description" maxlength="180" rows="3">{{ page.description }}</textarea></label>
+<button class="submit">{{ en ? 'Save changes' : 'Änderungen speichern' }}</button>
+</form>
+</section>
+{% endblock %}

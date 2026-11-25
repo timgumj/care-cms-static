@@ -1,0 +1,99 @@
+{% extends 'admin/auth_base.html.twig' %}
+{% block title %}Care Studio · {{ 'Media library'|trans }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/assets/media-library.css?v=16"><script src="/assets/media-library.js?v=5" defer></script>{% endblock %}
+{% block content %}
+{% set en = app.request.locale starts with 'en' %}
+{% set types = {image: en ? 'Images' : 'Bilder', video: 'Videos', pdf: 'PDF', spreadsheet: en ? 'Spreadsheets' : 'Tabellen'} %}
+<section class="media-library" data-media-library data-ui-locale="{{ app.request.locale }}"
+    data-list-url="{{ path('admin_media_files') }}" data-upload-url="{{ path('admin_media_upload') }}"
+    data-details-url="{{ path('admin_media_details') }}" data-download-url="{{ path('admin_media_download') }}"
+    data-bulk-url="{{ path('admin_media_bulk') }}" data-token="{{ csrf_token('editor_upload') }}">
+  <header class="media-heading">
+    <h1>{{ 'Media library'|trans }}</h1>
+    <button class="media-primary" type="button" data-open-upload>{% include 'admin/_icon.html.twig' with {name:'plus'} %}{{ en ? 'Add files' : 'Dateien hinzufügen' }}</button>
+  </header>
+  <form data-media-upload id="media-upload" class="media-upload" hidden>
+    <label for="media-files">{{ en ? 'Choose files' : 'Dateien auswählen' }}</label>
+    <input id="media-files" name="files[]" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf,.csv,.xlsx,.ods" multiple required>
+    <p>{{ en ? 'Up to 10 files per upload. Images up to 25 MB are resized to a maximum of 1,920 px. PDF, MP4, WebM, CSV, XLSX and ODS files up to 25 MB are stored privately. Your server may have lower limits.' : 'Bis zu 10 Dateien pro Upload. Bilder bis 25 MB werden auf max. 1.920 px verkleinert. PDF, MP4, WebM, CSV, XLSX und ODS bis 25 MB werden privat gespeichert. Der Server kann niedrigere Limits vorgeben.' }}</p>
+    <button class="media-primary" type="submit">{{ en ? 'Upload files' : 'Dateien hochladen' }}</button>
+    <button type="button" data-close-upload>{{ en ? 'Cancel' : 'Abbrechen' }}</button>
+  </form>
+  <div class="media-filters" role="group" aria-label="{{ en ? 'Filter media' : 'Medien filtern' }}">
+    <div class="media-view-switch" role="group" aria-label="{{ en ? 'View' : 'Ansicht' }}">
+      <button type="button" data-view="list" aria-pressed="false" title="{{ en ? 'List view' : 'Listenansicht' }}" aria-label="{{ en ? 'List view' : 'Listenansicht' }}">{% include 'admin/_icon.html.twig' with {name:'list'} %}</button>
+      <button type="button" data-view="grid" aria-pressed="true" title="{{ en ? 'Grid view' : 'Rasteransicht' }}" aria-label="{{ en ? 'Grid view' : 'Rasteransicht' }}">{% include 'admin/_icon.html.twig' with {name:'grid'} %}</button>
+    </div>
+    <select data-media-type aria-label="{{ en ? 'File type' : 'Dateityp' }}">
+      <option value="">{{ en ? 'All file types' : 'Alle Dateitypen' }}</option>
+      {% for key, label in types %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+    </select>
+    <select data-media-date aria-label="{{ en ? 'File date' : 'Dateidatum' }}"><option value="">{{ en ? 'All dates' : 'Alle Daten' }}</option></select>
+    <select data-media-size aria-label="{{ en ? 'File size' : 'Dateigröße' }}">
+      <option value="">{{ en ? 'Any file size' : 'Alle Dateigrößen' }}</option>
+      <option value="small">&lt; 500 KB</option><option value="medium">500 KB – 2 MB</option><option value="large">&gt; 2 MB</option>
+    </select>
+    <select data-media-dimensions aria-label="{{ en ? 'Image dimensions' : 'Bildabmessungen' }}">
+      <option value="">{{ en ? 'Any dimensions' : 'Alle Bildabmessungen' }}</option>
+      <option value="under">&lt; 1,920 px</option><option value="over">≥ 1,920 px</option>
+    </select>
+    <button type="button" data-bulk-toggle aria-pressed="false">{{ en ? 'Bulk select' : 'Mehrfachauswahl' }}</button>
+    <input type="search" data-media-search autocomplete="off" aria-label="{{ en ? 'Search media' : 'Medien suchen' }}" placeholder="{{ en ? 'Search media' : 'Medien suchen' }}">
+  </div>
+  <div class="media-bulk" data-bulk-controls hidden>
+    <span data-selection-count></span>
+    <button type="button" data-select-visible>{{ en ? 'Select visible' : 'Sichtbare auswählen' }}</button>
+    <button type="button" data-operation="download">{{ en ? 'Download ZIP' : 'ZIP herunterladen' }}</button>
+    <button type="button" data-operation="optimize">{{ en ? 'Optimize images' : 'Bilder optimieren' }}</button>
+    {% if is_granted('ROLE_ADMIN') %}<button type="button" data-operation="delete" class="media-danger">{{ en ? 'Delete' : 'Löschen' }}</button>{% endif %}
+  </div>
+  <p class="media-status" data-media-status role="status" aria-live="polite"></p>
+  <div class="media-grid" data-media-grid></div>
+  <button class="media-more" type="button" data-media-more hidden>{{ en ? 'Show more files' : 'Mehr Dateien anzeigen' }}</button>
+
+  <dialog class="media-details" aria-labelledby="media-details-title" data-media-details>
+    <header class="media-dialog-head">
+      <h2 id="media-details-title">{{ en ? 'Attachment details' : 'Dateidetails' }}</h2>
+      <div>
+        <button type="button" data-detail-step="-1" aria-label="{{ en ? 'Previous file' : 'Vorherige Datei' }}">{% include 'admin/_icon.html.twig' with {name:'arrow-left'} %}</button>
+        <button type="button" data-detail-step="1" aria-label="{{ en ? 'Next file' : 'Nächste Datei' }}">{% include 'admin/_icon.html.twig' with {name:'arrow-right'} %}</button>
+        <button type="button" data-media-details-close aria-label="{{ en ? 'Close' : 'Schließen' }}">{% include 'admin/_icon.html.twig' with {name:'close'} %}</button>
+      </div>
+    </header>
+    <div class="media-dialog-body">
+      <div class="media-preview" data-media-preview></div>
+      <div class="media-inspector">
+        <dl class="media-file-info" data-media-file-info></dl>
+        <form data-media-details-form>
+          <label data-image-field>{{ en ? 'Alt text' : 'Alternativtext' }}<input name="alt_text" maxlength="300"></label>
+          <label>{{ en ? 'Title' : 'Titel' }}<input name="title" maxlength="200"></label>
+          <label data-image-field>{{ en ? 'Caption' : 'Bildunterschrift' }}<textarea name="caption" maxlength="500" rows="2"></textarea></label>
+          <label>{{ en ? 'Description' : 'Beschreibung' }}<textarea name="description" maxlength="2000" rows="3"></textarea></label>
+          <div class="media-inline">
+            <button type="submit" class="media-primary">{{ en ? 'Save details' : 'Details speichern' }}</button>
+            <a class="media-button" data-detail-download>{{ en ? 'Download file' : 'Datei herunterladen' }}</a>
+            {% if is_granted('ROLE_ADMIN') %}<button type="button" data-detail-delete class="media-danger">{{ en ? 'Delete' : 'Löschen' }}</button>{% endif %}
+          </div>
+        </form>
+        <div data-public-url>
+          <label for="media-public-url">{{ en ? 'File URL' : 'Datei-URL' }}</label>
+          <div class="media-inline"><input id="media-public-url" readonly><button type="button" data-copy-url>{{ en ? 'Copy URL' : 'URL kopieren' }}</button></div>
+        </div>
+        <details data-media-optimize>
+          <summary>{{ en ? 'Create optimized WebP copy' : 'Optimierte WebP-Kopie erstellen' }}</summary>
+          <form data-media-variant data-url="{{ path('admin_editor_image_variant') }}">
+            <div class="media-variant-settings">
+              <label>{{ en ? 'Width (px)' : 'Breite (px)' }}<input name="width" type="number" min="160" max="2560" value="1920" required></label>
+              <label>{{ en ? 'Aspect ratio' : 'Seitenverhältnis' }}<select name="ratio">{% for ratio in ['auto','1/1','4/3','3/2','16/9'] %}<option>{{ ratio }}</option>{% endfor %}</select></label>
+              <label>{{ en ? 'Focal position' : 'Bildposition' }}<select name="position">{% for value in ['center','top','bottom','left','right'] %}<option>{{ value }}</option>{% endfor %}</select></label>
+              <label>{{ en ? 'Quality' : 'Qualität' }}<input name="quality" type="number" min="50" max="90" value="82" required></label>
+            </div>
+            <button type="submit">{{ en ? 'Create copy' : 'Kopie erstellen' }}</button>
+          </form>
+        </details>
+        <p class="media-status" data-detail-status role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+</section>
+{% endblock %}

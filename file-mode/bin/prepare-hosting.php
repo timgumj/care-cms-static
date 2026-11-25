@@ -1,0 +1,52 @@
+<?php
+declare(strict_types=1);
+// Local package preparation only. Nothing is sent to a hosting account.
+$options=getopt('',['origin:','output:','admin:','password-stdin','retain-accounts','staging','content:','theme:']);
+function preparationError(string $message): never {fwrite(STDERR,$message."\n");exit(1);}
+$origin=rtrim($options['origin']??'','/');
+$auto=$origin==='';
+if(!$auto&&!preg_match('~^https://[a-z0-9.-]+$~iD',$origin))preparationError('Supply --origin=https://your-domain.example without a path, or omit --origin so the installation adopts the domain it is served on.');
+$keep=isset($options['retain-accounts']);
+if(!$keep&&(!filter_var($options['admin']??'',FILTER_VALIDATE_EMAIL)||!isset($options['password-stdin'])))preparationError('Supply --admin=email --password-stdin, or explicitly --retain-accounts for a staging rehearsal.');
+$password=$keep?'':rtrim((string)fgets(STDIN),"\r\n");
+if(!$keep&&strlen($password)<12)preparationError('Choose an administrator password of at least 12 characters.');
+$output=$options['output']??getcwd().'/care-hosting';
+if(file_exists($output))preparationError('The output folder already exists. Choose a new --output folder to retain the previous package.');
+$content=$options['content']??getenv('CARE_FILE_ROOT');$theme=$options['theme']??getenv('CARE_THEME_MEDIA_ROOT');
+if(!$content||!is_dir($content)||!$theme||!is_dir($theme))preparationError('Supply the private --content and compiled --theme directories.');
+putenv('CARE_FILE_ROOT='.realpath($content));
+require dirname(__DIR__).'/src/bootstrap.php';
+$source=careFileStore();$snapshot=$source->published();
+if(!$snapshot['pages']||!is_file($source->root.'/site-package.json'))preparationError('Import a site package and publish its pages before packaging.');
+$fs=new Symfony\Component\Filesystem\Filesystem();$fs->mkdir($output,0755);
+$root=realpath($output);$cms=dirname(__DIR__,2);
+$fs->mkdir([$root.'/app',$root.'/public',$root.'/data'],0755);
+$fs->copy($cms.'/file-mode/private.htaccess',$root.'/app/.htaccess');
+$fs->copy($cms.'/file-mode/private.htaccess',$root.'/data/.htaccess');
+foreach(['vendor','src','templates','translations','file-mode/src','file-mode/templates','file-mode/public','file-mode/bin'] as $dir)$fs->mirror($cms.'/'.$dir,$root.'/app/'.$dir);
+foreach(['composer.json','composer.lock'] as $file)$fs->copy($cms.'/'.$file,$root.'/app/'.$file);
+$fs->copy($cms.'/file-mode/hosting.htaccess',$root.'/app/file-mode/hosting.htaccess');
+$fs->copy($cms.'/file-mode/private.htaccess',$root.'/app/file-mode/private.htaccess');
+$fs->mirror($cms.'/public/assets',$root.'/app/public/assets');
+$fs->mirror($cms.'/public/assets',$root.'/public/assets');
+foreach(['file-admin.css','file-site.css','file-announcements.js','file-media-links.js','file-media-links.css','file-site-icon.js','file-site-icon.css'] as $file)if(is_file($cms.'/file-mode/public/'.$file))$fs->copy($cms.'/file-mode/public/'.$file,$root.'/public/assets/'.$file);
+$fs->mirror(realpath($theme),$root.'/public/theme');
+$fs->copy($source->root.'/site-package.json',$root.'/data/site-package.json');
+foreach(['uploads','media','avatars','legacy-files','icons'] as $dir)if(is_dir($source->root.'/'.$dir))$fs->mirror($source->root.'/'.$dir,$root.'/data/'.$dir);
+if(is_file($source->root.'/media.json'))$fs->copy($source->root.'/media.json',$root.'/data/media.json');
+putenv('CARE_FILE_ROOT='.$root.'/data');putenv('CARE_FRONTEND_ORIGIN='.($auto?CareFile\Hosting::UNCONFIGURED:$origin));putenv('CARE_STATIC_PUBLISH=1');
+$target=new CareFile\Store($root.'/data');
+$snapshot['origin']=$auto?CareFile\Hosting::UNCONFIGURED:$origin;$snapshot['discourage_indexing']=isset($options['staging']);
+$target->initialize($snapshot);
+if($keep){foreach(['account.json','team.json','profiles.json','security.json','security-key'] as $file)if(is_file($source->root.'/'.$file))$fs->copy($source->root.'/'.$file,$root.'/data/'.$file);}
+else $target->writeAccount($options['admin'],(new Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher())->hash($password));
+$fs->dumpFile($root.'/data/preview-key',bin2hex(random_bytes(32))."\n");
+$fs->mkdir([$root.'/data/sessions',$root.'/data/log',$root.'/data/uploads',$root.'/data/security'],0700);
+$fs->dumpFile($root.'/public/index.php',"<?php\nrequire dirname(__DIR__).'/app/file-mode/public/index.php';\n");
+$config="<?php\n// Private settings: this file must remain outside public/.\nreturn [\n 'origin'=>".var_export($auto?'auto':$origin,true).",\n 'dataRoot'=>dirname(__DIR__,2).'/data',\n 'themeRoot'=>dirname(__DIR__,2).'/public/theme',\n 'discourageIndexing'=>".(isset($options['staging'])?'true':'false').",\n];\n";
+$fs->dumpFile($root.'/app/file-mode/config.php',$config);
+$fs->dumpFile($root.'/public/.htaccess',(string)file_get_contents($cms.'/file-mode/hosting.htaccess'));
+$configuredLine=$auto?'automatic — the installation adopts the HTTPS domain it is served on (staging or live)':$origin;
+$loginAddress=$auto?'https://your-domain':$origin;
+$fs->dumpFile($root.'/INSTALLATION.txt',"Care CMS — prepared website package\nConfigured website: $configuredLine\n\nPHP: 8.2 or newer (8.4 recommended). Extensions: mbstring, DOM, GD, fileinfo and OpenSSL.\nNo Node server, SSH, Composer installation on hosting, or SQL database is needed.\n\n1. Upload app/, data/ and public/ together into a NEW website folder.\n2. Point the domain webspace destination to that folder's public/ directory.\n3. Enable HTTPS for that hostname.\n4. Ensure PHP can write to data/. Do not use permissions 777.\n5. Open $loginAddress/manage/login/ and sign in with the account chosen during preparation.\n6. Test a draft, a published change, image upload, a new article and support email delivery.\n\nOnly public/ may be web-accessible. app/ and data/ contain private code and content.\nSMTP and support recipient settings are installation-specific; configure them privately in app/file-mode/config.php before testing email.\nDo not upload future packages over data/: it contains customer edits and accounts.\nKeep regular off-server backups of the COMPLETE package and data/.\n".($auto?"\nThe first request adopts the serving domain for canonical URLs and the sitemap.\nMoving to another domain later: sign in at /manage/ on the new domain once; other attached domains then redirect to it.\n":'')."\nThis package contains PUBLISHED content. Unpublished drafts, logs, sessions, old releases and local backup archives are excluded.\n");
+echo "Prepared ".count($snapshot['pages'])." published entries in $root\nConfigured origin: $configuredLine\nNothing was uploaded. Keep app/ and data/ outside the domain's public webspace.\n";

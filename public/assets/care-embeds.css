@@ -1,0 +1,9 @@
+.care-module-video-embed{max-width:72rem;margin-inline:auto}
+.care-embed-link,.care-embed-player{display:block;width:100%;aspect-ratio:16/9;border:0}
+.care-embed-link{display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:#172632;color:white;text-decoration:none;font-size:clamp(16px,2vw,22px)}
+.care-embed-link::before{content:"";width:22px;height:22px;background:currentColor;clip-path:polygon(20% 0,100% 50%,20% 100%)}
+.care-embed-link:hover,.care-embed-link:focus-visible{color:white;background:#254051}
+.care-embed-player{height:auto}
+.care-embed-link[href="#care-video"]{display:none}
+body.pm-canvas .care-embed-link[href="#care-video"]{display:grid}
+body:not(.pm-canvas) .care-module-video-embed:has(.care-embed-link[href="#care-video"]){display:none}

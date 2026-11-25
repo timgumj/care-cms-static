@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/Support.php';$fixture=fixture();require $fixture['root'].'/file-mode/src/bootstrap.php';$store=careFileStore();
+$editorPassword=bin2hex(random_bytes(20));$store->saveTeamMember(null,['email'=>'editor@example.invalid','name'=>'Example Editor','role'=>'editor','enabled'=>'1','password'=>$editorPassword]);
+$server=proc_open([PHP_BINARY,'-S','127.0.0.1:8088','-t','public','public/index.php'],[0=>['pipe','r'],1=>['file',$fixture['work'].'/server.log','a'],2=>['file',$fixture['work'].'/server.log','a']],$pipes,$fixture['root']);fclose($pipes[0]);
+final class Browser {
+ public array $cookies=[];public string $token='';
+ public function request(string $path,string $method='GET',?array $fields=null,bool $csrf=true):array {
+  if($fields!==null&&$csrf)$fields['_token']=$this->token;
+  $headers=['Cookie: '.implode('; ',array_map(static fn($k,$v)=>$k.'='.$v,array_keys($this->cookies),$this->cookies))];if($fields!==null)$headers[]='Content-Type: application/x-www-form-urlencoded';
+  $stream=@fopen('http://127.0.0.1:8088'.$path,'r',false,stream_context_create(['http'=>['method'=>$method,'header'=>implode("\r\n",$headers),'content'=>$fields===null?'':http_build_query($fields),'ignore_errors'=>true,'follow_location'=>0,'timeout'=>20]]));if(!$stream)throw new RuntimeException('HTTP request failed');
+  $meta=stream_get_meta_data($stream);$html=stream_get_contents($stream);fclose($stream);$status=(int)substr($meta['wrapper_data'][0],9,3);
+  foreach($meta['wrapper_data'] as $header)if(preg_match('/^Set-Cookie: ([^=]+)=([^;]*)/i',$header,$match))$this->cookies[$match[1]]=$match[2];
+  if(preg_match('/name="_token"[^>]*value="([^"]+)"/',$html,$match))$this->token=html_entity_decode($match[1]);
+  return ['status'=>$status,'html'=>$html,'headers'=>$meta['wrapper_data']];
+ }
+ public function login(string $name,string $password):void {$this->request('/manage/login/');$result=$this->request('/manage/login/','POST',['username'=>$name,'password'=>$password]);expect($result['status']===303,'account can sign in');$this->request('/manage/');}
+}
+try {
+ for($i=0;$i<50;$i++){if(@fsockopen('127.0.0.1',8088,$error,$message,.1))break;usleep(100000);}
+ $anonymous=new Browser();expect($anonymous->request('/')['status']===200,'public static homepage responds');expect($anonymous->request('/manage/accounts/')['status']===303,'anonymous account access blocked');expect($anonymous->request('/manage/login/','POST',['username'=>'invalid','password'=>'invalid'],false)['status']===403,'login requires CSRF');
+ $owner=new Browser();$owner->login($fixture['username'],$fixture['password']);
+ foreach(['/manage/','/manage/pages/','/manage/media/','/manage/accounts/','/manage/security/','/manage/settings/general/','/manage/edit/home/','/manage/new/?kind=article'] as $path){$response=$owner->request($path);if($response['status']!==200)throw new RuntimeException($path.' returned '.$response['status'].': '.$response['html'].' Log: '.file_get_contents($fixture['work'].'/server.log'));expect(true,'screen works: '.$path);}
+ expect($owner->request('/manage/cache/','POST',[],false)['status']===403,'authenticated publish requires CSRF');
+ $editor=new Browser();$editor->login('editor@example.invalid',$editorPassword);expect($editor->request('/manage/accounts/')['status']===403,'editor cannot manage accounts');expect($editor->request('/manage/content/home/purge/','POST',['confirmed'=>'1'])['status']===403,'editor cannot permanently delete content');
+ foreach(['/data/account.json','/app/file-mode/config.php','/assets/../../data/account.json'] as $path)expect($anonymous->request($path)['status']>=400,'private path cannot be downloaded');
+ $api=$anonymous->request('/api/content/?path=/');expect($api['status']===200&&!str_contains($api['html'],$fixture['username'])&&!str_contains($api['html'],$fixture['password']),'public API excludes installation credentials');
+ $signed=CareFile\SitePackage::draftUrl($store,$store->workspace()['pages']['home']);$query=parse_url($signed,PHP_URL_QUERY);expect($anonymous->request('/api/content/?path=/&'.$query)['status']===200,'signed API preview works');
+ expect($anonymous->request('/api/content/?path=/preview/home/&'.$query)['status']===200,'signed preview routes work for independent frontend adapters');
+ echo "HTTP integration checks passed.\n";
+}finally{proc_terminate($server);proc_close($server);}

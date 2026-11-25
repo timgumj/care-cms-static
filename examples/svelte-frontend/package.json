@@ -1,0 +1,23 @@
+{
+  "name": "care-cms-demo-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "prebuild": "node prepare-demo.mjs"
+  },
+  "dependencies": {
+    "@sveltejs/adapter-node": "^6.0.5",
+    "@sveltejs/kit": "^3.4.0",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@wordpress/block-serialization-default-parser": "^6.1.0",
+    "cheerio": "^1.1.2",
+    "svelte": "5.57.3",
+    "vite": "8.3.6"
+  },
+  "devDependencies": {
+    "postcss": "8.5.33"
+  }
+}

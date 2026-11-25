@@ -1,0 +1,870 @@
+<?php
+declare(strict_types=1);
+
+namespace CareFile;
+
+use App\Security\EditorContentSanitizer;
+use Symfony\Component\Filesystem\Filesystem;
+
+final class Conflict extends \RuntimeException {}
+
+final class Store
+{
+    private static array $readCache=[];
+    private ?array $loginReservation=null;
+    public function __construct(public readonly string $root, private readonly Renderer $renderer = new Renderer())
+    {
+    }
+
+    public function ready(): bool
+    {
+        return is_file($this->root.'/current') && is_file($this->root.'/workspace.json');
+    }
+
+    public function workspace(): array
+    {
+        return $this->read($this->root.'/workspace.json');
+    }
+
+    public function current(): string
+    {
+        $release = trim((string) file_get_contents($this->root.'/current'));
+        $this->releasePath($release);
+        return $release;
+    }
+
+    public function published(?string $release = null): array
+    {
+        return $this->read($this->releasePath($release ?? $this->current()).'/snapshot.json');
+    }
+
+    public function releases(): array
+    {
+        $history = [];
+        foreach (glob($this->root.'/releases/*/snapshot.json') ?: [] as $file) {
+            $id = basename(dirname($file));
+            if (preg_match('/^[0-9]{14}-[a-f0-9]{16}$/D', $id)) $history[] = $id;
+        }
+        rsort($history, SORT_STRING);
+        return $history;
+    }
+
+    public function staticFile(string $path, string $release): ?string
+    {
+        if ($path === '/sitemap.xml' || $path === '/robots.txt') {
+            $relative = substr($path, 1);
+        } elseif (self::isPagePath($path)) {
+            $relative = ltrim($path, '/').'index.html';
+        } else {
+            return null;
+        }
+        $file = $this->releasePath($release).'/site/'.$relative;
+        return is_file($file) ? $file : null;
+    }
+
+    public function alias(string $path, string $release): ?string
+    {
+        return $this->published($release)['aliases'][$path] ?? null;
+    }
+
+    public static function isPagePath(string $path): bool
+    {
+        if ($path === '/') return true;
+        if (strlen($path)>255 || !preg_match('~^/(?:[a-z0-9][a-z0-9-]*/)+$~D', $path)) return false;
+        foreach (['manage','assets','uploads','file-mode','theme','api','preview'] as $reserved) {
+            if (str_starts_with($path,'/'.$reserved.'/')) return false;
+        }
+        return true;
+    }
+
+    public static function bookingUrl(string $url): string
+    {
+        if ($url === '') return '';
+        $parts = parse_url($url);
+        if (strlen($url)>1024 || !filter_var($url, FILTER_VALIDATE_URL) || ($parts['scheme']??'')!=='https'
+            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+            throw new \InvalidArgumentException('Enter an HTTPS booking link from the practice’s provider.');
+        }
+        return $url;
+    }
+
+    public function initialize(array $site): void
+    {
+        $this->locked(function () use ($site) {
+            if ($this->ready()) throw new Conflict('This pilot already has content.');
+            $site['configVersion'] = 1;
+            $live = $site;
+            $live['pages'] = array_filter($site['pages'], static fn(array $page) => $page['wasPublished']);
+            $release = $this->build($live);
+            $this->write($this->root.'/workspace.json', $site);
+            $this->activate($release);
+        });
+    }
+
+    /** Assign a converted source package once, retaining a complete workspace copy. */
+    public function installSitePackage(array $package): void
+    {
+        $this->locked(function()use($package){
+            $site=$this->workspace();
+            $packageVersion=$package['id'].':'.$package['version'].':'.($package['revision']??1);
+            if (($site['packageVersion']??'')===$packageVersion) return;
+            $this->write($this->root.'/conversion-backups/'.gmdate('YmdHis').'.json',$site);
+            $live=$this->published();
+            foreach ($package['templates'] as $template) {
+                if($template['creationOnly']??false)continue;
+                $id=null;
+                foreach($site['pages'] as $candidateId=>$candidate)if($candidate['path']===$template['path']){$id=$candidateId;break;}
+                $id??='theme-'.$template['id'];
+                $defaults=['id'=>$id,'path'=>$template['path'],'title'=>$template['title'],'seoTitle'=>$template['seoTitle']??$template['title'],
+                    'description'=>mb_substr($template['description'],0,500),'kind'=>$template['kind'],'locale'=>'de-CH','content'=>'','footer'=>'','translationKey'=>null,
+                    'version'=>1,'wasPublished'=>true,'updatedAt'=>gmdate('c'),'publishedAt'=>$template['date']?:gmdate('c')];
+                foreach([&$site,&$live] as &$target){
+                    if($target===null)continue;
+                    // Existing unpublished drafts stay private during an upgrade.
+                    if(!isset($target['pages'][$id])&&isset($site['pages'][$id])&&$target!==$site)continue;
+                    $page=$target['pages'][$id]??$defaults;
+                    $values=array_map(static fn($f)=>$f['value'],$template['fields']);
+                    foreach(array_intersect_key($page['themeFields']??[],$template['fields']) as $fieldId=>$value){
+                        if(!isset($package['previousDefaults'][$template['id']][$fieldId])||$value!==$package['previousDefaults'][$template['id']][$fieldId])$values[$fieldId]=$value;
+                    }
+                    $page['template']=$template['id'];$page['themeFields']=$values;
+                    $page['publishedAt']??=$defaults['publishedAt'];$page['version']++;
+                    $target['pages'][$id]=$page;
+                    foreach($template['fields'] as $fieldId=>$field)if(isset($field['sharedKey'])){
+                        $sharedKey=substr($page['locale'],0,2).':'.$field['sharedKey'];
+                        if(!isset($target['themeSharedFields'][$sharedKey]))$target['themeSharedFields'][$sharedKey]=$target['themeSharedFields'][$field['sharedKey']]??$values[$fieldId];
+                    }
+                }unset($target);
+                // Newly imported theme entries are published in the initial source migration.
+                if(!isset($live['pages'][$id])&&$site['pages'][$id]['wasPublished'])$live['pages'][$id]=$site['pages'][$id];
+            }
+            $site['themeSharedVersion']??=1;$live['themeSharedVersion']??=1;
+            $site['packageVersion']=$packageVersion;
+            $live['packageVersion']=$packageVersion;
+            $live['pages']=array_filter($live['pages'],static fn($p)=>!isset($p['trashedAt'])&&$p['wasPublished']);
+            $release=$this->build($live);
+            $this->write($this->root.'/workspace.json',$site);
+            $this->activate($release);
+        });
+    }
+
+    public function updatePage(string $id, int $version, array $input, bool $publish,string $author='owner'): string
+    {
+        return $this->locked(function () use ($id,$version,$input,$publish,$author) {
+            $site = $this->workspace();
+            $page = $site['pages'][$id] ?? throw new \OutOfBoundsException('Page not found.');
+            if (isset($page['trashedAt'])) throw new Conflict('Restore this item from Trash before editing it.');
+            if ($page['version'] !== $version) throw new Conflict('This draft was saved in another session. Reopen it before making further changes.');
+            if (in_array($page['kind'],['booking','archive'],true)) throw new \InvalidArgumentException('Edit bookings in the booking settings.');
+            $previous = $page;
+            $page = $this->applyValues($page, $input);
+            $sharedChanges=[];
+            if(isset($page['template'],$input['themeFields'])){
+                foreach(SitePackage::template($page['template'])['fields'] as $fieldId=>$definition){
+                    if(!isset($definition['sharedKey']))continue;
+                    $key=substr($page['locale'],0,2).':'.$definition['sharedKey'];$value=$page['themeFields'][$fieldId];
+                    if(($site['themeSharedFields'][$key]??$site['themeSharedFields'][$definition['sharedKey']]??$definition['value'])!==$value)$sharedChanges[$key]=$value;
+                }
+                if($sharedChanges&&(int)($input['sharedVersion']??0)!==($site['themeSharedVersion']??1))throw new Conflict('The shared header or footer changed in another session. Reload this page before saving.');
+                if($publish){
+                    if($sharedChanges){$site['themeSharedFields']=array_replace($site['themeSharedFields']??[],$sharedChanges);$site['themeSharedVersion']=($site['themeSharedVersion']??1)+1;}
+                    unset($page['themeSharedDraft']);
+                }else $page['themeSharedDraft']=$sharedChanges;
+            }
+            if($publish)$page['wasPublished']=true;
+            if ($page['kind']==='article' && array_key_exists('category',$input)) {
+                $category = self::field($input,'category',60,true);
+                if (!isset(SiteOptions::defaults($site)['categories'][$category])) throw new \InvalidArgumentException('Choose an existing article category.');
+                $page['category'] = $category;
+            }
+            $page['version']++;
+            $page['updatedAt'] = gmdate('c');
+            $site['pages'][$id] = $page;
+            $release = $this->current();
+            if ($publish) {
+                $live = $this->published($release);
+                $live['pages'][$id] = $page;
+                if(isset($page['template'])){$live['themeSharedFields']=$site['themeSharedFields']??[];$live['themeSharedVersion']=$site['themeSharedVersion']??1;}
+                $release = $this->build($live);
+            }
+            $history = $this->editorHistory($id);
+            $history['revisions'][(string)$version] = ['id'=>$version,'base_version'=>$version,'saved_at'=>time(),'data'=>$previous];
+            $history['revisions'] = array_slice($history['revisions'],-15,null,true);
+            unset($history['drafts'][$author]);
+            $this->write($this->root.'/editor-history/'.$id.'.json',$history);
+            $this->write($this->root.'/workspace.json', $site);
+            if ($publish) $this->activate($release);
+            return $release;
+        });
+    }
+
+    public function editorHistory(string $id): array
+    {
+        $file = $this->root.'/editor-history/'.$id.'.json';
+        return is_file($file)?$this->read($file):['revisions'=>[],'drafts'=>[]];
+    }
+
+    public function serverDraft(string $id,string $author,?array $input): void
+    {
+        $this->locked(function()use($id,$author,$input) {
+            $history = $this->editorHistory($id);
+            if ($input===null) unset($history['drafts'][$author]);
+            else {
+                $page = $this->workspace()['pages'][$id]??throw new \OutOfBoundsException('Page not found.');
+                if (isset($page['trashedAt']) || ($input['version']??null)!==$page['version']) throw new Conflict('The page changed in another session.');
+                $data = $input['data']??null;
+                if (!is_array($data)) throw new \InvalidArgumentException('Invalid draft.');
+                $saved = $this->applyValues($page,$data);
+                if ($page['kind']==='article' && isset($data['category'])) $saved['category']=self::field($data,'category',60);
+                $history['drafts'][$author] = ['version'=>$page['version'],'data'=>$saved];
+            }
+            $this->write($this->root.'/editor-history/'.$id.'.json',$history);
+        });
+    }
+
+    public function applyValues(array $page, array $input): array
+    {
+        $page['title'] = self::field($input,'title',255,true);
+        $page['description'] = self::field($input,'description',500);
+        if (isset($input['seoTitle'])) $page['seoTitle'] = self::field($input,'seoTitle',255);
+        $html = $input['content'] ?? null;
+        if (!is_string($html) || !mb_check_encoding($html,'UTF-8')) {
+            throw new \InvalidArgumentException('Page content must be text.');
+        }
+        $page['content'] = (new EditorContentSanitizer())->sanitize($html);
+        if (isset($page['template']) && array_key_exists('themeFields',$input)) {
+            if (!is_array($input['themeFields'])) throw new \InvalidArgumentException('Invalid content fields.');
+            $page['themeFields'] = SitePackage::validate($page,$input['themeFields']);
+        }
+        if (isset($page['template']) && array_key_exists('themeImageSettings',$input)) {
+            $page['themeImageSettings'] = SitePackage::validateImageSettings($page,$input['themeImageSettings']);
+        }
+        if(isset($page['template'])&&array_key_exists('themeHiddenSections',$input))$page['themeHiddenSections']=Sections::validate($page,$input['themeHiddenSections']);
+        return $page;
+    }
+
+    public static function field(array $input, string $key, int $max, bool $required = false): string
+    {
+        $value = $input[$key] ?? '';
+        if (!is_string($value) || !mb_check_encoding($value,'UTF-8') || str_contains($value,"\0")
+            || mb_strlen($value)>$max || ($required && trim($value)==='')) {
+            throw new \InvalidArgumentException('Check the '.$key.' field.');
+        }
+        return trim($value);
+    }
+
+    public static function slugFromTitle(string $title): string
+    {
+        $text=strtr(mb_strtolower($title),['ä'=>'ae','ö'=>'oe','ü'=>'ue','ß'=>'ss']);
+        if(function_exists('iconv')){$converted=iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$text);if($converted!==false)$text=$converted;}
+        return trim(substr(preg_replace('/[^a-z0-9]+/','-',strtolower($text)),0,100),'-');
+    }
+
+    public function createEntry(array $input): string
+    {
+        $title = self::field($input,'title',255,true);
+        $slug = strtolower(self::field($input,'slug',100));
+        if($slug==='')$slug=self::slugFromTitle($title);
+        $locale = self::field($input,'locale',10,true);
+        $kind = self::field($input,'kind',10,true);
+        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$slug)
+            || !in_array($locale,['de-AT','en-AT'],true) || !in_array($kind,['page','article'],true)) {
+            throw new \InvalidArgumentException('Use a valid type and language and a URL slug such as opening-hours.');
+        }
+        $prefix = $locale==='en-AT'?'/en/':'/';
+        $path = $prefix.($kind==='article'?($locale==='en-AT'?'articles/':'artikel/'):'').$slug.'/';
+        if (!self::isPagePath($path)) throw new \InvalidArgumentException('That URL is reserved.');
+
+        $templateId=isset($input['template'])?self::field($input,'template',100):'';
+        return $this->locked(function () use ($title,$locale,$kind,$path,$templateId) {
+            $site = $this->workspace();
+            foreach ($site['pages'] as $page) {
+                if ($page['path']===$path) throw new Conflict('A page already uses this URL.');
+            }
+            if (in_array($path,array_column($this->published()['pages'],'path'),true)) throw new Conflict('A published page already uses this URL.');
+            if (isset($site['aliases'][$path])) throw new Conflict('That URL is reserved for a redirect.');
+            $id = bin2hex(random_bytes(12));
+            $footer = '';
+            foreach ($site['pages'] as $page) {
+                if ($page['locale']===$locale && $page['footer']!=='') { $footer=$page['footer']; break; }
+            }
+            $site['pages'][$id] = [
+                'id'=>$id,'path'=>$path,'kind'=>$kind,'locale'=>$locale,'title'=>$title,'seoTitle'=>'',
+                'description'=>'','content'=>$kind==='page'?'<main class="file-article vh-wrap"><h1>'.Renderer::escape($title).'</h1></main>':'',
+                'footer'=>$footer,'translationKey'=>null,'version'=>1,'wasPublished'=>false,'updatedAt'=>gmdate('c'),
+            ];
+            if ($kind==='article') $site['pages'][$id]['category'] = SiteOptions::defaults($site)['default_category'];
+            if(isset($site['packageVersion'])){
+                if($templateId===''){
+                    $package=json_decode((string)file_get_contents($this->root.'/site-package.json'),true,128,JSON_THROW_ON_ERROR);
+                    $templateId=$package['creationTemplates'][$kind]??'';
+                }
+                if($templateId==='')throw new \InvalidArgumentException('Choose a page template.');
+                $template=SitePackage::template($templateId);
+                if($template['kind']!==$kind)throw new \InvalidArgumentException('Choose a template for this content type.');
+                $site['pages'][$id]['template']=$templateId;
+                $site['pages'][$id]['themeFields']=array_map(static fn($f)=>$f['value'],$template['fields']);
+                if($template['titleField'])$site['pages'][$id]['themeFields'][$template['titleField']]=Renderer::escape($title);
+                $site['pages'][$id]['publishedAt']=gmdate('c');
+            }
+            $this->write($this->root.'/workspace.json',$site);
+            return $id;
+        });
+    }
+
+    public function configureDeployment(string $origin,bool $discourageIndexing=true): void
+    {
+        if(!preg_match('~^(?:https://[a-z0-9.-]+(?::[0-9]{2,5})?|http://127\.0\.0\.1:[0-9]{4,5})$~iD',$origin))throw new \InvalidArgumentException('Use a website origin without a path.');
+        $this->locked(function()use($origin,$discourageIndexing){
+            $site=$this->workspace();$live=$this->published();
+            $site['origin']=$live['origin']=$origin;$site['discourage_indexing']=$live['discourage_indexing']=$discourageIndexing;
+            $release=$this->build($live);$this->write($this->root.'/workspace.json',$site);$this->activate($release);
+        });
+    }
+
+    /** Move the canonical domain to the serving host, keeping the installation's indexing policy. */
+    public function adoptOrigin(string $origin): void
+    {
+        $this->configureDeployment($origin,(bool)($this->published()['discourage_indexing']??true));
+    }
+
+    public function updateBooking(string $url, int $version): void
+    {
+        $url = self::bookingUrl($url);
+        $this->locked(function () use ($url,$version) {
+            $site = $this->workspace();
+            if ($site['configVersion']!==$version) throw new Conflict('Booking settings changed. Reload the dashboard.');
+            $site['bookingUrl'] = $url;
+            $site['configVersion']++;
+            $live = $this->published();
+            $live['bookingUrl'] = $url;
+            $release = $this->build($live);
+            $this->write($this->root.'/workspace.json',$site);
+            $this->activate($release);
+        });
+    }
+
+    public function restore(string $release): void
+    {
+        $this->locked(function () use ($release) {
+            $live = $this->published($release);
+            $site = $this->workspace();
+            $hidden = array_filter($site['pages'], static fn(array $page): bool => isset($page['trashedAt']));
+            $pages = array_diff_key($live['pages'], $hidden, $site['purgedPages'] ?? []);
+            $first=reset($pages);$sharedChrome=$first&&isset($first['template'])&&!empty(SitePackage::template($first['template'])['sharedChromeTemplate']);
+            if ($sharedChrome || $pages !== $live['pages'] || ($live['presentationVersion']??0)!==Renderer::PRESENTATION_VERSION) {
+                $live['pages'] = $pages;
+                $release = $this->build($live);
+            }
+            $site['configVersion']++;
+            $this->write($this->root.'/workspace.json',$site);
+            $this->activate($release);
+        });
+    }
+
+    public function refreshPresentation(): void
+    {
+        $this->locked(function () {
+            $live = $this->published();
+            if (($live['presentationVersion']??0)!==Renderer::PRESENTATION_VERSION) $this->activate($this->build($live));
+        });
+    }
+
+    public function rebuildPublished(): void
+    {
+        $this->locked(fn()=>$this->activate($this->build($this->published())));
+    }
+
+    public function setPublication(string $id,bool $published): void
+    {
+        $this->locked(function () use ($id,$published) {
+            $page = $this->workspace()['pages'][$id]??null;
+            if (!$page || isset($page['trashedAt']) || in_array($page['path'],['/','/en/'],true)) throw new \InvalidArgumentException('This publication cannot be changed here.');
+            $live = $this->published();
+            if ($published && !isset($live['pages'][$id])) $live['pages'][$id]=$page;
+            elseif (!$published) unset($live['pages'][$id]);
+            $this->activate($this->build($live));
+        });
+    }
+
+    public function recordPageView(string $path): void
+    {
+        // Optional counters must never wait behind publishing or another visitor.
+        $lock=@fopen($this->root.'/views.lock','c');if(!$lock)return;
+        try {
+            if(!flock($lock,LOCK_EX|LOCK_NB))return;
+            $file = $this->root.'/views.json';
+            unset(self::$readCache[$file]);
+            $views = is_file($file)?$this->read($file):[];
+            $today = gmdate('Y-m-d');
+            $limit = gmdate('Y-m-d',strtotime('-29 days'));
+            $views = array_filter($views,static fn(string $day):bool=>$day>=$limit,ARRAY_FILTER_USE_KEY);
+            $views[$today][$path] = ($views[$today][$path]??0)+1;
+            $this->write($file,$views);
+        } finally {fclose($lock);}
+    }
+
+    public function pageViews(): array
+    {
+        $file = $this->root.'/views.json';
+        $views = is_file($file)?$this->read($file):[];
+        $limit = gmdate('Y-m-d',strtotime('-29 days'));
+        $views = array_filter($views,static fn(string $day):bool=>$day>=$limit,ARRAY_FILTER_USE_KEY);
+        $total = 0;
+        $pages = [];
+        foreach ($views as $day) {
+            $total += array_sum($day);
+            $pages += $day;
+        }
+        return [$total,count($views),count($pages),$total/30,array_sum($views[gmdate('Y-m-d')]??[])];
+    }
+
+    public function changeTrash(string $id, string $action): void
+    {
+        $this->locked(function () use ($id,$action) {
+            $site = $this->workspace();
+            $page = $site['pages'][$id] ?? throw new \OutOfBoundsException('Content not found.');
+            if (!in_array($page['kind'],['page','article'],true) || in_array($page['path'],['/','/en/'],true)) {
+                throw new \InvalidArgumentException('This page is required for the website.');
+            }
+            $live = $this->published();
+            $previous = $live;
+            if ($action === 'trash' && !isset($page['trashedAt'])) {
+                $page['trashedAt'] = gmdate('c');
+                $page['previousPublication'] = $live['pages'][$id] ?? null;
+                unset($live['pages'][$id]);
+            } elseif ($action === 'restore' && isset($page['trashedAt'])) {
+                if (isset($page['previousPublication'])) $live['pages'][$id] = $page['previousPublication'];
+                unset($page['trashedAt'],$page['previousPublication']);
+            } elseif ($action === 'purge' && isset($page['trashedAt'])) {
+                unset($site['pages'][$id]);
+                $site['purgedPages'][$id] = true;
+            } else {
+                throw new Conflict('The content status has already changed.');
+            }
+            if ($action !== 'purge') {
+                $page['version']++;
+                $page['updatedAt'] = gmdate('c');
+                if ($action === 'restore' && isset($live['pages'][$id]) && $live['pages'][$id]['version'] === $page['version'] - 2) {
+                    $live['pages'][$id]['version'] = $page['version'];
+                }
+                $site['pages'][$id] = $page;
+            }
+            $release = $live !== $previous ? $this->build($live) : null;
+            $this->write($this->root.'/workspace.json',$site);
+            if ($release !== null) $this->activate($release);
+        });
+    }
+
+    public function updateSiteSettings(array $settings, int $version): void
+    {
+        $this->locked(function () use ($settings,$version) {
+            $site = $this->workspace();
+            if ($site['configVersion'] !== $version) throw new Conflict('Settings changed in another session. Reload this screen.');
+            if (isset($settings['categories'])) {
+                foreach ($site['pages'] as $page) {
+                    if (isset($page['category']) && !isset($settings['categories'][$page['category']])) throw new \InvalidArgumentException('Reassign articles before removing a category they use.');
+                }
+            }
+            $site = array_replace($site,$settings);
+            $site['configVersion']++;
+            $release = $this->build(array_replace($this->published(),$settings));
+            $this->write($this->root.'/workspace.json',$site);
+            $this->activate($release);
+        });
+    }
+
+    public function tickets(): array
+    {
+        $file = $this->root.'/support.json';
+        return is_file($file) ? $this->read($file) : [];
+    }
+
+    public function mediaMetadata(): array
+    {
+        $file = $this->root.'/media.json';
+        return is_file($file) ? $this->read($file) : [];
+    }
+
+    public function replaceMediaSources(array $replacements,string $reason='optimization'): void
+    {
+        if(!$replacements)return;
+        $this->locked(function()use($replacements,$reason){
+            foreach($replacements as $old=>$new)if(!MediaRoutes::publicMedia($old)||!MediaRoutes::publicMedia($new))throw new \InvalidArgumentException('Choose public media files.');
+            MediaRoutes::flatten($this->workspace()['mediaAliases']??[],array_replace($this->workspace()['mediaReplacements']??[],$replacements));
+            $replace=function(mixed $value)use(&$replace,$replacements):mixed{
+                if(is_string($value))return strtr($value,$replacements);
+                if(is_array($value))foreach($value as &$item)$item=$replace($item);
+                return $value;
+            };
+            $site=$this->workspace();$live=$this->published();
+            foreach([&$site,&$live] as &$target){
+                foreach($target['pages'] as &$page){$updated=$replace($page);if($updated!==$page){$updated['version']++;$updated['updatedAt']=gmdate('c');}$page=$updated;}unset($page);
+                foreach(['themeSharedFields','sharedFooters','menus','footerMenus'] as $key)if(isset($target[$key]))$target[$key]=$replace($target[$key]);
+                $target['mediaReplacements']=MediaRoutes::flatten([],array_replace($target['mediaReplacements']??[],$replacements));
+                $target['themeSharedVersion']=($target['themeSharedVersion']??1)+1;
+            }unset($target);
+            $release=$this->build($live);
+            $metadata=$this->mediaMetadata();
+            foreach($replacements as $old=>$new){$metadata[$old][$reason==='replacement'?'replacedBy':'optimizedTo']=$new;$metadata[$new]['replaces']=$old;}
+            $this->write($this->root.'/media.json',$metadata);$this->write($this->root.'/workspace.json',$site);$this->activate($release);
+        });
+    }
+
+    public function setMediaAliases(array $changes): void
+    {
+        $this->locked(function()use($changes){
+            $site=$this->workspace();$live=$this->published();$aliases=$site['mediaAliases']??[];
+            foreach($changes as $old=>$target){
+                $old=MediaRoutes::normalize($old);
+                if(!MediaRoutes::legacy($old))throw new \InvalidArgumentException('Enter an old WordPress upload address.');
+                if($target!==null){$target=MediaRoutes::normalize($target);if(!MediaRoutes::publicMedia($target))throw new \InvalidArgumentException('Choose a public media file.');
+                    foreach(['mp4','woff2'] as $extension)if(str_ends_with(strtolower($old),'.'.$extension)!==str_ends_with(strtolower($target),'.'.$extension))throw new \InvalidArgumentException('Keep the same kind of media.');
+                }
+                $aliases[$old]=$target;
+            }
+            MediaRoutes::flatten($aliases,$site['mediaReplacements']??[]);
+            $site['mediaAliases']=$live['mediaAliases']=$aliases;
+            $release=$this->build($live);$this->write($this->root.'/workspace.json',$site);$this->activate($release);
+        });
+    }
+
+    public function updateMediaMetadata(string $source, array $input): array
+    {
+        $values = [];
+        foreach (\App\Service\MediaMetadata::LIMITS as $field=>$limit) $values[$field] = self::field($input,$field,$limit);
+        $this->mergeMediaMetadata([$source=>$values]);
+        return $values;
+    }
+
+    public function updateMediaAlt(string $source, array $input): array
+    {
+        $alt = self::field($input,'alt_text',\App\Service\MediaMetadata::LIMITS['alt_text']);
+        return $this->locked(function () use ($source,$alt) {
+            $metadata = $this->mediaMetadata();
+            $metadata[$source]['alt_text'] = $alt;
+            $this->write($this->root.'/media.json',$metadata);
+            return $metadata[$source];
+        });
+    }
+
+    public function mergeMediaMetadata(array $details): void
+    {
+        $this->locked(fn() => $this->write($this->root.'/media.json',array_replace($this->mediaMetadata(),$details)));
+    }
+
+    public function deleteMedia(string $source,string $path): void
+    {
+        $this->locked(function () use ($source,$path) {
+            if(in_array($source,array_values(json_decode((string)@file_get_contents($this->root.'/media-routes.json'),true)?:[]),true))throw new \InvalidArgumentException('Old media links still point to this file. Replace or retire those links before deleting it.');
+            foreach (array_merge([$this->root.'/workspace.json'],glob($this->root.'/releases/*/snapshot.json') ?: [],glob($this->root.'/editor-history/*.json') ?: []) as $snapshot) {
+                if (str_contains((string)file_get_contents($snapshot),$source)) throw new \InvalidArgumentException('This file is used by a page, draft or saved release.');
+            }
+            (new Filesystem())->remove($path);
+            $metadata = $this->mediaMetadata();
+            unset($metadata[$source]);
+            $this->write($this->root.'/media.json',$metadata);
+        });
+    }
+
+    public function updateTicket(string $action, string $id, array $input, string $author): array
+    {
+        return $this->locked(function () use ($action,$id,$input,$author) {
+            $tickets = $this->tickets();
+            if ($action === 'open') {
+                foreach ($tickets as $ticket) {
+                    if ($ticket['closedAt'] === null) throw new Conflict('Add your message to the existing open support ticket.');
+                }
+                $site = $this->workspace();
+                $pageId = self::field($input,'page',40);
+                $page = $site['pages'][$pageId] ?? null;
+                $id = bin2hex(random_bytes(16));
+                $ticket = ['id'=>$id,'title'=>self::field($input,'title',140,true),'path'=>$page['path'] ?? null,
+                    'contact'=>self::field($input,'contact',254,true),'createdAt'=>gmdate('c'),'closedAt'=>null,'messages'=>[]];
+                if (!filter_var($ticket['contact'],FILTER_VALIDATE_EMAIL)) throw new \InvalidArgumentException('Enter a valid reply email address.');
+            } else {
+                $ticket = $tickets[$id] ?? throw new \OutOfBoundsException('Support ticket not found.');
+                if ($ticket['closedAt'] !== null) throw new Conflict('This support ticket is closed.');
+            }
+            if ($action === 'close') $ticket['closedAt'] = gmdate('c');
+            else $ticket['messages'][] = ['author'=>$author,'body'=>self::field($input,'body',4000,true),'at'=>gmdate('c')];
+            $tickets[$id] = $ticket;
+            $this->write($this->root.'/support.json',$tickets);
+            return $ticket;
+        });
+    }
+
+    public function export(string $target, string $assets): void
+    {
+        $release = $this->current();
+        if (file_exists($target)) throw new Conflict('Choose a new export filename.');
+        $zip = new \ZipArchive();
+        if ($zip->open($target,\ZipArchive::CREATE|\ZipArchive::EXCL)!==true) throw new \RuntimeException('Cannot create export.');
+        $public = $this->releasePath($release).'/site';
+        $uploads = [];
+        foreach ([''=>$public,'assets/'=>$assets] as $prefix=>$directory) {
+            $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory,\FilesystemIterator::SKIP_DOTS));
+            foreach ($iterator as $file) {
+                if (!$file->isFile() || $file->isLink()) continue;
+                $relative = str_replace('\\','/',substr($file->getPathname(),strlen($directory)+1));
+                if ($prefix!=='' && !in_array($relative,['care-embeds.css','announcements.css','admin-icons.svg'],true)
+                    && !preg_match('~^(?:vita|starters|fonts)/[a-z0-9_.-]+\.(?:css|webp|png|jpe?g|svg|woff2?|ttf|ico|gif)$~iD',$relative)) continue;
+                if (!$zip->addFile($file->getPathname(),$prefix.$relative)) throw new \RuntimeException('Cannot add '.$relative);
+                if ($prefix==='' && str_ends_with($relative,'.html')) {
+                    preg_match_all('~/assets/uploads/([a-f0-9]{32}\.(?:jpg|png|webp|gif))~', (string)file_get_contents($file->getPathname()), $matches);
+                    foreach ($matches[1] as $name) $uploads[$name] = true;
+                }
+            }
+        }
+        foreach ($uploads as $name=>$_) {
+            $source = $this->root.'/uploads/'.$name;
+            if (is_file($source) && !$zip->addFile($source,'assets/uploads/'.$name)) throw new \RuntimeException('Cannot add published media.');
+        }
+        foreach($this->published($release)['faviconSet']??[] as $url){
+            if(!preg_match('~^/assets/icons/([a-f0-9]{32}(?:-(?:16|32|48|96|180|512)\.png|\.ico))$~D',$url,$match))continue;
+            $file=$this->root.'/icons/'.$match[1];
+            if(!is_file($file)||!$zip->addFile($file,ltrim($url,'/')))throw new \RuntimeException('Cannot add the website icon.');
+            if(str_ends_with($url,'.ico')&&!$zip->addFile($file,'favicon.ico'))throw new \RuntimeException('Cannot add the browser icon.');
+        }
+        if (!$zip->addFile(dirname(__DIR__).'/public/file-site.css','assets/file-site.css')) throw new \RuntimeException('Cannot add the site stylesheet.');
+        if (!$zip->addFile(dirname(__DIR__).'/public/file-announcements.js','assets/file-announcements.js')) throw new \RuntimeException('Cannot add the announcement script.');
+        $redirects = '';
+        foreach ($this->published($release)['aliases'] as $from=>$to) {
+            $redirects .= 'RedirectMatch 301 ^'.preg_quote($from,'~').'$ '.$to."\n";
+        }
+        if ($redirects!=='' && !$zip->addFromString('.htaccess',$redirects)) throw new \RuntimeException('Cannot add redirects.');
+        if (!$zip->close()) throw new \RuntimeException('Cannot finish export.');
+    }
+
+    public function writeAccount(string $username, string $hash): void
+    {
+        $this->locked(fn() => $this->write($this->root.'/account.json',['username'=>$username,'hash'=>$hash]));
+    }
+
+    public function account(): array
+    {
+        return $this->read($this->root.'/account.json');
+    }
+
+    public function accounts(): array
+    {
+        $file = $this->root.'/team.json';
+        return ['owner'=>$this->account()+['role'=>'admin','enabled'=>true,'name'=>'','email'=>'']] + (is_file($file)?$this->read($file):[]);
+    }
+
+    public function profile(string $id): array
+    {
+        $file = $this->root.'/profiles.json';
+        return is_file($file)?($this->read($file)[$id]??[]):[];
+    }
+
+    public function setProfileLanguage(string $id,string $language): void
+    {
+        $this->locked(function()use($id,$language) {
+            $file = $this->root.'/profiles.json';
+            $profiles = is_file($file)?$this->read($file):[];
+            $profiles[$id]['language'] = $language;
+            $this->write($file,$profiles);
+        });
+    }
+
+    public function saveTeamMember(?string $id, array $input,bool $invite=false): ?array
+    {
+        $name = self::field($input,'name',120);
+        $email = strtolower(self::field($input,'email',254,true));
+        $role = self::field($input,'role',10,true);
+        $password = $input['password'] ?? '';
+        $enabled = $invite || ($input['enabled']??'')==='1';
+        if (!filter_var($email,FILTER_VALIDATE_EMAIL) || !in_array($role,['admin','editor'],true)) {
+            throw new \InvalidArgumentException('Enter a valid email and team role.');
+        }
+        if (!$invite && (!is_string($password) || (($id===null || $password!=='') && (strlen($password)<12 || strlen($password)>72 || str_contains($password,"\0"))))) {
+            throw new \InvalidArgumentException('Use a password between 12 and 72 bytes.');
+        }
+        return $this->locked(function () use ($id,$name,$email,$role,$password,$enabled,$invite) {
+            $users = $this->accounts();
+            if ($id==='owner' || ($id!==null && !isset($users[$id]))) throw new \OutOfBoundsException('Team account not found.');
+            foreach ($users as $key=>$user) {
+                if ($key!==$id && strcasecmp($user['username'],$email)===0) throw new Conflict('An account already uses this email.');
+            }
+            unset($users['owner']);
+            $key = $id??bin2hex(random_bytes(12));
+            $invitation = null;
+            $hasher = new \Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher();
+            $hash = $invite ? $hasher->hash(bin2hex(random_bytes(32))) : ($password!==''?$hasher->hash($password):$users[$id]['hash']);
+            $users[$key] = ['name'=>$name,'email'=>$email,'username'=>$email,'hash'=>$hash,'enabled'=>$enabled,'role'=>$role]+($users[$key]??[]);
+            if ($invite) {
+                $invitation = bin2hex(random_bytes(32));
+                $users[$key]['inviteHash'] = hash('sha256',$invitation);
+                $users[$key]['inviteExpires'] = time()+172800;
+                $users[$key]['inviteVersion'] = 2;
+            } elseif ($password!=='') unset($users[$key]['inviteHash'],$users[$key]['inviteExpires']);
+            $this->write($this->root.'/team.json',$users);
+            return $invitation===null?null:[$key,$invitation];
+        });
+    }
+
+    public function acceptInvitation(string $id,string $code,string $password): void
+    {
+        $this->locked(function()use($id,$code,$password) {
+            $users = $this->accounts();
+            unset($users['owner']);
+            $user = $users[$id]??[];
+            if (empty($user['enabled']) || ($user['inviteVersion']??0)<2 || ($user['inviteExpires']??0)<time() || !hash_equals($user['inviteHash']??'',hash('sha256',$code))) throw new \InvalidArgumentException('This invitation is invalid or expired. Ask your administrator to send a new invitation.');
+            if (strlen($password)<12 || strlen($password)>72 || str_contains($password,"\0")) throw new \InvalidArgumentException('Choose a password between 12 and 72 bytes.');
+            $users[$id]['hash'] = (new \Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher())->hash($password);
+            unset($users[$id]['inviteHash'],$users[$id]['inviteExpires'],$users[$id]['inviteVersion']);
+            $this->write($this->root.'/team.json',$users);
+        });
+    }
+
+    public function allowLoginAttempt(string $username='',?string $address=null): bool
+    {
+        return $this->locked(function () use($username,$address) {
+            $file = $this->root.'/login-attempts.json';
+            $now=time();$state=is_file($file)?$this->read($file):[];
+            $buckets=($state['version']??null)===2?($state['buckets']??[]):[];
+            foreach($buckets as $key=>$entries){$buckets[$key]=array_filter($entries,static fn($t)=>is_int($t)&&$t>$now-300);if(!$buckets[$key])unset($buckets[$key]);}
+            // REMOTE_ADDR is supplied by the server. Never trust client-supplied forwarding headers.
+            $address=$address??($_SERVER['REMOTE_ADDR']??'local');
+            $ip='ip:'.hash('sha256',$address);$pair='pair:'.hash('sha256',mb_strtolower(trim($username))."\0".$address);
+            if(count($buckets[$pair]??[])>=5||count($buckets[$ip]??[])>=30||(!isset($buckets[$pair])&&count($buckets)>=4096))return false;
+            $token=bin2hex(random_bytes(12));$buckets[$ip][$token]=$buckets[$pair][$token]=$now;
+            $this->loginReservation=[$ip,$pair];
+            $this->write($file,['version'=>2,'buckets'=>$buckets]);
+            return true;
+        });
+    }
+
+    /** Successful authentication clears this account/source pair, not other users' protection. */
+    public function clearLoginAttempt(): void
+    {
+        if(!$this->loginReservation)return;
+        [$ip,$pair]=$this->loginReservation;
+        $this->locked(function()use($ip,$pair){$file=$this->root.'/login-attempts.json';$state=$this->read($file);$tokens=$state['buckets'][$pair]??[];unset($state['buckets'][$pair]);foreach($tokens as $token=>$_)unset($state['buckets'][$ip][$token]);if(empty($state['buckets'][$ip]))unset($state['buckets'][$ip]);$this->write($file,$state);});
+        $this->loginReservation=null;
+    }
+
+    public function encryptedBackup(string $password): string
+    {
+        return $this->locked(fn()=>SecureBackup::create($this,$password));
+    }
+
+    public function cleanArchivedReleases(): void
+    {
+        $this->locked(function(){
+            (new Filesystem())->dumpFile($this->root.'/release-retention.json',json_encode(['protected'=>[]],JSON_THROW_ON_ERROR));
+            StoragePolicy::retainReleases($this->root,$this->current());
+        });
+    }
+
+    private function build(array $site): string
+    {
+        StoragePolicy::requireDiskSpace($this->root);
+        $site['presentationVersion'] = Renderer::PRESENTATION_VERSION;
+        $previous=$this->ready()?$this->published():null;
+        $previousBase=$previous?$this->releasePath($this->current()).'/site/':null;
+        $globals=array_diff_key($site,['pages'=>true,'renderFingerprints'=>true]);
+        $globals['pageIndex']=array_map(static fn(array $p):array=>array_intersect_key($p,array_flip(['id','path','title','kind','locale','wasPublished','trashedAt'])),$site['pages']);
+        $globals['articles']=array_filter($site['pages'],static fn(array $p):bool=>$p['kind']==='article');
+        $code='';foreach(['Store.php','SitePublisher.php','SitePackage.php','SharedChrome.php','Renderer.php','EmbedPolicy.php','Consent.php','Seo.php','SiteIcon.php','MediaRoutes.php','ImageDelivery.php','SiteOptions.php','Sections.php','Assets.php'] as $source)$code.=hash_file('sha256',__DIR__.'/'.$source);
+        $globalKey=hash('sha256',json_encode($globals,JSON_THROW_ON_ERROR).$code.Assets::siteVersion($site));
+        $fingerprints=[];
+        $id = gmdate('YmdHis').'-'.bin2hex(random_bytes(8));
+        $base = $this->root.'/releases/'.$id;
+        $paths = [];
+        $urls = [];
+        foreach ($site['pages'] as $page) {
+            $path = $page['path'];
+            if (!self::isPagePath($path) || isset($paths[$path])) throw new \RuntimeException('A release has an invalid or duplicate URL.');
+            $paths[$path] = true;
+            $target=$base.'/site/'.ltrim($path,'/').'index.html';
+            $key=isset($page['template'])?hash('sha256',$globalKey.json_encode([$page,SitePackage::template($page['template'])],JSON_THROW_ON_ERROR)):null;
+            $old=$previousBase?($previousBase.ltrim($path,'/').'index.html'):null;
+            if($key!==null&&($previous['renderFingerprints'][$page['id']]??null)===$key&&is_file($old)){
+                if(!is_dir(dirname($target)))(new Filesystem())->mkdir(dirname($target),0700);
+                if(!@link($old,$target)&&!copy($old,$target))throw new \RuntimeException('Cannot reuse a published page.');
+            }else $this->dump($target,isset($page['template'])?SitePublisher::page($page,$site):$this->renderer->page($page,$site));
+            if($key!==null)$fingerprints[$page['id']]=$key;
+            $template=isset($page['template'])?SitePackage::template($page['template']):null;
+            if(Seo::indexable($page,$template)){
+                $lastmod='';if(!empty($page['updatedAt']))try{$lastmod='<lastmod>'.(new \DateTimeImmutable($page['updatedAt']))->format(DATE_ATOM).'</lastmod>';}catch(\Exception){}
+                $urls[] = '<url><loc>'.htmlspecialchars($site['origin'].$path,ENT_XML1|ENT_QUOTES,'UTF-8').'</loc>'.$lastmod.'</url>';
+            }
+        }
+        foreach ($site['pages'] as $page) {
+            if ($page['kind']!=='archive') continue;
+            $last = (int)ceil(count(Renderer::articles($site,$page['locale']))/($site['posts_per_page']??9));
+            for ($number = 2; $number <= $last; $number++) {
+                $path = Renderer::archiveNumberPath($page['locale'],$number);
+                if (isset($paths[$path])) continue;
+                $page['path'] = $path;
+                $page['archiveNumber'] = $number;
+                $page['translationKey'] = null;
+                $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($page,$site));
+            }
+        }
+        if (!isset($paths['/'])) throw new \RuntimeException('A release must contain a homepage.');
+        $this->dump($base.'/site/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.implode('',$urls).'</urlset>');
+        $this->dump($base.'/site/robots.txt',($site['discourage_indexing']??true)?"User-agent: *\nDisallow: /\n":"User-agent: *\nAllow: /\nSitemap: {$site['origin']}/sitemap.xml\n");
+        $site['renderFingerprints']=$fingerprints;
+        $this->write($base.'/media-routes.json',MediaRoutes::flatten($site['mediaAliases']??[],$site['mediaReplacements']??[]));
+        $this->write($base.'/snapshot.json',$site);
+        return $id;
+    }
+
+    private function activate(string $release): void
+    {
+        $routes=$this->releasePath($release).'/media-routes.json';
+        $this->write($this->root.'/media-routes.json',is_file($routes)?$this->read($routes):MediaRoutes::flatten($this->published($release)['mediaAliases']??[],$this->published($release)['mediaReplacements']??[]));
+        $this->dump($this->root.'/current',$release."\n");
+        // Cleanup failure must never invalidate an already activated, complete release.
+        try{StoragePolicy::retainReleases($this->root,$release);}catch(\Throwable $e){error_log('Care CMS release retention failed: '.$e->getMessage());}
+    }
+
+    private function releasePath(string $id): string
+    {
+        if (!preg_match('/^[0-9]{14}-[a-f0-9]{16}$/D',$id) || !is_file($this->root.'/releases/'.$id.'/snapshot.json')) {
+            throw new \OutOfBoundsException('Release not found.');
+        }
+        return $this->root.'/releases/'.$id;
+    }
+
+    private function read(string $file): array
+    {
+        if(isset(self::$readCache[$file]))return self::$readCache[$file];
+        $json = file_get_contents($file);
+        if ($json===false) throw new \RuntimeException('Cannot read the content store.');
+        $data=json_decode($json,true,512,JSON_THROW_ON_ERROR);
+        if(count(self::$readCache)<8)self::$readCache[$file]=$data;
+        return $data;
+    }
+
+    private function write(string $file, array $data): void
+    {
+        $this->dump($file,json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)."\n");
+    }
+
+    private function dump(string $file, string $contents): void
+    {
+        (new Filesystem())->dumpFile($file,$contents);
+        unset(self::$readCache[$file]);
+    }
+
+    private function locked(callable $operation): mixed
+    {
+        if (!is_dir($this->root)) (new Filesystem())->mkdir($this->root,0700);
+        $lock = fopen($this->root.'/write.lock','c');
+        if ($lock===false) throw new \RuntimeException('Content storage is unavailable.');
+        try {
+            if (!flock($lock,LOCK_EX)) throw new \RuntimeException('Cannot lock the content store.');
+            self::$readCache=[];
+            return $operation();
+        } finally {
+            fclose($lock);
+        }
+    }
+}
+
+
+

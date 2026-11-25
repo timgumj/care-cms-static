@@ -1,0 +1,25 @@
+{% extends 'admin/auth_base.html.twig' %}
+{% set en = app.request.locale starts with 'en' %}
+{% block content %}
+<h1>{{ en ? 'Profile photo' : 'Profilbild' }}</h1>
+<p>{{ account.displayName ?: account.email }}</p>
+<img class="cms-profile-photo" width="96" height="96" alt="" src="{{ path('admin_avatar_image',{id:account.id}) }}">
+{% if error %}<p role="alert">{{ error|trans }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_token" value="{{ csrf_token('avatar_' ~ account.id) }}">
+    <label for="avatar">{{ en ? 'Choose an image' : 'Bild auswählen' }}</label>
+    <input id="avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
+    <p>JPEG, PNG, WebP · 2 MB</p>
+    <button type="submit" class="submit" name="action" value="upload">{{ en ? 'Save photo' : 'Bild speichern' }}</button>
+    {% if has_avatar %}<button type="submit" name="action" value="remove">{{ en ? 'Remove photo' : 'Bild entfernen' }}</button>{% endif %}
+</form>
+    {% if own_profile %}
+    <form method="post">
+      <input type="hidden" name="_token" value="{{ csrf_token('avatar_' ~ account.id) }}">
+      <label>{{ en ? 'Dashboard language' : 'Sprache der Verwaltung' }}
+        <select name="language"><option value="de" {{ preferred_locale == 'de' ? 'selected' : '' }}>Deutsch</option><option value="en" {{ preferred_locale == 'en' ? 'selected' : '' }}>English</option></select>
+      </label>
+      <button type="submit" name="action" value="locale">{{ en ? 'Save language' : 'Sprache speichern' }}</button>
+    </form>
+    {% endif %}
+{% endblock %}

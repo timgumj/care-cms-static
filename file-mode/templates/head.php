@@ -1,0 +1,55 @@
+<?php
+use CareFile\Renderer as View;
+
+$bodyClass = in_array($view,['login','invite','two-factor'],true) ? 'studio-auth' : 'studio-auth cms-workspace cms-has-toolbar file-workspace';
+if ($view === 'edit') $bodyClass .= ' ea-edit';
+?>
+<!doctype html>
+<html lang="<?= $language ?>">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="/assets/care-icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Care Studio · <?= View::escape($screenTitle) ?></title>
+<link rel="preload" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/fonts/hanken-grotesk-variable.ttf')) ?>" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/admin-theme.css?v=20261120-min12')) ?>">
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/admin-auth.css?v=20261120-min12')) ?>">
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/admin-auth.js?v=4')) ?>" defer></script>
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/cms-workspace.js?v=7')) ?>" defer></script>
+<?php if (!in_array($view,['login','invite'],true)): ?>
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/cms-toolbar.css?v=20261120-min12')) ?>">
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/cms-workspace.css?v=20261120-min12')) ?>">
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/admin-settings.css?v=7')) ?>">
+<?php endif ?>
+<?php if (in_array($view,['media','edit','connected-edit'],true)): ?><link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/media-library.css?v=20261120-media')) ?>"><script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/image-upload.js?v=20261119')) ?>" defer></script><?php endif ?>
+<?php if ($view==='media'): ?><script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/media-library.js?v=20261120-media')) ?>" defer></script><?php endif ?>
+<?php if (in_array($view,['media','media-links'],true)): ?><link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/file-media-links.css')) ?>"><?php endif ?>
+<?php if ($view==='media'&&($_SESSION['userRole']??'')==='admin'): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-media-links.js')) ?>" defer></script><?php endif ?>
+<?php if (in_array($view,['edit','connected-edit'],true)): ?>
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/file-editor-tools.css?v=20261120-media')) ?>">
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/file-editor-tools.js?v=20261120-media')) ?>" defer></script>
+<?php endif ?>
+<?php if ($view==='accounts'): ?><link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/users.css?v=20261120-min12')) ?>"><?php endif ?>
+<?php if ($view === 'menus'): ?>
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/menu-editor.css?v=13')) ?>">
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/menu-editor.js?v=2')) ?>" defer></script>
+<?php endif ?>
+<?php if ($view === 'edit'): ?>
+<?php if (in_array($status,['saved','published'],true)): ?><meta name="practice-editor-saved" content="<?= View::escape(json_encode(['user'=>$_SESSION['accountId'],'kind'=>$isArticle?'post':'page','id'=>$page['id']])) ?>"><?php endif ?>
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/vendor/grapesjs/grapes.min.css')) ?>">
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/page-editor.css')) ?>">
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/vendor/grapesjs/grapes.min.js')) ?>" defer></script>
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/editor-recovery.js?v=2')) ?>" defer></script>
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/editor-history.js?v=2')) ?>" defer></script>
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/page-editor.js?v=21')) ?>" defer></script>
+<?php endif ?>
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/hanken.css?v=2')) ?>">
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/mint-theme.css?v=2')) ?>">
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/file-admin.css?v=20261120-min12')) ?>">
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/studio-layout.js?v=20261120')) ?>" defer></script>
+<?php if($view==='site-icon'): ?><link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/file-site-icon.css')) ?>"><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-site-icon.js')) ?>" defer></script><?php endif ?>
+<?php if($view==='entry-new'): ?><script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/entry-create.js?v=20261120')) ?>" defer></script><?php endif ?>
+</head>
+<body class="<?= $bodyClass ?>">
+

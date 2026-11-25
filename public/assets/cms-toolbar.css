@@ -1,0 +1,38 @@
+@font-face{font-family:'Inter';src:url('/assets/fonts/inter-variable.woff2?v=693b77d4f32ee9b8') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+/* Shared authenticated-only toolbar, deliberately independent of the website theme. */
+.cms-toolbar{position:fixed;inset:0 0 auto;z-index:2147482000;display:flex;justify-content:space-between;gap:8px;height:44px;background:#191919;color:#f3f3f3;font:12px/1.2 'Geist Sans',Arial,sans-serif;box-shadow:none;border-bottom:1px solid #333;box-sizing:border-box;text-transform:none;letter-spacing:0}
+.cms-toolbar *{box-sizing:border-box;border-radius:0!important}.cms-toolbar-left,.cms-toolbar-right{display:flex;align-items:stretch;min-width:0}.cms-toolbar a,.cms-toolbar summary,.cms-toolbar .cms-toolbar-brand{display:flex;align-items:center;gap:7px;padding:0 12px;min-height:36px;color:#eee!important;text-decoration:none!important;white-space:nowrap;font-size:12px;font-weight:400;line-height:1.2;cursor:pointer;list-style:none;background:transparent;border:0}.cms-toolbar a:hover,.cms-toolbar summary:hover,.cms-toolbar details[open]>summary{background:#353535;color:#fff!important}.cms-toolbar a:focus-visible,.cms-toolbar summary:focus-visible{outline:2px solid #fff;outline-offset:-3px}.cms-toolbar .studio-icon{width:15px;height:15px;display:block;color:#b9b9b9;fill:none;flex:none}.cms-toolbar .cms-toolbar-brand{font-weight:600;border-right:1px solid #363636;padding-left:10px;gap:9px}.cms-mark{border:1px solid #7d7d7d;width:20px;height:20px;display:grid;place-items:center;font-size:12px;font-weight:700}.cms-toolbar-dropdown{position:relative}.cms-toolbar-dropdown summary::-webkit-details-marker{display:none}.cms-toolbar-dropdown summary::marker{content:''}.cms-toolbar-dropdown-panel{position:absolute;top:100%;left:0;min-width:170px;padding:5px 0;background:#252525;border:1px solid #404040;box-shadow:0 5px 12px #0002}.cms-toolbar-dropdown:not([open])>.cms-toolbar-dropdown-panel{display:none}.cms-toolbar-dropdown-panel>a{padding:0 14px;min-height:34px}.cms-chevron{font-size:13px;margin-left:2px;color:#aaa}.cms-account .cms-toolbar-dropdown-panel{left:auto;right:0;min-width:210px}.cms-account-name{max-width:220px;overflow:hidden;text-overflow:ellipsis}.cms-avatar{width:22px;height:22px;display:grid;place-items:center;background:#ddd;color:#161616;font-weight:600;font-size:12px;margin-left:4px}.cms-account-role{display:block;padding:12px 14px;color:#aaa;font-size:12px;border-bottom:1px solid #444;margin-bottom:4px}.cms-toolbar-languages{display:flex;align-items:center;margin-right:8px}.cms-toolbar-languages a{font-size:12px;min-height:22px;padding:0 7px;color:#aaa!important}.cms-toolbar-languages a[aria-current=true]{background:#ededed;color:#161616!important}.cms-has-toolbar{padding-top:36px!important}.cms-has-toolbar .demo-header{scroll-margin-top:36px}.cms-toolbar .cms-toolbar-edit{background:#303030}.cms-toolbar .cms-toolbar-edit:hover{background:#454545}@media(max-width:760px){.cms-toolbar .cms-toolbar-secondary{display:none}.cms-account-name{max-width:110px}.cms-toolbar a,.cms-toolbar summary{padding-inline:9px}.cms-toolbar-brand>span:last-child{display:none}}@media(max-width:460px){.cms-account-name{display:none}.cms-toolbar-languages{margin-right:0}.cms-toolbar a,.cms-toolbar summary{padding-inline:7px}.cms-toolbar .cms-toolbar-edit{font-size:12px}}
+
+/* Larger toolbar type for readability: +4px text and icons, slightly bolder, on a taller bar. */
+.cms-toolbar{font-family:'Inter',sans-serif;font-size:18px}
+.cms-toolbar :is(a,span,small,summary){font-size:18px!important;font-weight:550}
+.cms-toolbar a,.cms-toolbar summary,.cms-toolbar .cms-toolbar-brand{min-height:44px}
+.cms-toolbar .studio-icon{width:19px;height:19px}
+.cms-toolbar .cms-toolbar-brand,.cms-toolbar .cms-toolbar-brand span{font-weight:650}
+.cms-mark{width:24px;height:24px;font-size:15px!important;font-weight:700!important}
+.cms-avatar{width:26px;height:26px;font-size:14px!important;font-weight:650!important}
+.cms-account-role{font-size:15px!important}
+.cms-toolbar-languages a{font-size:14px!important;min-height:26px}
+.cms-toolbar-dropdown-panel{min-width:200px}
+.cms-toolbar-dropdown-panel>a{min-height:40px}
+.cms-chevron{font-size:17px!important}
+/* The website theme resets body padding with !important; this heavier selector restores the toolbar offset. */
+body.cms-has-toolbar.cms-has-toolbar.cms-has-toolbar{padding-top:44px!important}
+.cms-has-toolbar .demo-header{scroll-margin-top:44px}
+@media(max-width:460px){.cms-toolbar .cms-toolbar-edit{font-size:15px!important}}
+
+
+:is([data-cms-backend], .cms-workspace) .cms-toolbar a.cms-toolbar-update {
+  background: #fbbf24 !important;
+  color: #271500 !important;
+  font-weight: 750;
+  border: 1px solid #fcd34d;
+  margin-inline: 6px;
+  min-height: 32px !important;
+  align-self: center;
+}
+:is([data-cms-backend], .cms-workspace) .cms-toolbar a.cms-toolbar-update:hover { background: #fcd34d !important; }
+:is([data-cms-backend], .cms-workspace) .cms-toolbar .cms-toolbar-update .studio-icon { color: inherit; }
+@media (max-width: 540px) {
+  .cms-toolbar-update > span { display: none; }
+}

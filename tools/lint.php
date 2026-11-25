@@ -1,0 +1,3 @@
+<?php
+declare(strict_types=1);
+$root=dirname(__DIR__);$count=0;foreach(['src','file-mode','bin','public','tests','tools','examples/demo'] as $folder){foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$folder,FilesystemIterator::SKIP_DOTS)) as $file){if($file->getExtension()!=='php')continue;$process=proc_open([PHP_BINARY,'-l',$file->getPathname()],[1=>['pipe','w'],2=>['pipe','w']],$pipes);$out=stream_get_contents($pipes[1]).stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);if(proc_close($process)!==0)throw new RuntimeException($out);$count++;}}echo "PHP syntax checked: $count files.\n";

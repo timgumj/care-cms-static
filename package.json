@@ -1,0 +1,13 @@
+{
+  "name": "care-cms-static-checks",
+  "private": true,
+  "scripts": {
+    "test": "node tests/browser.cjs",
+    "build:assets": "node tools/prepare-assets.mjs",
+    "pretest": "npm run build:assets"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "grapesjs": "0.23.8"
+  }
+}

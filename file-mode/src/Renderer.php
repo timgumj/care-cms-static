@@ -1,0 +1,204 @@
+<?php
+declare(strict_types=1);
+
+namespace CareFile;
+
+final class Renderer
+{
+    public const PRESENTATION_VERSION = 3;
+    public const SHEETS = [
+        '/assets/vita/care.css', '/assets/vita/pack-refinements.css', '/assets/vita/premium.css',
+        '/assets/vita/clinical-system.css', '/assets/vita/vita.css', '/assets/vita/cms.css',
+        '/assets/care-embeds.css', '/assets/file-site.css',
+    ];
+
+    public static function escape(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    public static function archivePath(string $locale): string
+    {
+        return $locale === 'en-AT' ? '/en/blog/' : '/blog/';
+    }
+
+    public static function defaultMenu(string $lang): array
+    {
+        $en = $lang === 'en';
+        $home = $en ? '/en/' : '/';
+        $items = [];
+        foreach ([$home=>'Home',$home.'about/'=>$en?'About':'Über uns',$home.'services/'=>$en?'Services':'Leistungen',
+            $home.'blog/'=>'Blog',$home.'contact/'=>$en?'Contact':'Kontakt',$home.'planner/'=>$en?'Appointments':'Termine'] as $url=>$title) {
+            $items[] = ['url'=>$url,'title'=>$title,'type'=>'page','new_tab'=>false,'button'=>false];
+        }
+        return $items;
+    }
+
+    public function page(array $page, array $site, bool $preview = false): string
+    {
+        $english = $page['locale'] === 'en-AT';
+        $lang = $english ? 'en' : 'de';
+        $title = self::escape($page['seoTitle'] ?: $page['title']);
+        $description = self::escape($page['description']);
+        $canonical = self::escape($site['origin'].$page['path']);
+        $sheets = '';
+        foreach (self::SHEETS as $sheet) {
+            $sheets .= '<link rel="stylesheet" href="'.$sheet.'">';
+        }
+
+        $alternates = '';
+        if (!$preview && !empty($page['translationKey'])) {
+            foreach ($site['pages'] as $translation) {
+                if ($translation['translationKey'] === $page['translationKey']) {
+                    $alternates .= '<link rel="alternate" hreflang="'.self::escape($translation['locale'])
+                        .'" href="'.self::escape($site['origin'].$translation['path']).'">';
+                }
+            }
+        }
+        $home = $english ? '/en/' : '/';
+        $nav = '';
+        $paths = array_flip(array_column($site['pages'],'path'));
+        foreach ($site['menus'][$lang] ?? self::defaultMenu($lang) as $item) {
+            $path = $item['url'];
+            if ($item['type']==='page' && !isset($paths[$path])) continue;
+            $nav .= '<a href="'.self::escape($path).'"'.($path === $page['path'] ? ' aria-current="page"' : '')
+                .($item['new_tab']?' target="_blank" rel="noopener noreferrer"':'')
+                .($item['button']?' class="cp-contact-link"':'').'>'.self::escape($item['title']).'</a>';
+        }
+        $other = $english ? '/' : '/en/';
+        if (!empty($page['translationKey'])) {
+            foreach ($site['pages'] as $translation) {
+                if ($translation['translationKey'] === $page['translationKey'] && $translation['locale'] !== $page['locale']) {
+                    $other = $translation['path'];
+                    break;
+                }
+            }
+        }
+        $body = match ($page['kind']) {
+            'booking' => $this->booking(($site['bookingVisible']??true)?$site['bookingUrl']:'', $english),
+            'archive' => $this->archive($site,$page['locale'],$page['archiveNumber']??1),
+            'article' => $this->article($site,$page),
+            default => $page['content'],
+        };
+        if (!$preview && $page['path']===$home && ($site['homepage']??'theme')==='posts') $body = $this->archive($site,$page['locale'],1);
+        if (!$preview && $page['path']===$home && ($site['homepage']??'theme')==='static') {
+            $chosen = $site['pages'][$site['home_'.$lang]??''] ?? null;
+            if ($chosen) $body = $chosen['content'];
+        }
+        $alternateLabel = $english ? 'DE' : 'EN';
+        $practice = self::escape(($site['headerNames'][$lang] ?? '') ?: $site['name']);
+        $notice = $page['path'] === $home ? $this->announcement($site['announcements'][$lang] ?? [],$english) : '';
+        $otherCode = strtolower($alternateLabel);
+        $menu = $nav.'<a class="care-language" href="'.self::escape($other).'" hreflang="'.$otherCode.'" lang="'.$otherCode.'">'.$alternateLabel.'</a>';
+        $header = '<div class="vh-header-shell"><header class="cp-header"><div class="cp-shell">'
+            .'<a class="cp-brand" href="'.$home.'"><span>'.$practice.'<span class="cp-brand-sub">'
+            .self::escape(($site['tagline']??'') ?: ($english?'Family practice':'Familienpraxis')).'</span></span></a>'
+            .'<nav class="care-site-navigation'.(($site['desktopMenu']??'inline')==='hamburger'?' vita-menu-collapsed':'').'" aria-label="'.($english?'Main navigation':'Hauptnavigation').'">'
+            .'<div class="care-desktop-links">'.$menu.'</div><details class="care-mobile-navigation"><summary><span>'.($english?'Menu':'Menü').'</span>'
+            .'<svg class="pack-icon" width="34" height="34" aria-hidden="true"><use href="/assets/admin-icons.svg#menu"></use></svg></summary>'
+            .'<div class="vita-menu-drawer">'.$menu.'</div></details></nav></div></header></div>';
+        $footer = $site['sharedFooters'][$lang] ?? $page['footer'];
+        return '<!doctype html><html lang="'.$lang.'"><head><meta charset="utf-8">'
+            .'<meta name="viewport" content="width=device-width, initial-scale=1">'
+            .(($preview || ($site['discourage_indexing']??true))?'<meta name="robots" content="noindex,nofollow">':'').'<title>'.$title.'</title>'
+            .SiteIcon::head($site)
+            .'<meta name="description" content="'.$description.'"><link rel="canonical" href="'.$canonical.'">'
+            .$alternates.$sheets.($notice!==''?'<link rel="stylesheet" href="/assets/announcements.css"><script src="/assets/file-announcements.js" defer></script>':'')
+            .'</head><body class="pack-vita care-pack-vita'.($page['path']===$home?' is-home':'').'">'
+            .$header.$notice.$this->contentLinks($body,$english).$this->contentLinks($footer,$english).(!$preview?$this->shortcuts($english):'').'</body></html>';
+    }
+
+    private function shortcuts(bool $english): string
+    {
+        $prefix = $english?'/en/':'/';
+        $html = '<nav class="care-shortcuts" aria-label="'.($english?'Practice shortcuts':'Praxis-Schnellzugriff').'">';
+        foreach ([['planner/',$english?'Appointments':'Termine','calendar'],['contact/',$english?'Medication':'Medikamente','medication'],['contact/',$english?'Announcements':'Mitteilungen','notice']] as [$path,$label,$icon]) {
+            $html .= '<a href="'.$prefix.$path.'"><svg class="pack-icon" aria-hidden="true" width="24" height="24"><use href="/assets/admin-icons.svg?v=5#'.$icon.'"/></svg><span>'.$label.'</span></a>';
+        }
+        return $html.'</nav>';
+    }
+
+    private function contentLinks(string $html, bool $english): string
+    {
+        return preg_replace_callback('~\bhref="(/booking/?(?:\?lang(?:=|&#0*61;|&#x0*3[dD];)(?:en|de))?|/en/articles/|/artikel/)"~',
+            static function (array $match) use ($english): string {
+                $path = html_entity_decode($match[1],ENT_QUOTES|ENT_HTML5,'UTF-8');
+                $target = match ($path) {
+                    '/en/articles/' => '/en/blog/',
+                    '/artikel/' => '/blog/',
+                    '/booking/?lang=en' => '/en/planner/',
+                    '/booking/?lang=de' => '/planner/',
+                    default => $english?'/en/planner/':'/planner/',
+                };
+                return 'href="'.$target.'"';
+            },$html) ?? $html;
+    }
+
+    private function announcement(array $notice, bool $english): string
+    {
+        if (empty($notice['enabled'])) return '';
+        $title = self::escape($notice['title']);
+        $label = self::escape($notice['link_label']);
+        $text = self::escape($notice['text']);
+        $popup = $notice['mode'] === 'popup';
+        $action = $popup ? '<button type="button" class="practice-announcement__link" data-announcement-open aria-haspopup="dialog">'.$label.'</button>'
+            : '<a class="practice-announcement__link" href="'.self::escape($notice['target']).'">'.$label.'</a>';
+        $dialog = !$popup ? '' : '<dialog id="practice-announcement-dialog" class="practice-announcement-dialog" aria-labelledby="practice-announcement-heading">'
+            .'<form method="dialog"><button class="practice-announcement-dialog__close" aria-label="'.($english?'Close announcement':'Ankündigung schließen').'">×</button></form>'
+            .'<h2 id="practice-announcement-heading">'.$title.'</h2><p class="practice-announcement-dialog__body">'.self::escape($notice['popup_text']).'</p></dialog>';
+        return '<aside class="practice-announcement file-announcement" aria-label="'.$title.'"><p class="practice-announcement__label">'.$title
+            .'</p><p class="practice-announcement__text">'.$text.'</p>'.$action.'</aside>'.$dialog;
+    }
+
+    private function booking(string $url, bool $english): string
+    {
+        $heading = $english ? 'Book an appointment' : 'Termin vereinbaren';
+        $text = $english ? 'Choose a time through the practice’s booking service.' : 'Wählen Sie einen Termin über den Buchungsdienst der Praxis.';
+        $button = $english ? 'Book online' : 'Termin online buchen';
+        $action = $url === '' ? ($english?'Online booking is being set up.':'Die Online-Terminbuchung wird eingerichtet.')
+            : '<a class="vh-button" rel="noopener noreferrer" href="'.self::escape($url).'">'.$button.'</a>';
+        return '<main class="file-article vh-wrap"><h1>'.$heading.'</h1><p>'.$text.'</p>'.$action.'</main>';
+    }
+
+    private function article(array $site, array $page): string
+    {
+        $category = $site['categories'][$page['category']??''] ?? '';
+        return '<main class="file-article vh-wrap"><header class="vh-article-heading">'.($category!==''?'<span class="vita-category">'.self::escape($category).'</span>':'')
+            .'<h1>'.self::escape($page['title']).'</h1><time datetime="'.self::escape($page['updatedAt']).'">'
+            .self::escape(SiteOptions::formatDate($site,$page['updatedAt'],true)).'</time></header>'.$page['content'].'</main>';
+    }
+
+    public static function articles(array $site, string $locale): array
+    {
+        $articles = array_filter($site['pages'], static fn(array $page) => $page['kind']==='article' && $page['locale']===$locale);
+        uasort($articles, static fn(array $a, array $b) => strcmp($b['updatedAt'], $a['updatedAt']));
+        return $articles;
+    }
+
+    public static function archiveNumberPath(string $locale,int $number): string
+    {
+        return self::archivePath($locale).($number>1?'page/'.$number.'/':'');
+    }
+
+    private function archive(array $site, string $locale,int $number): string
+    {
+        $articles = self::articles($site,$locale);
+        $limit = $site['posts_per_page']??9;
+        $last = (int)ceil(count($articles)/$limit);
+        $en = $locale==='en-AT';
+        $html = '<main class="file-article vh-wrap"><h1>Blog</h1><div class="file-blog-list">';
+        foreach (array_slice($articles,($number-1)*$limit,$limit) as $article) {
+            $html .= '<article><h2><a href="'.self::escape($article['path']).'">'.self::escape($article['title'])
+                .'</a></h2><p>'.self::escape($article['description']).'</p></article>';
+        }
+        $html .= '</div>';
+        if ($last>1) {
+            $html .= '<nav class="file-archive-pagination" aria-label="'.($en?'Article pages':'Artikelseiten').'">';
+            if ($number>1) $html .= '<a href="'.self::archiveNumberPath($locale,$number-1).'">'.($en?'Previous page':'Vorherige Seite').'</a>';
+            if ($number<$last) $html .= '<a href="'.self::archiveNumberPath($locale,$number+1).'">'.($en?'Next page':'Nächste Seite').'</a>';
+            $html .= '</nav>';
+        }
+        return $html.'</main>';
+    }
+}
+
