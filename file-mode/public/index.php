@@ -264,7 +264,7 @@ try {
                 'woff'=>'font/woff','woff2'=>'font/woff2','ttf'=>'font/ttf','ico'=>'image/x-icon','mp4'=>'video/mp4',
                 'pdf'=>'application/pdf','gif'=>'image/gif'];
             $file = $path==='/assets/file-site.css' || $path==='/assets/file-admin.css'
-                || in_array($path,['/assets/file-announcements.js','/assets/file-media-links.js','/assets/file-media-links.css','/assets/file-site-icon.js','/assets/file-site-icon.css','/assets/file-bulk.js','/assets/file-connect.js','/assets/file-categories.js'],true) ? dirname(__DIR__).'/public/'.basename($path) : $public.$path;
+                || in_array($path,['/assets/file-announcements.js','/assets/file-media-links.js','/assets/file-media-links.css','/assets/file-site-icon.js','/assets/file-site-icon.css','/assets/file-bulk.js','/assets/file-connect.js','/assets/file-categories.js','/assets/file-fields.js'],true) ? dirname(__DIR__).'/public/'.basename($path) : $public.$path;
             if (preg_match('~^/assets/uploads/([a-f0-9]{32}\.(?:jpg|png|webp|gif))$~D',$path,$upload)) $file = $store->root.'/uploads/'.$upload[1];
             if (preg_match('~^/assets/legacy/([a-f0-9]{32}\.(?:svg|mp4|woff2))$~D',$path,$legacyFile)) $file = $store->root.'/legacy-files/'.$legacyFile[1];
             if (preg_match('~^/assets/icons/([a-f0-9]{32}(?:-(?:16|32|48|96|180|512)\.png|\.ico))$~D',$path,$iconFile)) {
@@ -401,7 +401,7 @@ try {
     if (!$account) redirectTo('/manage/login/');
     $_SESSION['userRole'] = $account['role'];
     $_SESSION['displayName'] = $account['name'] ?: $account['username'];
-    if ($account['role']!=='admin' && preg_match('~^/manage/(?:care-options|accounts|settings|integrations|connect|starter|categories|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
+    if ($account['role']!=='admin' && preg_match('~^/manage/(?:care-options|accounts|settings|integrations|connect|starter|categories|fields|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
     if ($method==='POST' || $method==='DELETE') requireToken();
     $site = $store->workspace();
     $currentId = $_SESSION['accountId'];
@@ -462,19 +462,19 @@ try {
         if(isset($page['trashedAt'])||!in_array($page['kind'],['page','article'],true))fail(404,'This item is not an editable page.');
         $action=$builderMatch[2]??'';$base=\CareFile\PageBuilder::load($page,$site);$sources=\CareFile\PageBuilder::sources($base['sources'],$site);
         if($method==='GET'&&$action==='')renderAdmin('page-builder',['token'=>$token,'page'=>$page]);
-        if($method==='GET'&&$action==='state/')jsonOut(['document'=>$base['document'],'sources'=>$sources,'page'=>$page,'permissions'=>$editorCaps,'workspaceRules'=>\CareFile\Workspace::permissions($account),'workspacePreferences'=>$store->profile($currentId)['workspace']??array_fill_keys(\CareFile\Workspace::KEYS,true),'authoring'=>$page['kind']==='article'&&($editorCaps['posts']??false)&&\CareFile\PageBuilder::authorable($base['document']),'token'=>$token,'language'=>$_SESSION['language']??'en','library'=>\CareFile\PageBuilder::library($site),'libraryVersion'=>$site['builderLibraryVersion']??1,'defaultTemplate'=>$site['builderArticleTemplate']??null,'modules'=>array_replace(\CareFile\PageBuilder::catalog(),['categories'=>\CareFile\Categories::options($site)])]);
+        if($method==='GET'&&$action==='state/')jsonOut(['document'=>$base['document'],'sources'=>$sources,'page'=>$page,'permissions'=>$editorCaps,'workspaceRules'=>\CareFile\Workspace::permissions($account),'workspacePreferences'=>$store->profile($currentId)['workspace']??array_fill_keys(\CareFile\Workspace::KEYS,true),'authoring'=>$page['kind']==='article'&&($editorCaps['posts']??false)&&\CareFile\PageBuilder::authorable($base['document']),'token'=>$token,'language'=>$_SESSION['language']??'en','library'=>\CareFile\PageBuilder::library($site),'libraryVersion'=>$site['builderLibraryVersion']??1,'defaultTemplate'=>$site['builderArticleTemplate']??null,'modules'=>array_replace(\CareFile\PageBuilder::catalog(),['categories'=>\CareFile\Categories::options($site)],['bindings'=>array_merge(\CareFile\PageBuilder::catalog()['bindings'],\CareFile\Fields::bindings($site))],['fieldDefs'=>array_map(static fn(array $f):array=>$f+['scope'=>$f['categories']?array_values(array_unique(array_merge($f['categories'],...array_map(static fn(string $c):array=>\CareFile\Categories::descendants($site,$c),$f['categories'])))):[]],\CareFile\Fields::all($site))])]);
         if($method==='POST'&&in_array($action,['save/','preview/'],true)){
             $input=jsonInput();if(!is_array($input['document']??null))throw new InvalidArgumentException('Missing page modules.');
             $isTemplate=($input['template']??false)===true;if($isTemplate&&!($editorCaps['design']&&$editorCaps['shared']&&$workspaceRules['layouts']))fail(403,'Shared templates are locked.');
             \CareFile\PageBuilder::validate($input['document'],$sources,$isTemplate,array_keys((new \CareFile\FileMedia($store,$public))->files(false)));
-            $values=array_replace(array_intersect_key($page,array_flip(['title','seoTitle','description','content','category','featuredImage','featuredAlt','path'])),array_intersect_key($input['fields']??[],array_flip(['title','seoTitle','description','category','featuredImage','featuredAlt','path'])));$values['builderDocument']=$input['document'];
+            $values=array_replace(array_intersect_key($page,array_flip(['title','seoTitle','description','content','category','featuredImage','featuredAlt','path'])),array_intersect_key($input['fields']??[],array_flip(['title','seoTitle','description','category','featuredImage','featuredAlt','path'])));            $values['builderDocument']=$input['document'];if(is_array($input['fields']['fields']??null))$values['fields']=$input['fields']['fields'];
             if($method==='POST'&&$action==='save/'){
                 if($isTemplate)throw new InvalidArgumentException('Save templates in the pattern library.');
                 $publish=($input['publish']??false)===true;$store->updatePage($id,(int)($input['version']??0),$values,$publish,$currentId);jsonOut(['page'=>$store->workspace()['pages'][$id],'published'=>$publish]);
             }
             $preview=$isTemplate?$page:$store->applyValues($page,$values);
             if(!$isTemplate){\CareFile\EditorAccess::assertPage($page,$preview,$editorCaps);\CareFile\Workspace::assertPage($page,$preview,$workspaceRules);}
-            $context=['__site'=>$store->published(),'__locale'=>$page['locale'],'title'=>$values['title'],'description'=>$values['description'],'category'=>$values['category']??'','date'=>\CareFile\SiteOptions::formatDate($site,$page['publishedAt']??$page['updatedAt']),'content'=>$page['kind']==='article'?$page['content']:'<p>Article content appears here.</p>','featuredImage'=>$values['featuredImage']??'','featuredAlt'=>$values['featuredAlt']??''];
+            $context=['__site'=>$store->published(),'__locale'=>$page['locale'],'title'=>$values['title'],'description'=>$values['description'],'category'=>$values['category']??'','date'=>\CareFile\SiteOptions::formatDate($site,$page['publishedAt']??$page['updatedAt']),'content'=>$page['kind']==='article'?$page['content']:'<p>Article content appears here.</p>','featuredImage'=>$values['featuredImage']??'',            'featuredAlt'=>$values['featuredAlt']??'']+\CareFile\Fields::context($site,(string)($values['category']??''),$values['fields']??($page['fields']??[]));
             $markup=\CareFile\PageBuilder::render($input['document'],$sources,$context,($input['readOnly']??false)!==true);
             if($isTemplate){$preview['kind']='page';$preview['content']='<main id="main" class="file-article vh-wrap">'.$markup.'</main>';unset($preview['template']);}
             else $preview['content']=$markup;
@@ -724,6 +724,26 @@ try {
         $options = \CareFile\SiteOptions::defaults($site);
         renderAdmin('categories',['token'=>$token,'site'=>$site,'templates'=>array_map(static fn(array $l):string=>(string)($l['name']??''),array_filter(\CareFile\PageBuilder::library($store->published()),static fn($l)=>($l['kind']??'')==='template')),'rows'=>$rows,'counts'=>\CareFile\Categories::counts($site),'default'=>$options['default_category'],'query'=>$needle,
             'editing'=>$editing,'error'=>$error,'status'=>$_GET['status']??'','listOptions'=>[]]);
+    }
+    if ($path==='/manage/fields/') {
+        $error='';$editing=is_string($_GET['edit']??null)&&\CareFile\Fields::find($site,$_GET['edit'])?$_GET['edit']:null;
+        if ($method==='POST') {
+            try {
+                $action=$_POST['action']??'';
+                $input=static fn(string $key,int $max):string=>Store::field($_POST,$key,$max);
+                if ($action==='save') {
+                    $current=$input('current',40)?:null;
+                    $store->changeCategories(static fn(array &$s):string=>\CareFile\Fields::save($s,$current,$input('label',80),$input('key',40),$input('type',20),$input('options',3000),array_map('strval',(array)($_POST['categories']??[])),isset($_POST['required']),$input('help',200)));
+                    redirectTo('/manage/fields/?status='.($current===null?'added':'updated'));
+                }
+                if ($action==='delete') {
+                    $store->changeCategories(static fn(array &$s):int=>\CareFile\Fields::remove($s,[$input('current',40)]));
+                    redirectTo('/manage/fields/?status=deleted');
+                }
+                fail(422,'Choose a valid action.');
+            } catch (InvalidArgumentException|Conflict $e) { $error=$e->getMessage(); $editing=is_string($_POST['current']??null)&&$_POST['current']!==''?$_POST['current']:null; }
+        }
+        renderAdmin('fields',['token'=>$token,'site'=>$site,'fields'=>\CareFile\Fields::all($site),'categories'=>\CareFile\Categories::options($site),'editing'=>$editing,'error'=>$error,'status'=>$_GET['status']??'','listOptions'=>[]]);
     }
     if ($method==='GET' && in_array($path,['/manage/pages/','/manage/articles/'],true)) {
         $kind = $path==='/manage/articles/' ? 'article' : 'page';

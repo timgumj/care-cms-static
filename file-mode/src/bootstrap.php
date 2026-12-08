@@ -26,6 +26,7 @@ require __DIR__.'/SecureBackup.php';
 require __DIR__.'/SecurityStatus.php';
 require __DIR__.'/ContentApi.php';
 require __DIR__.'/Categories.php';
+require __DIR__.'/Fields.php';
 \CareFile\Hosting::load();
 
 function careFileStore(): \CareFile\Store

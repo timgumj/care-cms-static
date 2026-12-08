@@ -52,6 +52,19 @@ if(\CareFile\PageBuilder::enabled()&&\CareFile\PageBuilder::supports($page)&&($e
 
       </select></label><?php endif ?>
 
+      <?php if ($isArticle && \CareFile\Fields::all($site)): $currentCategory = $page['category']??$site['default_category']; ?>
+      <fieldset class="file-post-fields" data-post-fields><legend><?= $t('Post fields','Beitragsfelder') ?></legend>
+      <?php foreach (\CareFile\Fields::all($site) as $field):
+        $scope = $field['categories'] ? array_values(array_unique(array_merge($field['categories'],...array_map(static fn(string $c):array=>\CareFile\Categories::descendants($site,$c),$field['categories'])))) : [];
+        $name = 'Entry[fields]['.$field['key'].']'; $val = (string)($page['fields'][$field['key']]??''); ?>
+        <div data-field-scope="<?= View::escape(json_encode($scope)) ?>"><label><?= View::escape($field['label']) ?><?= $field['required']?' *':'' ?>
+        <?php if ($field['type']==='textarea'): ?><textarea name="<?= $name ?>" rows="4" maxlength="5000"><?= View::escape($val) ?></textarea>
+        <?php elseif ($field['type']==='select'): ?><select name="<?= $name ?>"><option value="">—</option><?php foreach ($field['options'] as $option): ?><option <?= $option===$val?'selected':'' ?>><?= View::escape($option) ?></option><?php endforeach ?></select>
+        <?php elseif ($field['type']==='boolean'): ?><input type="hidden" name="<?= $name ?>" value=""><input type="checkbox" name="<?= $name ?>" value="1" <?= $val==='1'?'checked':'' ?>>
+        <?php else: ?><input name="<?= $name ?>" maxlength="500" value="<?= View::escape($val) ?>" <?= ['number'=>'type="number" step="any"','date'=>'type="date"','url'=>'type="text" inputmode="url"'][$field['type']]??'type="text"' ?>><?php endif ?></label>
+        <?php if ($field['help']!==''): ?><p><?= View::escape($field['help']) ?></p><?php endif ?></div>
+      <?php endforeach ?></fieldset><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-fields.js')) ?>" defer></script><?php endif ?>
+
     </div>
 
     <div class="file-editor-actions">

@@ -54,7 +54,7 @@ if ($view === 'media' && !empty($picker)) $bodyClass .= ' file-media-picker';
 <script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/studio-layout.js?v=20261120')) ?>" defer></script>
 <?php if($view==='site-icon'): ?><link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/file-site-icon.css')) ?>"><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-site-icon.js')) ?>" defer></script><?php endif ?>
 <?php if(in_array($view,['entries','trash','categories'],true)): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-bulk.js')) ?>" defer></script><?php endif ?>
-<?php if($view==='categories'): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-categories.js')) ?>" defer></script><?php endif ?>
+<?php if($view==='categories'||$view==='fields'): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-categories.js')) ?>" defer></script><?php endif ?>
 <?php if(in_array($view,['connect','starter'],true)): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-connect.js')) ?>" defer></script><?php endif ?>
 <?php if($view==='entry-new'): ?><script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/entry-create.js?v=20261120')) ?>" defer></script><?php endif ?>
 <?php if(isset($editingPermissions)&&!$editingPermissions['design']):?><style><?=($editingPermissions['posts']??false)?'.care-content-access a[href="/manage/new/"],.care-content-access a[href^="/manage/new/?kind=page"],':'.care-content-access a[href^="/manage/new/"],'?>.care-content-access form[action^="/manage/content/"],.care-content-access a[href^="/manage/quick-edit/"],.care-content-access a[href="/manage/trash/"]{display:none!important}</style><?php endif?>

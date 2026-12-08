@@ -228,6 +228,7 @@ final class Store
                 if (!isset(SiteOptions::defaults($site)['categories'][$category])) throw new \InvalidArgumentException('Choose an existing article category.');
                 $page['category'] = $category;
             }
+            if ($page['kind']==='article' && array_key_exists('fields',$input)) $page['fields'] = Fields::clean($site,$page['category']??SiteOptions::defaults($site)['default_category'],$input['fields'],$page['fields']??[]);
             EditorAccess::assertPage($previous,$page,$caps,$publish);
             Workspace::assertPage($previous,$page,Workspace::rules($this->accounts()[$author]));
             $page['version']++;
@@ -950,7 +951,7 @@ final class Store
         $globals=array_diff_key($site,['pages'=>true,'renderFingerprints'=>true]);
         $globals['pageIndex']=array_map(static fn(array $p):array=>array_intersect_key($p,array_flip(['id','path','title','kind','locale','wasPublished','trashedAt'])),$site['pages']);
         $globals['articles']=array_filter($site['pages'],static fn(array $p):bool=>$p['kind']==='article');
-        $code='';foreach(['Store.php','PageBuilder.php','SitePublisher.php','SitePackage.php','SharedChrome.php','Renderer.php','EmbedPolicy.php','Consent.php','Seo.php','SiteIcon.php','MediaRoutes.php','ImageDelivery.php','SiteOptions.php','Sections.php','Assets.php','Newsletter.php','CareOptions.php','Categories.php'] as $source)$code.=hash_file('sha256',__DIR__.'/'.$source);
+        $code='';foreach(['Store.php','PageBuilder.php','SitePublisher.php','SitePackage.php','SharedChrome.php','Renderer.php','EmbedPolicy.php','Consent.php','Seo.php','SiteIcon.php','MediaRoutes.php','ImageDelivery.php','SiteOptions.php','Sections.php','Assets.php','Newsletter.php','CareOptions.php','Categories.php','Fields.php'] as $source)$code.=hash_file('sha256',__DIR__.'/'.$source);
         $globalKey=hash('sha256',json_encode($globals,JSON_THROW_ON_ERROR).$code.Assets::siteVersion($site));
         $fingerprints=[];
         $id = gmdate('YmdHis').'-'.bin2hex(random_bytes(8));

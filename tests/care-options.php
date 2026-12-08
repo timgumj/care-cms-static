@@ -20,7 +20,19 @@ $bad=$p;$bad['path']='/manage/trap/';rejects(fn()=>$store->updatePage($id,$p['ve
 $home=$store->workspace()['pages']['vita-en-home'];$bad=$home;$bad['path']='/en/not-home/';rejects(fn()=>$store->updatePage($home['id'],$home['version'],$bad,false),'required homepage URL remains protected');
 $p['path']='/en/next-permalink/';$store->updatePage($id,$p['version'],$p,true);expect($store->published()['aliases']['/en/permalink-test/']==='/en/next-permalink/','successive renames update redirects without chains');
 $about=$store->workspace()['pages']['vita-en-about'];$about['path']='/en/practice-story/';$store->updatePage($about['id'],$about['version'],$about,true);$live=$store->published();expect(in_array('/en/practice-story/',array_column($live['menus']['en'],'url'),true),'default navigation retains renamed pages');
-$cat=['pages'=>[],'builderLibrary'=>['t1'=>['kind'=>'template'],'t2'=>['kind'=>'template']],'builderArticleTemplate'=>'t1'];
+
+$cat=['pages'=>[],'builderLibrary'=>['t1'=>['kind'=>'template'],'t2'=>['kind'=>'template']],'builderArticleTemplate'=>'t1'];
+$fcat=['pages'=>[],'builderLibrary'=>[]];
+$fcat['categories']=['uncategorized'=>'Uncategorized','news'=>'News','local'=>'Local'];$fcat['categoryMeta']=['local'=>['parent'=>'news','description'=>'']];
+\CareFile\Fields::save($fcat,null,'Monthly rent','','number','',['news'],true,'');
+\CareFile\Fields::save($fcat,null,'City','','select',"Vienna\nGraz",[],false,'');
+expect(array_column(\CareFile\Fields::applicable($fcat,'uncategorized'),'key')===['city'],'custom fields limited to a category are hidden elsewhere');
+expect(array_column(\CareFile\Fields::applicable($fcat,'local'),'key')===['monthly_rent','city'],'custom fields reach sub categories');
+expect(\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>'950.5','city'=>'Graz','other'=>'x'],[])===['monthly_rent'=>'950.5','city'=>'Graz'],'custom field values are saved and unknown keys dropped');
+rejects(fn()=>\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>'abc'],[]),'number fields reject text');
+rejects(fn()=>\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>'1','city'=>'Paris'],[]),'choice fields reject unlisted values');
+rejects(fn()=>\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>''],[]),'required fields cannot be empty');
+expect(str_contains(\CareFile\PageBuilder::render(['version'=>1,'nodes'=>[['id'=>'a','type'=>'binding','binding'=>'field:city']]],[],['field:city'=>'Graz<b>','__fieldTypes'=>['city'=>'select'],'__site'=>$fcat,'__locale'=>'en-AT']),'Graz&lt;b&gt;'),'field bindings render escaped values in templates');
 \CareFile\Categories::save($cat,null,'News','','','','t2');\CareFile\Categories::save($cat,null,'Local','','news','');
 expect(\CareFile\Categories::template($cat,'local')==='t2'&&\CareFile\Categories::template($cat,'uncategorized')==='t1','category blog designs inherit from parents and fall back to the site default');
 rejects(fn()=>\CareFile\Categories::save($cat,null,'Bad','','','','missing'),'category blog design must be an existing template');

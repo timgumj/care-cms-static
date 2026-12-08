@@ -727,3 +727,8 @@ body.file-workspace .file-quick-form{display:flex;gap:12px;align-items:end;flex-
 body.file-workspace .file-quick-form label{font-size:14px;font-weight:600;flex:1;min-width:140px}
 body.file-workspace .file-quick-row[hidden]{display:none}
 @media (max-width:900px){body.file-workspace .file-category-layout{grid-template-columns:1fr}body.file-workspace .file-category-field{grid-template-columns:1fr}}
+body.file-workspace .file-post-fields{border:1px solid #d0d5dd;padding:16px;margin:0;display:grid;gap:16px}
+body.file-workspace .file-post-fields legend{font-size:14px;font-weight:600;padding:0 8px}
+body.file-workspace .file-post-fields p{font-size:14px;margin:4px 0 0}
+body.file-workspace .file-field-categories{border:1px solid #d0d5dd;padding:12px;display:grid;gap:8px}
+body.file-workspace .file-field-check{display:flex;gap:8px;align-items:center;font-size:14px}

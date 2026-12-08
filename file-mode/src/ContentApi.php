@@ -143,7 +143,9 @@ final class ContentApi
 
     private static function summary(array $entry): array
     {
-        return ['id'=>$entry['id'],'path'=>$entry['path'],'title'=>$entry['title'],'description'=>$entry['description']??'','locale'=>$entry['locale'],'kind'=>$entry['kind'],'template'=>$entry['template']??null,'updatedAt'=>$entry['updatedAt']??null];
+        $out = ['id'=>$entry['id'],'path'=>$entry['path'],'title'=>$entry['title'],'description'=>$entry['description']??'','locale'=>$entry['locale'],'kind'=>$entry['kind'],'template'=>$entry['template']??null,'updatedAt'=>$entry['updatedAt']??null];
+        if ($entry['kind'] === 'article') $out += ['category'=>$entry['category']??null,'fields'=>(object) ($entry['fields']??[]),'featuredImage'=>$entry['featuredImage']??''];
+        return $out;
     }
 
     /** The contract a frontend must follow: only these templates and fields exist. */
@@ -158,6 +160,8 @@ final class ContentApi
         }
         return ['protocol'=>1,'readOnly'=>true,'locales'=>array_values(array_unique(array_column($live['pages'], 'locale'))),'kinds'=>array_values(array_unique(array_column($live['pages'], 'kind'))),
             'templates'=>$templates ?: new \stdClass(),
+            'categories'=>array_map(static fn(array $row): array => ['slug'=>$row['slug'],'name'=>$row['name'],'parent'=>$row['parent'] ?: null,'description'=>$row['description']], Categories::tree($live)),
+            'customFields'=>Fields::schema($live),
             'endpoints'=>['schema'=>'/api/v1/schema/','pages'=>'/api/v1/pages/?locale=&kind=','page'=>'/api/v1/pages/?path=/example/','menus'=>'/api/v1/menus/'],
             'rules'=>['Content is edited only in the Care CMS dashboard; this API cannot write.','Show only fields declared in the template; never hard-code editable text, images or links.','Every editable value must come from the page entry returned by the API.']];
     }
@@ -182,7 +186,9 @@ final class ContentApi
             ."5. Render pages by their path and template, and build navigation from the menus endpoint.\n\n"
             ."Locales: ".implode(', ', $schema['locales'])."\n"
             ."Page kinds: ".implode(', ', $schema['kinds'])."\n\n"
-            ."Templates and fields (JSON):\n".($schema['templates'] instanceof \stdClass ? '{}' : $json)."\n";
+            ."Templates and fields (JSON):\n".($schema['templates'] instanceof \stdClass ? '{}' : $json)."\n"
+            ."\nArticle categories (hierarchical) and custom post fields. Articles returned by the pages endpoint carry `category` and a `fields` object keyed by the field keys below. Use only these keys:\n"
+            .json_encode(['categories'=>$schema['categories'],'customFields'=>$schema['customFields']], JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n";
     }
 
     /** Static scan of a frontend source ZIP against the contract. Returns ['errors'=>[], 'files'=>int]. */

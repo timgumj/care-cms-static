@@ -21,6 +21,7 @@ A read-only JSON API lets any frontend (a JavaScript framework, plain JS or an A
   - `/api/v1/pages/?locale=&kind=` – page list
   - `/api/v1/pages/?path=/example/` – one page with its fields
   - `/api/v1/menus/` – navigation menus
+  - Articles in the pages endpoints include `category` (a slug) and a `fields` object holding the custom post fields. The schema lists `categories` (with `parent`) and `customFields` (key, label, type, options, categories, required). Administrators define them under Articles > Custom fields; templates can bind a value with `field:<key>`.
 - **Rate limit:** 120 requests per minute per IP on `/api/v1/` (429 with `Retry-After`). The older `/api/content/` is limited to 300 per minute; it serves the same content as the published site, and drafts need signed links.
 - **Guardrails:** the API cannot write; frontends may only show declared fields and must not hard-code editable content or call `/manage/`.
 - **AI tools:** the Connect page generates ready-to-paste instructions built from the live schema ("Copy AI instructions"), and a **Check frontend** form scans an uploaded source ZIP for `/manage/` calls, write requests, unknown endpoints, hard-coded keys and unknown fields. It does not detect hard-coded text.

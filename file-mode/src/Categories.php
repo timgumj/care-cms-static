@@ -139,6 +139,7 @@ final class Categories
             $meta = $newMeta;
             foreach ($site['pages'] as $id=>$page) if (($page['category'] ?? null) === $current) $site['pages'][$id]['category'] = $slug;
             if (SiteOptions::defaults($site)['default_category'] === $current) $site['default_category'] = $slug;
+            Fields::renameCategory($site, $current, $slug);
         }
         $names[$slug] = $name;
         $meta[$slug] = ['parent'=>$parent,'description'=>$description] + ($template !== '' ? ['template'=>$template] : []);
@@ -180,6 +181,7 @@ final class Categories
             foreach ($meta as $key=>$entry) if (($entry['parent'] ?? '') === $slug) $meta[$key]['parent'] = $parent;
             unset($names[$slug], $meta[$slug]);
             foreach ($site['pages'] as $id=>$page) if (($page['category'] ?? null) === $slug) $site['pages'][$id]['category'] = $default;
+            Fields::renameCategory($site, $slug, null);
         }
         $site['categories'] = $names;
         $site['categoryMeta'] = $meta;
