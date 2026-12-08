@@ -31,3 +31,11 @@
 .editor-media-dialog .editor-image-choice[open]{margin:auto!important;inset:0;max-height:85vh;overflow:auto}
 
 .editor-image-choice button{font-weight:750!important;font-size:15px!important}
+
+.editor-media-dialog.editor-full-library{display:flex;flex-direction:column;width:min(1440px,96vw);height:90dvh;padding:12px;overflow:hidden}
+.editor-full-library>header{flex:none;padding:0 4px 10px}
+.editor-full-library>iframe{width:100%;flex:1;min-height:0;border:1px solid #111;background:#fff}
+body.file-media-picker{padding:0!important}
+.file-media-picker .file-workspace-content{margin:0!important;padding:12px!important}
+.file-media-picker .auth-card{max-width:none!important;margin:0!important;padding:0!important;border:0!important}
+.file-media-picker .file-library-links{display:none}

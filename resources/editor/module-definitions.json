@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "modules": {
+    "heading": {
+      "tag": "h2",
+      "label": {
+        "en": "Heading",
+        "de": "Überschrift"
+      },
+      "text": "Your heading"
+    },
+    "paragraph": {
+      "tag": "p",
+      "label": {
+        "en": "Paragraph",
+        "de": "Absatz"
+      },
+      "text": "Write your text here."
+    },
+    "image": {
+      "tag": "img",
+      "label": {
+        "en": "Image",
+        "de": "Bild"
+      }
+    },
+    "button": {
+      "tag": "a",
+      "label": {
+        "en": "Button",
+        "de": "Schaltfläche"
+      },
+      "text": "Find out more"
+    },
+    "section": {
+      "tag": "section",
+      "label": {
+        "en": "Section",
+        "de": "Abschnitt"
+      },
+      "container": true
+    },
+    "row": {
+      "tag": "div",
+      "label": {
+        "en": "Columns",
+        "de": "Spalten"
+      },
+      "container": true
+    },
+    "column": {
+      "tag": "div",
+      "label": {
+        "en": "Column",
+        "de": "Spalte"
+      },
+      "container": true
+    },
+    "divider": {
+      "tag": "hr",
+      "label": {
+        "en": "Divider",
+        "de": "Trennlinie"
+      }
+    },
+    "spacer": {
+      "tag": "div",
+      "label": {
+        "en": "Spacer",
+        "de": "Abstand"
+      }
+    },
+    "posts": {
+      "tag": "div",
+      "label": {
+        "en": "Latest blog posts",
+        "de": "Neueste Blogbeiträge"
+      },
+      "dynamic": true
+    },
+    "slider": {
+      "tag": "section",
+      "label": {
+        "en": "Slider",
+        "de": "Slider"
+      },
+      "container": true
+    },
+    "slide": {
+      "tag": "div",
+      "label": {
+        "en": "Slide",
+        "de": "Folie"
+      },
+      "container": true,
+      "internal": true
+    }
+  },
+  "bindings": [
+    "title",
+    "description",
+    "category",
+    "date",
+    "content",
+    "featuredImage"
+  ],
+  "layout": {
+    "columns": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "gaps": [
+      0,
+      200
+    ],
+    "fields": {
+      "display": [
+        "block",
+        "flex",
+        "grid"
+      ],
+      "direction": [
+        "row",
+        "row-reverse",
+        "column",
+        "column-reverse"
+      ],
+      "align": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "justify": [
+        "start",
+        "center",
+        "end",
+        "space-between",
+        "space-around"
+      ],
+      "wrap": [
+        "nowrap",
+        "wrap",
+        "wrap-reverse"
+      ],
+      "proportions": [
+        "equal",
+        "wide-first",
+        "wide-last"
+      ]
+    }
+  },
+  "limits": {
+    "nodes": 5000,
+    "depth": 40,
+    "patterns": 50
+  },
+  "image": {
+    "ratios": [
+      "auto",
+      "1/1",
+      "4/3",
+      "3/4",
+      "3/2",
+      "2/3",
+      "16/9",
+      "9/16"
+    ],
+    "fits": [
+      "cover",
+      "contain"
+    ],
+    "widths": [
+      320,
+      480,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "filters": [
+      "none",
+      "grayscale",
+      "sepia",
+      "contrast"
+    ],
+    "alignments": [
+      "left",
+      "center",
+      "right"
+    ]
+  },
+  "button": {
+    "variants": [
+      "theme",
+      "solid",
+      "outline",
+      "text"
+    ]
+  },
+  "motion": [
+    "none",
+    "fade",
+    "rise"
+  ]
+}

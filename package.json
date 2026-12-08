@@ -2,9 +2,20 @@
   "name": "care-cms-static-checks",
   "private": true,
   "scripts": {
-    "test": "node tests/browser.cjs",
+    "test": "node tests/browser.cjs && node tests/product-browser.cjs",
     "build:assets": "node tools/prepare-assets.mjs",
-    "pretest": "npm run build:assets"
+    "pretest": "npm run build:assets",
+    "test:product": "node tests/product-browser.cjs",
+    "build:studio": "node tools/build-studio.mjs",
+    "start:studio": "node tools/start-studio.mjs",
+    "test:editing": "node tests/full-editor-browser.cjs",
+    "test:studio": "node tests/studio-browser.cjs && node tests/studio-modules-browser.cjs",
+    "test:page-builder": "node tests/page-builder-browser.cjs",
+    "test:builder-parity": "node tests/builder-drag.cjs && node tests/builder-parity-browser.cjs",
+    "test:editor-interface": "node tests/editor-interface-browser.cjs",
+    "test:all-pages": "node tests/all-pages-builder-browser.cjs",
+    "test:workspace": "node tests/workspace-browser.cjs",
+    "test:care-options": "node tests/care-options-browser.cjs"
   },
   "devDependencies": {
     "playwright": "1.63.0",

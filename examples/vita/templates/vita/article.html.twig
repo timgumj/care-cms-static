@@ -1,0 +1,23 @@
+{% set english = page.locale starts with 'en' %}
+{% set blog = english ? '/en/articles/' : '/artikel/' %}
+<main class="cp-site cp-theme-vita">
+  <section class="vh-article-heading vh-wrap">
+    <a class="vita-category" href="{{ blog }}?category={{ page.category|url_encode }}">{{ article_categories[page.category]|default('Blog') }}</a>
+    <h1>{{ page.title }}</h1>
+    <time datetime="{{ page.updatedAt|date('Y-m-d') }}">{{ care_date(page.updatedAt) }}</time>
+  </section>
+  <div class="vh-wrap vh-article-cover">{% include 'vita/post-image.html.twig' with {post:page} %}</div>
+  <div class="vh-wrap vh-blog-layout">
+    <article class="vh-article-body">
+      {{ content|raw }}
+      <nav class="vh-post-navigation" aria-label="{{ english ? 'Article navigation' : 'Artikelnavigation' }}"><a href="{{ blog }}">{% include 'admin/_icon.html.twig' with {name:'arrow-left', icon_class:'pack-icon', icon_size:16} only %} {{ english ? 'All articles' : 'Alle Artikel' }}</a></nav>
+      {% if related_posts|default([]) %}
+        <h2>{{ english ? 'You may also like' : 'Weitere Artikel' }}</h2>
+        <div class="vita-related">{% for post in related_posts|slice(0,2) %}
+          <a href="{{ post.path }}">{% include 'vita/post-image.html.twig' with {lazy:true} %}<h3>{{ post.title }}</h3></a>
+        {% endfor %}</div>
+      {% endif %}
+    </article>
+    {% include 'vita/sidebar.html.twig' with {categories:article_categories|default([]),recent:related_posts|default([])} %}
+  </div>
+</main>

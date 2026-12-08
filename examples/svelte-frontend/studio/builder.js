@@ -1,0 +1,1 @@
+import {mount,tick} from 'svelte';import PageBuilder from './PageBuilder.svelte';const target=document.getElementById('care-page-builder');mount(PageBuilder,{target,props:{pageId:target.dataset.pageId}});tick().then(()=>document.querySelector('[data-builder-boot]')?.remove());

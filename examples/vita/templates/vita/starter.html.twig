@@ -1,0 +1,15 @@
+{% if section == 'offers' %}
+  {% include 'starters/practice-inside.html.twig' %}
+{% else %}
+<main id="main" class="cp-site cp-theme-vita pack-vita">
+  {% if section == 'planner' %}
+    <section class="vh-title"><h1>{{ english ? 'Calendar & appointments' : 'Kalender & Termine' }}</h1></section>
+    <section class="vh-section"><div class="vh-wrap">
+      <p>{{ english ? 'Choose a date and time in the practice calendar.' : 'Wählen Sie Datum und Uhrzeit im Praxiskalender.' }}</p>
+      <a class="vh-button" href="{{ urls.appointments }}">{{ english ? 'Open booking calendar' : 'Buchungskalender öffnen' }}</a>
+    </div></section>
+  {% else %}
+    {% include 'vita/pages/' ~ (english ? 'en' : 'de') ~ '/' ~ section ~ '.html.twig' %}
+  {% endif %}
+</main>
+{% endif %}

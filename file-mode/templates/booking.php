@@ -16,4 +16,4 @@ require __DIR__.'/chrome.php';
   <label><?= $t('Booking link','Buchungslink') ?><input type="url" name="bookingUrl" maxlength="1024" value="<?= View::escape($live['bookingUrl']) ?>" placeholder="https://…"></label>
   <p><?= $t('For Google Calendar, copy the public link from Appointment schedules. Clear the link to remove the booking button.','Für Google Calendar kopieren Sie den öffentlichen Link aus dem Terminplan. Löschen Sie den Link, um die Buchungsschaltfläche zu entfernen.') ?></p>
   <button class="submit"><?= $t('Publish booking link','Buchungslink veröffentlichen') ?></button>
-</form></section></section></main></body></html>
+</form></section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

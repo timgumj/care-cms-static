@@ -9,3 +9,18 @@ Publishing renders the same contract into static HTML. Optional SvelteKit render
 To preview the example with Svelte, run PHP on 127.0.0.1:8088 with `CARE_FRONTEND_ORIGIN=http://127.0.0.1:5175`, set `CARE_CMS_ORIGIN=http://127.0.0.1:8088` in the frontend's private environment and run its development server on port 5175. The production PHP/static deployment does not require a Node server.
 
 Retained class names and field conventions provide compatibility with existing converted layouts. New themes should use the generic contract. This initial extraction does not promise that arbitrary React, Angular or WordPress themes become editable without an adapter or conversion step.
+
+## Content API v1 (any frontend, including AI-built ones)
+
+A read-only JSON API lets any frontend (a JavaScript framework, plain JS or an AI-generated site) read the published content. It is off by default and is configured by an administrator in the dashboard under **Connect frontend** (`/manage/connect/`).
+
+- **Keys:** create a key there; it is shown once and stored only as a hash. Send it as `Authorization: Bearer cck_…` (or `X-Api-Key`) from server-side code. Revoke it at any time.
+- **Allowed origins:** browser requests that carry an `Origin` header are accepted only for origins on the allow-list, which also receive the CORS headers. Other origins get 403.
+- **Endpoints (GET only; other methods get 405):**
+  - `/api/v1/schema/` – templates, declared fields, locales, kinds and rules
+  - `/api/v1/pages/?locale=&kind=` – page list
+  - `/api/v1/pages/?path=/example/` – one page with its fields
+  - `/api/v1/menus/` – navigation menus
+- **Rate limit:** 120 requests per minute per IP on `/api/v1/` (429 with `Retry-After`). The older `/api/content/` is limited to 300 per minute; it serves the same content as the published site, and drafts need signed links.
+- **Guardrails:** the API cannot write; frontends may only show declared fields and must not hard-code editable content or call `/manage/`.
+- **AI tools:** the Connect page generates ready-to-paste instructions built from the live schema ("Copy AI instructions"), and a **Check frontend** form scans an uploaded source ZIP for `/manage/` calls, write requests, unknown endpoints, hard-coded keys and unknown fields. It does not detect hard-coded text.

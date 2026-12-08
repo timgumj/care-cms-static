@@ -8,7 +8,7 @@ final class AnnouncementSettings
     public function __construct(#[Autowire('%kernel.project_dir%')] private string $root) {}
     public function defaults(): array {
         $result=[];
-        foreach(['de','en'] as $locale)$result[$locale]=['enabled'=>false,'title'=>$locale==='de'?'Ankündigung':'Announcement','text'=>$locale==='de'?'Weihnachtsurlaub':'Christmas holiday','link_label'=>$locale==='de'?'Mehr erfahren':'Read more','mode'=>'anchor','target'=>'#weihnachtsurlaub','popup_text'=>''];
+        foreach(['de','en'] as $locale)$result[$locale]=['enabled'=>false,'auto_open'=>false,'title'=>$locale==='de'?'Ankündigung':'Announcement','text'=>$locale==='de'?'Weihnachtsurlaub':'Christmas holiday','link_label'=>$locale==='de'?'Mehr erfahren':'Read more','mode'=>'anchor','target'=>'#weihnachtsurlaub','popup_text'=>''];
         return $result;
     }
     public function read(): array {
@@ -23,6 +23,7 @@ final class AnnouncementSettings
             foreach(['title'=>80,'text'=>300,'link_label'=>80,'target'=>500,'popup_text'=>5000] as $key=>$max)
                 if(!isset($item[$key])||!is_string($item[$key])||mb_strlen($item[$key])>$max||str_contains($item[$key],"\0"))return false;
             if(!in_array($item['mode']??null,['anchor','link','popup'],true))return false;
+            if(isset($item['auto_open'])&&!is_bool($item['auto_open']))return false;
             if(!$item['enabled'])continue;
             if(trim($item['title'])===''||trim($item['text'])===''||trim($item['link_label'])==='')return false;
             if($item['mode']==='anchor'&&!preg_match('/^#[A-Za-z][A-Za-z0-9_-]*$/D',$item['target']))return false;

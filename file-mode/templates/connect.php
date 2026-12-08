@@ -1,0 +1,57 @@
+<?php
+use CareFile\Renderer as View;
+$screenTitle = $t('Connect frontend','Frontend verbinden');
+$active = 'connect';
+$base = $origin !== '' ? $origin : '';
+require __DIR__.'/head.php';
+require __DIR__.'/chrome.php';
+?>
+<main class="file-workspace-content"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
+<?php if ($error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>
+<?php if ($status==='saved'): ?><p class="notice" role="status"><?= $t('Changes saved.','Änderungen gespeichert.') ?></p><?php endif ?>
+
+<section class="cms-settings-panel"><h2><?= $t('Content API','Content-API') ?></h2>
+<p><?= $t('A read-only JSON API lets any frontend, built by hand or with an AI tool, show your content. Content can only be changed here in the dashboard.','Eine schreibgeschützte JSON-API lässt jedes Frontend, von Hand oder per KI gebaut, Ihre Inhalte anzeigen. Inhalte lassen sich nur hier im Dashboard ändern.') ?></p>
+<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+<p><strong><?= $config['enabled']?$t('The API is on.','Die API ist aktiv.'):$t('The API is off.','Die API ist ausgeschaltet.') ?></strong></p>
+<button name="action" value="<?= $config['enabled']?'disable':'enable' ?>" class="<?= $config['enabled']?'cms-outline-button':'submit' ?>"><?= $config['enabled']?$t('Switch off','Ausschalten'):$t('Switch on','Einschalten') ?></button></form></section>
+
+<section class="cms-settings-panel"><h2><?= $t('API keys','API-Schlüssel') ?></h2>
+<?php if ($newKey!==''): ?><p class="notice" role="status"><?= $t('Copy this key now. It is shown only once.','Kopieren Sie diesen Schlüssel jetzt. Er wird nur einmal angezeigt.') ?></p><p><code><?= View::escape($newKey) ?></code></p><?php endif ?>
+<?php if (!$config['keys']): ?><p><?= $t('No keys yet. Create one for each frontend.','Noch keine Schlüssel. Erstellen Sie je Frontend einen.') ?></p><?php endif ?>
+<?php foreach ($config['keys'] as $id=>$key): ?>
+<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="id" value="<?= View::escape((string)$id) ?>">
+<p><strong><?= View::escape($key['name']??'') ?></strong> · <code><?= View::escape($key['prefix']??'') ?>…</code> · <?= $t('Last used','Zuletzt verwendet') ?>: <?= isset($key['lastUsed'])?View::escape(substr((string)$key['lastUsed'],0,16)):$t('never','nie') ?></p>
+<button name="action" value="revoke" class="cms-outline-button"><?= $t('Revoke','Widerrufen') ?></button></form>
+<?php endforeach ?>
+<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+<label><?= $t('Key name','Schlüsselname') ?><input name="name" maxlength="60" required placeholder="<?= $t('Marketing site','Marketing-Website') ?>"></label>
+<button name="action" value="create" class="submit"><?= $t('Create API key','API-Schlüssel erstellen') ?></button></form></section>
+
+<section class="cms-settings-panel"><h2><?= $t('Allowed origins','Erlaubte Ursprünge') ?></h2>
+<p><?= $t('Websites that may call the API from a browser, one per line, for example https://example.com. Server-side requests with a key do not need an origin.','Websites, die die API im Browser aufrufen dürfen, eine pro Zeile, zum Beispiel https://example.com. Serverseitige Anfragen mit Schlüssel brauchen keinen Ursprung.') ?></p>
+<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+<label><?= $t('Origins','Ursprünge') ?><textarea name="origins" rows="4" maxlength="2000"><?= View::escape(implode("\n",$config['origins'])) ?></textarea></label>
+<button name="action" value="origins" class="submit"><?= $t('Save origins','Ursprünge speichern') ?></button></form></section>
+
+<section class="cms-settings-panel"><h2><?= $t('Endpoints','Endpunkte') ?></h2>
+<p><?= $t('Send the key as','Senden Sie den Schlüssel als') ?> <code>Authorization: Bearer YOUR_KEY</code></p>
+<ul>
+<li><code><?= View::escape($base) ?>/api/v1/schema/</code> · <?= $t('templates, fields and rules','Vorlagen, Felder und Regeln') ?></li>
+<li><code><?= View::escape($base) ?>/api/v1/pages/</code> · <?= $t('list of pages','Liste der Seiten') ?> (<code>?locale=</code>, <code>?kind=</code>)</li>
+<li><code><?= View::escape($base) ?>/api/v1/pages/?path=/example/</code> · <?= $t('one page with its fields','eine Seite mit ihren Feldern') ?></li>
+<li><code><?= View::escape($base) ?>/api/v1/menus/</code> · <?= $t('navigation menus','Navigationsmenüs') ?></li>
+</ul></section>
+
+<section class="cms-settings-panel"><h2><?= $t('AI instructions','KI-Anweisungen') ?></h2>
+<p><?= $t('Paste this into ChatGPT or any AI tool. It contains your live schema and the rules the frontend must follow.','Fügen Sie dies in ChatGPT oder ein anderes KI-Tool ein. Es enthält Ihr aktuelles Schema und die Regeln für das Frontend.') ?></p>
+<textarea id="care-ai-prompt" rows="10" readonly><?= View::escape($prompt) ?></textarea>
+<p><button type="button" class="submit" data-copy-target="care-ai-prompt"><?= $t('Copy AI instructions','KI-Anweisungen kopieren') ?></button></p></section>
+
+<section class="cms-settings-panel"><h2><?= $t('Check a frontend','Frontend prüfen') ?></h2>
+<p><?= $t('Upload the frontend source as a ZIP. It is scanned, never run or installed.','Laden Sie den Frontend-Quellcode als ZIP hoch. Er wird nur geprüft, nie ausgeführt oder installiert.') ?></p>
+<?php if ($check!==null): ?><?php if ($check['errors']): ?><p class="notice" role="alert"><?= $t('Not passed','Nicht bestanden') ?> · <?= (int)$check['files'] ?> <?= $t('files scanned','Dateien geprüft') ?></p><ul><?php foreach ($check['errors'] as $problem): ?><li><?= View::escape($problem) ?></li><?php endforeach ?></ul><?php else: ?><p class="notice" role="status"><?= $t('Passed','Bestanden') ?> · <?= (int)$check['files'] ?> <?= $t('files scanned','Dateien geprüft') ?></p><?php endif ?><?php endif ?>
+<form method="post" action="/manage/connect/" enctype="multipart/form-data" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+<label><?= $t('Frontend ZIP','Frontend-ZIP') ?><input type="file" name="frontend" accept=".zip" required></label>
+<button name="action" value="check" class="submit"><?= $t('Check frontend','Frontend prüfen') ?></button></form></section></section>
+<?php require __DIR__.'/footer.php'; ?></main></body></html>

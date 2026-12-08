@@ -5,6 +5,7 @@
 {% set en = app.request.locale starts with 'en' %}
 {% set types = {image: en ? 'Images' : 'Bilder', video: 'Videos', pdf: 'PDF', spreadsheet: en ? 'Spreadsheets' : 'Tabellen'} %}
 <section class="media-library" data-media-library data-ui-locale="{{ app.request.locale }}"
+    data-picker="{{ picker|default(false) ? 'true' : 'false' }}"
     data-list-url="{{ path('admin_media_files') }}" data-upload-url="{{ path('admin_media_upload') }}"
     data-details-url="{{ path('admin_media_details') }}" data-download-url="{{ path('admin_media_download') }}"
     data-bulk-url="{{ path('admin_media_bulk') }}" data-token="{{ csrf_token('editor_upload') }}">
@@ -12,10 +13,33 @@
     <h1>{{ 'Media library'|trans }}</h1>
     <button class="media-primary" type="button" data-open-upload>{% include 'admin/_icon.html.twig' with {name:'plus'} %}{{ en ? 'Add files' : 'Dateien hinzufügen' }}</button>
   </header>
+  {% if not picker|default(false) %}
+  <section class="media-tools" aria-labelledby="media-tools-title">
+    <h2 id="media-tools-title">{{ en ? 'More media tools' : 'Weitere Medienwerkzeuge' }}</h2>
+    <div class="media-tools-grid">
+      <article class="media-tool">
+        <span class="media-tool-icon" aria-hidden="true">{% include 'admin/_icon.html.twig' with {name:'file-audio'} %}</span>
+        <div><h3>{{ en ? 'Share audio by link' : 'Audio per Link teilen' }}</h3>
+          <p>{{ en ? 'Upload an MP3 or M4A recording for a newsletter or website. Listeners can play it directly without signing in.' : 'MP3- oder M4A-Aufnahmen für Newsletter oder Website hochladen. Der Link spielt die Aufnahme direkt ab, ohne Anmeldung.' }}</p>
+          <a class="media-tool-link" href="/manage/media/audio/">{{ en ? 'Manage audio' : 'Audiodateien verwalten' }}{% include 'admin/_icon.html.twig' with {name:'arrow-right'} %}</a>
+        </div>
+      </article>
+      {% if is_granted('ROLE_ADMIN') %}
+      <article class="media-tool">
+        <span class="media-tool-icon" aria-hidden="true">{% include 'admin/_icon.html.twig' with {name:'image'} %}</span>
+        <div><h3>{{ en ? 'Replace an image across the website' : 'Ein Bild auf der ganzen Website ersetzen' }}</h3>
+          <p>{{ en ? 'Swap a photo on every page where it appears, while keeping existing image links working.' : 'Ein Foto überall austauschen, wo es verwendet wird. Bestehende Bildlinks bleiben dabei erreichbar.' }}</p>
+          <a class="media-tool-link" href="/manage/media/links/">{{ en ? 'Manage image replacements' : 'Bildersetzungen verwalten' }}{% include 'admin/_icon.html.twig' with {name:'arrow-right'} %}</a>
+        </div>
+      </article>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
   <form data-media-upload id="media-upload" class="media-upload" hidden>
     <label for="media-files">{{ en ? 'Choose files' : 'Dateien auswählen' }}</label>
     <input id="media-files" name="files[]" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf,.csv,.xlsx,.ods" multiple required>
-    <p>{{ en ? 'Up to 10 files per upload. Images up to 25 MB are resized to a maximum of 1,920 px. PDF, MP4, WebM, CSV, XLSX and ODS files up to 25 MB are stored privately. Your server may have lower limits.' : 'Bis zu 10 Dateien pro Upload. Bilder bis 25 MB werden auf max. 1.920 px verkleinert. PDF, MP4, WebM, CSV, XLSX und ODS bis 25 MB werden privat gespeichert. Der Server kann niedrigere Limits vorgeben.' }}</p>
+    <p>{{ en ? 'Up to 10 files per upload. Images up to 25 MB retain up to 3,840 px. PDF, MP4, WebM, CSV, XLSX and ODS files up to 25 MB are stored privately. Your server may have lower limits.' : 'Bis zu 10 Dateien pro Upload. Bilder bis 25 MB behalten bis zu 3.840 px. PDF, MP4, WebM, CSV, XLSX und ODS bis 25 MB werden privat gespeichert. Der Server kann niedrigere Limits vorgeben.' }}</p>
     <button class="media-primary" type="submit">{{ en ? 'Upload files' : 'Dateien hochladen' }}</button>
     <button type="button" data-close-upload>{{ en ? 'Cancel' : 'Abbrechen' }}</button>
   </form>
@@ -70,10 +94,12 @@
           <label data-image-field>{{ en ? 'Caption' : 'Bildunterschrift' }}<textarea name="caption" maxlength="500" rows="2"></textarea></label>
           <label>{{ en ? 'Description' : 'Beschreibung' }}<textarea name="description" maxlength="2000" rows="3"></textarea></label>
           <div class="media-inline">
+            {% if picker|default(false) %}<button type="button" class="media-primary" data-media-select>{{ en ? 'Use this image' : 'Dieses Bild verwenden' }}</button>{% endif %}
             <button type="submit" class="media-primary">{{ en ? 'Save details' : 'Details speichern' }}</button>
             <a class="media-button" data-detail-download>{{ en ? 'Download file' : 'Datei herunterladen' }}</a>
             {% if is_granted('ROLE_ADMIN') %}<button type="button" data-detail-delete class="media-danger">{{ en ? 'Delete' : 'Löschen' }}</button>{% endif %}
           </div>
+          <p data-media-protected hidden>{{ en ? 'This image belongs to the starter design. Replace it on your page or upload your own image; uploaded files can be deleted here.' : 'Dieses Bild gehört zum Starter-Design. Ersetzen Sie es auf der Seite oder laden Sie Ihr eigenes Bild hoch. Hochgeladene Dateien können hier gelöscht werden.' }}</p>
         </form>
         <div data-public-url>
           <label for="media-public-url">{{ en ? 'File URL' : 'Datei-URL' }}</label>

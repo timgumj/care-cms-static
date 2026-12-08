@@ -26,9 +26,10 @@ require __DIR__.'/chrome.php';
 <div class="cms-dashboard">
   <div class="cms-overview-heading">
     <div class="cms-overview-title"><h1><?= $screenTitle ?></h1><p><?= $t('Manage your website, content and practice.','Website, Inhalte und Praxis verwalten.') ?></p></div>
-    <div><a class="cms-outline-button" href="<?= View::escape($homepageUrl) ?>" target="_blank" rel="noopener noreferrer"><?= $t('Visit site','Website ansehen') ?> <?= studioIcon('arrow-up-right') ?></a>
+    <div><button type="button" class="cms-outline-button" data-care-guide-open><?= $t('Quick guide','Kurzanleitung') ?></button> <a class="cms-outline-button" href="<?= View::escape($homepageUrl) ?>" target="_blank" rel="noopener noreferrer"><?= $t('Visit site','Website ansehen') ?> <?= studioIcon('arrow-up-right') ?></a>
       <a class="cms-solid-button" href="<?= $newPage ?>">+ <?= $t('New page','Neue Seite') ?></a></div>
   </div>
+  <?php require __DIR__.'/guide.php'; ?>
   <section class="cms-dashboard-band" aria-labelledby="cms-publishing">
     <h2 id="cms-publishing"><?= $t('Languages & publishing','Sprachen & Veröffentlichung') ?></h2>
     <div class="cms-overview-stats cms-publishing-stats">
@@ -36,12 +37,15 @@ require __DIR__.'/chrome.php';
     </div>
   </section>
   <section class="cms-panel cms-dashboard-band" aria-labelledby="cms-page-views">
-    <header><h3 id="cms-page-views"><?= $t('Website analytics · Last 30 days','Website-Statistik · Letzte 30 Tage') ?></h3></header>
+    <header class="cms-analytics-header">
+      <h3 id="cms-page-views"><?= $t('Website analytics · Last 30 days','Website-Statistik · Letzte 30 Tage') ?></h3>
+      <p class="cms-analytics-note"><?= $t('Counts public page requests, including repeat visits. No analytics cookies or visitor profiles.','Zählt öffentliche Seitenaufrufe einschließlich wiederholter Besuche. Ohne Analyse-Cookies oder Besucherprofile.') ?></p>
+    </header>
     <div class="cms-overview-stats cms-analytics-stats">
       <?php foreach ([$t('Total views','Aufrufe insgesamt'),$t('Active days','Aktive Tage'),$t('Distinct pages viewed','Aufgerufene Seiten'),$t('Average per day','Durchschnitt pro Tag'),$t('Today','Heute')] as $i=>$label): ?>
       <div><span><?= $label ?></span><strong><?= $i===3?number_format($analytics[$i],1,$t('.',','),''):$analytics[$i] ?></strong></div>
       <?php endforeach ?>
-    </div><footer><?= $t('Counts public page requests, including repeat visits. No analytics cookies or visitor profiles.','Zählt öffentliche Seitenaufrufe einschließlich wiederholter Besuche. Ohne Analyse-Cookies oder Besucherprofile.') ?></footer>
+    </div>
   </section>
   <div class="cms-dashboard-grid">
     <div class="cms-dashboard-column">

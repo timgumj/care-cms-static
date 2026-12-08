@@ -1,0 +1,20 @@
+<section class="vh-title"><h1>{{ english ? 'Appointments' : 'Termine' }}</h1><a href="#vita-calendar" aria-label="{{ english ? 'Continue to calendar' : 'Weiter zum Kalender' }}">↓</a></section>
+<section class="vh-section vh-calendar-section" id="vita-calendar" data-timezone="{{ timezone }}">
+  <div class="vh-wrap">
+    <div class="vh-view-switch" hidden role="group" aria-label="{{ english ? 'Appointment view' : 'Terminansicht' }}">
+      <button type="button" data-calendar-view="calendar" aria-pressed="true">{{ english ? 'Calendar' : 'Kalender' }}</button>
+      <button type="button" data-calendar-view="list" aria-pressed="false">{{ english ? 'List & selection' : 'Liste & Auswahl' }}</button>
+    </div>
+    <p class="vh-demo-notice">{{ english ? 'Demo appointments only. Use fictional contact details.' : 'Nur Demo-Termine. Verwenden Sie fiktive Kontaktdaten.' }}</p>
+    <div data-vita-calendar data-language="{{ english ? 'en' : 'de' }}" data-date="{{ date }}" hidden>
+      <div class="vh-calendar-bar">
+        <button type="button" data-month-step="-1" aria-label="{{ english ? 'Previous month' : 'Vorheriger Monat' }}">{% include 'admin/_icon.html.twig' with {name:'arrow-left', icon_class:'pack-icon', icon_size:16} only %}</button>
+        <h2 data-month-label aria-live="polite"></h2>
+        <button type="button" data-month-step="1" aria-label="{{ english ? 'Next month' : 'Nächster Monat' }}">{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_class:'pack-icon', icon_size:16} only %}</button>
+      </div>
+      <div class="vh-calendar-grid" data-calendar-days></div>
+      <div class="vh-calendar-grid" data-calendar-grid></div>
+    </div>
+    <div data-calendar-list>{{ booking_controls|raw }}</div>
+  </div>
+</section>

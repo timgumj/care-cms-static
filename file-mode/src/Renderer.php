@@ -5,7 +5,7 @@ namespace CareFile;
 
 final class Renderer
 {
-    public const PRESENTATION_VERSION = 3;
+    public const PRESENTATION_VERSION = 5;
     public const SHEETS = [
         '/assets/vita/care.css', '/assets/vita/pack-refinements.css', '/assets/vita/premium.css',
         '/assets/vita/clinical-system.css', '/assets/vita/vita.css', '/assets/vita/cms.css',
@@ -27,7 +27,7 @@ final class Renderer
         $en = $lang === 'en';
         $home = $en ? '/en/' : '/';
         $items = [];
-        foreach ([$home=>'Home',$home.'about/'=>$en?'About':'Über uns',$home.'services/'=>$en?'Services':'Leistungen',
+        foreach ([$home=>($en?'Home':'Startseite'),$home.'about/'=>$en?'About':'Über uns',$home.'services/'=>$en?'Services':'Leistungen',
             $home.'blog/'=>'Blog',$home.'contact/'=>$en?'Contact':'Kontakt',$home.'planner/'=>$en?'Appointments':'Termine'] as $url=>$title) {
             $items[] = ['url'=>$url,'title'=>$title,'type'=>'page','new_tab'=>false,'button'=>false];
         }
@@ -36,6 +36,7 @@ final class Renderer
 
     public function page(array $page, array $site, bool $preview = false): string
     {
+        if(isset($page['builderDocument'])&&!isset($page['builderPreviewHtml']))$page['content']=PageBuilder::render($page['builderDocument'],$page['builderSources'],['__site'=>$site,'__locale'=>$page['locale']]);
         $english = $page['locale'] === 'en-AT';
         $lang = $english ? 'en' : 'de';
         $title = self::escape($page['seoTitle'] ?: $page['title']);
@@ -43,9 +44,10 @@ final class Renderer
         $canonical = self::escape($site['origin'].$page['path']);
         $sheets = '';
         foreach (self::SHEETS as $sheet) {
-            $sheets .= '<link rel="stylesheet" href="'.$sheet.'">';
+            $sheets .= '<link rel="stylesheet" href="'.Assets::url($sheet).'">';
         }
 
+        $seo=Seo::data($page,$site,null,$preview);$title=self::escape($seo['title']);
         $alternates = '';
         if (!$preview && !empty($page['translationKey'])) {
             foreach ($site['pages'] as $translation) {
@@ -97,15 +99,16 @@ final class Renderer
             .'<div class="care-desktop-links">'.$menu.'</div><details class="care-mobile-navigation"><summary><span>'.($english?'Menu':'Menü').'</span>'
             .'<svg class="pack-icon" width="34" height="34" aria-hidden="true"><use href="/assets/admin-icons.svg#menu"></use></svg></summary>'
             .'<div class="vita-menu-drawer">'.$menu.'</div></details></nav></div></header></div>';
-        $footer = $site['sharedFooters'][$lang] ?? $page['footer'];
-        return '<!doctype html><html lang="'.$lang.'"><head><meta charset="utf-8">'
+        $consent=['consent'=>$site['consent']??[]];
+        if(Consent::enabled($consent))$body=Consent::markup($body,$page['locale']);
+        $footer = str_replace(['[care:site-name]','[care:certifications]'],[self::escape($site['name']),''],$site['sharedFooters'][$lang] ?? $page['footer']);
+        return CareOptions::apply('<!doctype html><html lang="'.$lang.'"><head><meta charset="utf-8">'
             .'<meta name="viewport" content="width=device-width, initial-scale=1">'
-            .(($preview || ($site['discourage_indexing']??true))?'<meta name="robots" content="noindex,nofollow">':'').'<title>'.$title.'</title>'
-            .SiteIcon::head($site)
-            .'<meta name="description" content="'.$description.'"><link rel="canonical" href="'.$canonical.'">'
-            .$alternates.$sheets.($notice!==''?'<link rel="stylesheet" href="/assets/announcements.css"><script src="/assets/file-announcements.js" defer></script>':'')
+            .'<title>'.$title.'</title>'
+            .'<meta name="description" content="'.$description.'">'
+            .$seo['head'].((isset($page['builderDocument'])||($page['kind']==='article'&&!empty($site['builderArticleTemplate'])))?'<script src="'.Assets::url('/assets/builder-motion.js').'" defer></script>':'').'<style data-care-shared-design>'.PageBuilder::designCss($site).'</style>'.($preview?'':Consent::head($consent,$page['locale'],$site['origin'])).Newsletter::head($site,$page,$preview).$alternates.$sheets.'<script src="'.Assets::url('/assets/vita/cms.js').'" defer></script>'.($notice!==''?'<link rel="stylesheet" href="/assets/announcements.css"><script src="/assets/file-announcements.js" defer></script>':'')
             .'</head><body class="pack-vita care-pack-vita'.($page['path']===$home?' is-home':'').'">'
-            .$header.$notice.$this->contentLinks($body,$english).$this->contentLinks($footer,$english).(!$preview?$this->shortcuts($english):'').'</body></html>';
+            .$header.$notice.$this->contentLinks($body,$english).$this->contentLinks($footer,$english).(!$preview?$this->shortcuts($english):'').'</body></html>',$site,$preview);
     }
 
     private function shortcuts(bool $english): string
@@ -134,7 +137,7 @@ final class Renderer
             },$html) ?? $html;
     }
 
-    private function announcement(array $notice, bool $english): string
+    public static function announcement(array $notice, bool $english): string
     {
         if (empty($notice['enabled'])) return '';
         $title = self::escape($notice['title']);
@@ -143,7 +146,7 @@ final class Renderer
         $popup = $notice['mode'] === 'popup';
         $action = $popup ? '<button type="button" class="practice-announcement__link" data-announcement-open aria-haspopup="dialog">'.$label.'</button>'
             : '<a class="practice-announcement__link" href="'.self::escape($notice['target']).'">'.$label.'</a>';
-        $dialog = !$popup ? '' : '<dialog id="practice-announcement-dialog" class="practice-announcement-dialog" aria-labelledby="practice-announcement-heading">'
+        $dialog = !$popup ? '' : '<dialog id="practice-announcement-dialog" class="practice-announcement-dialog" aria-labelledby="practice-announcement-heading"'.(!empty($notice['auto_open'])?' data-care-auto-open="'.substr(hash('sha256',json_encode($notice)),0,20).'"':'').'> '
             .'<form method="dialog"><button class="practice-announcement-dialog__close" aria-label="'.($english?'Close announcement':'Ankündigung schließen').'">×</button></form>'
             .'<h2 id="practice-announcement-heading">'.$title.'</h2><p class="practice-announcement-dialog__body">'.self::escape($notice['popup_text']).'</p></dialog>';
         return '<aside class="practice-announcement file-announcement" aria-label="'.$title.'"><p class="practice-announcement__label">'.$title
@@ -162,6 +165,7 @@ final class Renderer
 
     private function article(array $site, array $page): string
     {
+        if($layout=PageBuilder::article($page,$site,$page['content']))return $layout;
         $category = $site['categories'][$page['category']??''] ?? '';
         return '<main class="file-article vh-wrap"><header class="vh-article-heading">'.($category!==''?'<span class="vita-category">'.self::escape($category).'</span>':'')
             .'<h1>'.self::escape($page['title']).'</h1><time datetime="'.self::escape($page['updatedAt']).'">'

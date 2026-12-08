@@ -32,6 +32,7 @@ function renderAdmin(string $view,array $variables=[]): never
     $language = ($_SESSION['language'] ?? 'en') === 'de' ? 'de' : 'en';
     $t = static fn(string $english,string $german): string => $language === 'de' ? $german : $english;
     $languageQuery = array_intersect_key($_GET,array_flip(['kind','status','menu_locale','menu_location','limit','page','file','q','sort','direction','locale','published']));
+    $editingPermissions=\CareFile\EditorAccess::resolve(careFileStore()->accounts()[$_SESSION['accountId']??'']??['role'=>'editor']);
     extract($variables,EXTR_SKIP);
     require dirname(__DIR__).'/templates/'.$view.'.php';
     exit;
@@ -50,7 +51,7 @@ function pilotImages(string $public, Store $store): array
 
 function jsonInput(): array
 {
-    $input = json_decode((string)file_get_contents('php://input',false,null,0,2000000),true,32);
+    $input = json_decode((string)file_get_contents('php://input',false,null,0,2000000),true,128);
     if (!is_array($input)) throw new InvalidArgumentException('Invalid request.');
     return $input;
 }
@@ -84,13 +85,16 @@ function serveFile(string $file,string $type): never
     exit;
 }
 
-function contentSecurityPolicy(array $providers=[],bool $consent=false): void
+function contentSecurityPolicy(array $providers=[],bool $consent=false,bool $newsletter=false,array $options=[]): void
 {
-    $frontend=(getenv('CARE_FRONTEND_ORIGIN')||getenv('CARE_NADJA_FRONTEND'))?' '.\CareFile\SitePackage::frontend():'';
+    $frontend=getenv('CARE_FRONTEND_ORIGIN')?' '.\CareFile\SitePackage::frontend():'';
     $providers=array_values(array_intersect($providers,\CareFile\EmbedPolicy::SOURCES));
     $frames=$providers?' '.implode(' ',$providers):'';
     $cmp=$consent?' https://*.iubenda.com':'';
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'$cmp; style-src 'self' 'unsafe-inline'$cmp; img-src 'self'$frontend$cmp data: blob:; media-src 'self'; font-src 'self' data:$cmp; connect-src 'self'$cmp; frame-src 'self'$frontend$frames$cmp about: blob:; form-action 'self'; base-uri 'self'; frame-ancestors 'self'");
+    $fontStyle=(!empty($options['googleFonts'])||!empty($options['maps']))?' https://fonts.googleapis.com':'';$fontSource=(!empty($options['googleFonts'])||!empty($options['maps']))?' https://fonts.gstatic.com':'';
+    $maps=!empty($options['maps'])?' https://maps.googleapis.com https://maps.gstatic.com':'';
+    $connect=$newsletter?' https://app.kit.com':'';
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'$cmp$maps; style-src 'self' 'unsafe-inline'$cmp$fontStyle; img-src 'self'$frontend$cmp$maps data: blob:; media-src 'self'; font-src 'self' data:$cmp$fontSource; connect-src 'self'$cmp$connect$maps; frame-src 'self'$frontend$frames$cmp about: blob:; form-action 'self'; base-uri 'self'; frame-ancestors 'self'");
 }
 
 function requireToken(): void
@@ -110,6 +114,7 @@ function startCareSession(Store $store): void
     if (!is_dir($store->root.'/sessions')) (new \Symfony\Component\Filesystem\Filesystem())->mkdir($store->root.'/sessions',0700);
     ini_set('session.use_strict_mode','1');
     ini_set('session.use_only_cookies','1');
+    ini_set('session.gc_maxlifetime',(string)((new \CareFile\SessionPolicy($store->root))->read()['maximum_hours']*3600));
     session_save_path($store->root.'/sessions');
     session_name(careSessionName());
     session_set_cookie_params(['httponly'=>true,'secure'=>str_starts_with(getenv('CARE_FRONTEND_ORIGIN')?:'','https://'),'samesite'=>'Lax','path'=>'/']);
@@ -118,7 +123,7 @@ function startCareSession(Store $store): void
 
 function careSessionName(): string
 {
-    return 'care_static_studio';
+    return 'care_static_'.substr(hash('sha256',getenv('CARE_FILE_ROOT')?:dirname(__DIR__).'/var'),0,12);
 }
 
 function accountStamp(array $account,string $id): string
@@ -129,16 +134,17 @@ function accountStamp(array $account,string $id): string
 function signedInAccount(Store $store): ?array
 {
     $id = $_SESSION['accountId'] ?? '';
-    if ($id==='' || time()-($_SESSION['signedIn']??0)>3600) return null;
+    if ($id==='' || !(new \CareFile\SessionPolicy($store->root))->active($_SESSION)) return null;
     $account = $store->accounts()[$id] ?? null;
     if (!$account || !$account['enabled'] || !hash_equals(accountStamp($account,$id),$_SESSION['accountStamp']??'')) return null;
+    $_SESSION['lastActivity']=time();
     return $account;
 }
 
 function finishCareSignIn(Store $store,string $id,array $account): never
 {
     $store->clearLoginAttempt();session_regenerate_id(true);
-    $_SESSION=['signedIn'=>time(),'accountId'=>$id,'accountStamp'=>accountStamp($account,$id),'csrf'=>bin2hex(random_bytes(32)),'language'=>$store->profile($id)['language']??$_SESSION['language']??'en'];
+    $_SESSION=['signedIn'=>time(),'lastActivity'=>time(),'showGuide'=>true,'accountId'=>$id,'accountStamp'=>accountStamp($account,$id),'csrf'=>bin2hex(random_bytes(32)),'language'=>$_SESSION['language']??$store->profile($id)['language']??'en'];
     $hosting=\CareFile\Hosting::$config;
     if($hosting&&($hosting['autoOrigin']??false)&&rtrim((string)($store->published()['origin']??''),'/')!==$hosting['origin'])$store->adoptOrigin($hosting['origin']);
     redirectTo('/manage/');
@@ -185,6 +191,7 @@ if (!is_string($path)) fail(404,'Not found.');
 $method = $_SERVER['REQUEST_METHOD'];
 $public = dirname(__DIR__,2).'/public';
 $store = careFileStore();
+if($store->ready()&&str_starts_with($path,'/manage/'))contentSecurityPolicy([],false,false,array_intersect_key($store->published()['careOptions']??[],['googleFonts'=>true]));
 if($hosting&&($hosting['autoOrigin']??false)&&$store->ready()){
     $publishedOrigin=rtrim((string)($store->published()['origin']??''),'/');
     if($publishedOrigin!==$hosting['origin']){
@@ -214,7 +221,9 @@ try {
         }
         jsonOut([]);
     }
+    if (str_starts_with($path,'/api/v1/')) \CareFile\ContentApi::serve($store,$method,$path);
     if ($method==='GET' && $path==='/api/content/') {
+        \CareFile\ContentApi::throttle($store->root,'legacy',300);
         $draft = isset($_GET['draft']);
         if ($draft && !\CareFile\SitePackage::authorizedDraft($store,$_GET)) fail(403,'Preview link has expired or is invalid.');
         $content = $draft?$store->workspace():$store->published();
@@ -228,6 +237,14 @@ try {
     }
     if (!str_starts_with($path,'/manage/')) {
         if (!in_array($method,['GET','HEAD'],true)) fail(405,'Method not allowed.');
+        if(\CareFile\VisualPilot::enabled()&&$path==='/assets/studio-pilot/preview.html'){
+            header('X-Robots-Tag: noindex, nofollow');serveFile($public.'/assets/studio-pilot/preview.html','text/html; charset=UTF-8');
+        }
+        if(\CareFile\VisualPilot::enabled()&&in_array($path,['/pilot-site/','/pilot-site/about/'],true)){
+            header('X-Robots-Tag: noindex, nofollow');header('Cache-Control: no-store');
+            $file=(new \CareFile\VisualPilot($store))->publishedFile($path==='/pilot-site/'?'home':'about');
+            if(!$file)fail(404,'Publish the visual pilot draft first.');serveFile($file,'text/html; charset=UTF-8');
+        }
         if($path==='/favicon.ico'){
             $icon=$store->ready()?($store->published()['faviconSet']['ico']??''):'';
             if(!preg_match('~^/assets/icons/([a-f0-9]{32}\.ico)$~D',$icon,$iconMatch)||!is_file($store->root.'/icons/'.$iconMatch[1]))fail(404,'Website icon not set.');
@@ -240,13 +257,14 @@ try {
             serveFile($asset,$types[strtolower($themeFile[1])]);
         }
         if ($themeImage=\CareFile\FileMedia::themeImage($path)) serveFile($themeImage['path'],$themeImage['mime']);
+        if($path==='/assets/care-site-options.js'){header('Content-Type: text/javascript; charset=UTF-8');header('Cache-Control: no-store');if($method!=='HEAD')echo \CareFile\CareOptions::script($store->published());exit;}
         if (preg_match('~^/assets/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.(css|js|json|webp|png|jpe?g|svg|woff2?|ttf|ico|mp4|pdf|gif)$~iD',$path,$match)) {
             $mime = ['css'=>'text/css; charset=UTF-8','js'=>'text/javascript; charset=UTF-8','json'=>'application/json',
                 'jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','svg'=>'image/svg+xml','webp'=>'image/webp',
                 'woff'=>'font/woff','woff2'=>'font/woff2','ttf'=>'font/ttf','ico'=>'image/x-icon','mp4'=>'video/mp4',
                 'pdf'=>'application/pdf','gif'=>'image/gif'];
             $file = $path==='/assets/file-site.css' || $path==='/assets/file-admin.css'
-                || in_array($path,['/assets/file-announcements.js','/assets/file-media-links.js','/assets/file-media-links.css','/assets/file-site-icon.js','/assets/file-site-icon.css'],true) ? dirname(__DIR__).'/public/'.basename($path) : $public.$path;
+                || in_array($path,['/assets/file-announcements.js','/assets/file-media-links.js','/assets/file-media-links.css','/assets/file-site-icon.js','/assets/file-site-icon.css','/assets/file-bulk.js','/assets/file-connect.js'],true) ? dirname(__DIR__).'/public/'.basename($path) : $public.$path;
             if (preg_match('~^/assets/uploads/([a-f0-9]{32}\.(?:jpg|png|webp|gif))$~D',$path,$upload)) $file = $store->root.'/uploads/'.$upload[1];
             if (preg_match('~^/assets/legacy/([a-f0-9]{32}\.(?:svg|mp4|woff2))$~D',$path,$legacyFile)) $file = $store->root.'/legacy-files/'.$legacyFile[1];
             if (preg_match('~^/assets/icons/([a-f0-9]{32}(?:-(?:16|32|48|96|180|512)\.png|\.ico))$~D',$path,$iconFile)) {
@@ -255,23 +273,19 @@ try {
             if (!is_file($file)) fail(404,'Asset not found.');
             serveFile($file,$mime[strtolower($match[1])]);
         }
+        if(preg_match('~^/audio/([^/]+)$~D',$path,$audioPath)){if(!in_array($method,['GET','HEAD'],true))fail(405,'Method not allowed.');\CareFile\PublicAudio::serve($store->root,$audioPath[1]);}
         if (!$store->ready()) fail(503,'Install a site package before starting the CMS.');
         $release = $store->current();
         $file = $store->staticFile($path,$release);
         if ($file!==null) {
             if(Store::isPagePath($path)){
                 $pageHtml=(string)file_get_contents($file);
-                contentSecurityPolicy(\CareFile\EmbedPolicy::fromHtml($pageHtml),str_contains($pageHtml,'name="care-consent-provider" content="iubenda"'));
+                contentSecurityPolicy(\CareFile\EmbedPolicy::fromHtml($pageHtml),str_contains($pageHtml,'name="care-consent-provider" content="iubenda"'),str_contains($pageHtml,'id="care-newsletter-config"'),$store->published()['careOptions']??[]);
             }
             if(!isset($_COOKIE[careSessionName()])){
                 $etag='"'.$release.'-'.substr(hash('sha256',$path),0,12).'-images1"';
                 header('Cache-Control: public, max-age=0, must-revalidate');header('ETag: '.$etag);
                 if(($_SERVER['HTTP_IF_NONE_MATCH']??'')===$etag){http_response_code(304);exit;}
-            }
-            if ($path==='/robots.txt' && !isset($store->published()['packageVersion'])) {
-                header('Content-Type: text/plain; charset=UTF-8');
-                if ($method==='GET') echo "User-agent: *\nDisallow: /\n";
-                exit;
             }
             if ($method==='GET' && Store::isPagePath($path) && isset($_COOKIE[careSessionName()])) {
                 startCareSession($store);
@@ -387,10 +401,144 @@ try {
     if (!$account) redirectTo('/manage/login/');
     $_SESSION['userRole'] = $account['role'];
     $_SESSION['displayName'] = $account['name'] ?: $account['username'];
-    if ($account['role']!=='admin' && preg_match('~^/manage/(?:accounts|settings|integrations|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
+    if ($account['role']!=='admin' && preg_match('~^/manage/(?:care-options|accounts|settings|integrations|connect|starter|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
     if ($method==='POST' || $method==='DELETE') requireToken();
     $site = $store->workspace();
     $currentId = $_SESSION['accountId'];
+    $editorCaps=\CareFile\EditorAccess::resolve($account);
+    $newPostAuthor=\CareFile\PageBuilder::enabled()&&($editorCaps['posts']??false)&&!isset($site['packageVersion'])&&($method==='GET'?($_GET['kind']??''):($_POST['kind']??''))==='article';
+    if(!$editorCaps['design']&&(($path==='/manage/new/'&&!$newPostAuthor)||preg_match('~^/manage/content/[a-zA-Z0-9-]+/(?:trash|restore|purge)/$~D',$path)||$path==='/manage/bulk/'))fail(403,'This account can edit existing text and images only.');
+    if(!$editorCaps['settings']&&str_starts_with($path,'/manage/quick-edit/'))fail(403,'Page settings are locked for this account.');
+    if((!$editorCaps['publish']||!$editorCaps['design'])&&str_starts_with($path,'/manage/publication/'))fail(403,'Publishing is not enabled for this account.');
+    $workspaceRules=\CareFile\Workspace::rules($account);
+    if($path==='/manage/workspace/'){
+        if($method==='GET'){
+            $profile=$store->profile($currentId);$clients=[];
+            if($account['role']==='admin')foreach($store->accounts() as $key=>$client)if(($client['role']??'')==='editor')$clients[]=['id'=>$key,'name'=>$client['name']?:$client['username'],'rules'=>\CareFile\Workspace::rules($client),'permissions'=>\CareFile\Workspace::permissions($client),'version'=>$client['workspaceVersion']??1];
+            jsonOut(['preferences'=>$profile['workspace']??array_fill_keys(\CareFile\Workspace::KEYS,true),'version'=>$profile['workspaceVersion']??1,'rules'=>\CareFile\Workspace::permissions($account),'admin'=>$account['role']==='admin','clients'=>$clients]);
+        }
+        if($method==='POST'){
+            $input=jsonInput();if(!is_array($input['options']??null))fail(422,'Workspace options must be an object.');
+            if(($input['scope']??'')==='client')jsonOut($store->saveWorkspaceAccess($currentId,(string)($input['id']??''),$input['options']??[],(int)($input['version']??0)));
+            if(($input['scope']??'')!=='personal')fail(400,'Choose a Workspace scope.');
+            jsonOut($store->saveWorkspacePreferences($currentId,$input['options']??[],(int)($input['version']??0)));
+        }
+        fail(405,'Method not allowed.');
+    }
+    if(!$workspaceRules['layouts']&&in_array($path,['/manage/layouts/','/manage/builder-library/'],true))fail(403,'Reusable layouts are locked for this account.');
+    if($method==='POST'&&$path==='/manage/new/'&&!$workspaceRules['layouts']&&!empty($_POST['builderPattern']))fail(403,'Reusable layouts are locked for this account.');
+    if(!$workspaceRules['modules']&&$path==='/manage/new/'&&!$newPostAuthor)fail(403,'Creating pages is locked for this account.');
+    if($path==='/manage/care-options/'){
+        $error='';$live=$store->published();$values=array_replace(\CareFile\CareOptions::defaults(),$live['careOptions']??[]);$dateFormat=$live['date_format']??'d.m.Y';
+        if($method==='POST'){
+            try{$values=\CareFile\CareOptions::input($_POST);$dateFormat=Store::field($_POST,'date_format',30,true);if(!in_array($dateFormat,\App\Service\SiteSettings::DATE_FORMATS,true))throw new InvalidArgumentException('Choose a date format.');$store->updateSiteSettings(['careOptions'=>$values,'date_format'=>$dateFormat],(int)($_POST['version']??0));redirectTo('/manage/care-options/?status=saved');}
+            catch(DomainException|InvalidArgumentException $e){$error=$e->getMessage();}
+        }
+        if($method!=='GET'&&$method!=='POST')fail(405,'Method not allowed.');
+        renderAdmin('care-options',['token'=>$token,'site'=>$site,'values'=>$values,'dateFormat'=>$dateFormat,'error'=>$error,'status'=>$_GET['status']??'']);
+    }
+    if($path==='/manage/layouts/'){
+        if(!\CareFile\PageBuilder::enabled())fail(404,'The local page builder is disabled.');
+        if(!$editorCaps['design']&&!($editorCaps['posts']??false))fail(403,'Layout access is locked for this account.');
+        if($method==='POST'){
+            $layoutId=(string)($_POST['id']??'');
+            if(!in_array($site['builderLibrary'][$layoutId]['kind']??'',['page','post'],true))fail(400,'Choose a saved page layout.');
+            $store->updateBuilderLibrary(['operation'=>'delete','id'=>$layoutId,'version'=>(int)($_POST['version']??0)],$currentId);
+            redirectTo('/manage/layouts/');
+        }
+        if($method!=='GET')fail(405,'Method not allowed.');
+        $layouts=array_filter($site['builderLibrary']??[],static fn($layout)=>in_array($layout['kind'],['page','post'],true)&&($editorCaps['design']||$layout['kind']==='post'));
+        renderAdmin('layouts',['token'=>$token,'site'=>$site,'layouts'=>$layouts]);
+    }
+    if($path==='/manage/builder-library/'){
+        if(!\CareFile\PageBuilder::enabled())fail(404,'The local page builder is disabled.');
+        if($method==='GET')jsonOut(['library'=>\CareFile\PageBuilder::library($site),'version'=>$site['builderLibraryVersion']??1,'default'=>$site['builderArticleTemplate']??null]);
+        if($method==='POST')jsonOut($store->updateBuilderLibrary(jsonInput(),$currentId));
+        fail(405,'Method not allowed.');
+    }
+    if(preg_match('~^/manage/builder/([a-zA-Z0-9-]+)/(state/|save/|preview/)?$~D',$path,$builderMatch)){
+        if(!\CareFile\PageBuilder::enabled())fail(404,'The local page builder is disabled.');
+        $id=$builderMatch[1];$page=$site['pages'][$id]??throw new OutOfBoundsException('Page not found.');
+        if(isset($page['trashedAt'])||!in_array($page['kind'],['page','article'],true))fail(404,'This item is not an editable page.');
+        $action=$builderMatch[2]??'';$base=\CareFile\PageBuilder::load($page,$site);$sources=\CareFile\PageBuilder::sources($base['sources'],$site);
+        if($method==='GET'&&$action==='')renderAdmin('page-builder',['token'=>$token,'page'=>$page]);
+        if($method==='GET'&&$action==='state/')jsonOut(['document'=>$base['document'],'sources'=>$sources,'page'=>$page,'permissions'=>$editorCaps,'workspaceRules'=>\CareFile\Workspace::permissions($account),'workspacePreferences'=>$store->profile($currentId)['workspace']??array_fill_keys(\CareFile\Workspace::KEYS,true),'authoring'=>$page['kind']==='article'&&($editorCaps['posts']??false)&&\CareFile\PageBuilder::authorable($base['document']),'token'=>$token,'language'=>$_SESSION['language']??'en','library'=>\CareFile\PageBuilder::library($site),'libraryVersion'=>$site['builderLibraryVersion']??1,'defaultTemplate'=>$site['builderArticleTemplate']??null,'modules'=>array_replace(\CareFile\PageBuilder::catalog(),['categories'=>\CareFile\SiteOptions::defaults($site)['categories']])]);
+        if($method==='POST'&&in_array($action,['save/','preview/'],true)){
+            $input=jsonInput();if(!is_array($input['document']??null))throw new InvalidArgumentException('Missing page modules.');
+            $isTemplate=($input['template']??false)===true;if($isTemplate&&!($editorCaps['design']&&$editorCaps['shared']&&$workspaceRules['layouts']))fail(403,'Shared templates are locked.');
+            \CareFile\PageBuilder::validate($input['document'],$sources,$isTemplate,array_keys((new \CareFile\FileMedia($store,$public))->files(false)));
+            $values=array_replace(array_intersect_key($page,array_flip(['title','seoTitle','description','content','category','featuredImage','featuredAlt','path'])),array_intersect_key($input['fields']??[],array_flip(['title','seoTitle','description','category','featuredImage','featuredAlt','path'])));$values['builderDocument']=$input['document'];
+            if($method==='POST'&&$action==='save/'){
+                if($isTemplate)throw new InvalidArgumentException('Save templates in the pattern library.');
+                $publish=($input['publish']??false)===true;$store->updatePage($id,(int)($input['version']??0),$values,$publish,$currentId);jsonOut(['page'=>$store->workspace()['pages'][$id],'published'=>$publish]);
+            }
+            $preview=$isTemplate?$page:$store->applyValues($page,$values);
+            if(!$isTemplate){\CareFile\EditorAccess::assertPage($page,$preview,$editorCaps);\CareFile\Workspace::assertPage($page,$preview,$workspaceRules);}
+            $context=['__site'=>$store->published(),'__locale'=>$page['locale'],'title'=>$values['title'],'description'=>$values['description'],'category'=>$values['category']??'','date'=>\CareFile\SiteOptions::formatDate($site,$page['publishedAt']??$page['updatedAt']),'content'=>$page['kind']==='article'?$page['content']:'<p>Article content appears here.</p>','featuredImage'=>$values['featuredImage']??'','featuredAlt'=>$values['featuredAlt']??''];
+            $markup=\CareFile\PageBuilder::render($input['document'],$sources,$context,($input['readOnly']??false)!==true);
+            if($isTemplate){$preview['kind']='page';$preview['content']='<main id="main" class="file-article vh-wrap">'.$markup.'</main>';unset($preview['template']);}
+            else $preview['content']=$markup;
+            $preview['builderPreviewHtml']=true;
+            $html=isset($preview['template'])?\CareFile\SitePublisher::page($preview,$site,true):(new Renderer())->page($preview,$site,true);
+            $html=str_replace('</head>','<style>[data-care-builder-text]{display:inline}[data-care-builder-node]{cursor:pointer}[data-care-builder-locked]{outline:1px dashed #aaa;min-height:20px}[data-care-builder-selected]{outline:2px solid #E2F755!important;outline-offset:3px}[data-care-builder-text][contenteditable]:focus{outline:1px solid #111}html{scroll-behavior:auto!important}html,body{overflow-x:clip!important}body{animation:none!important}.motion-ready,.reveal{opacity:1!important;transform:none!important}</style></head>',$html);
+            // The editing canvas is inert: retain widgets in storage, never execute their scripts here.
+            $parser=new \Masterminds\HTML5(['disable_html_ns'=>true]);$dom=$parser->loadHTML($html);$xpath=new \DOMXPath($dom);
+            foreach(iterator_to_array($xpath->query('//script|//iframe|//object|//embed')) as $node)$node->parentNode->removeChild($node);
+            foreach($xpath->query('//*') as $node)foreach(iterator_to_array($node->attributes) as $attr)if(str_starts_with(strtolower($attr->name),'on'))$node->removeAttribute($attr->name);
+            jsonOut(['html'=>$parser->saveHTML($dom)]);
+        }
+        fail(405,'Method not allowed.');
+    }
+    if(str_starts_with($path,'/manage/visual-pilot/')){
+        if(!\CareFile\VisualPilot::enabled())fail(404,'Local pilot is disabled.');
+        if(in_array(false,$editorCaps,true))fail(403,'Use Pages to edit the website. The experimental studio requires full designer access.');
+        $pilot=new \CareFile\VisualPilot($store);$state=$pilot->state();
+        if($method==='GET'&&$path==='/manage/visual-pilot/')renderAdmin('visual-pilot',['token'=>$token]);
+        if($method==='GET'&&$path==='/manage/visual-pilot/state/')jsonOut(['document'=>$state,'publishedRevision'=>$pilot->publishedRevision(),'token'=>$token,'role'=>$editorCaps['design']?'admin':'editor','language'=>$_SESSION['language']??'en']);
+        if($method==='POST'&&$path==='/manage/visual-pilot/save/'){$input=jsonInput();if(!is_array($input['document']??null)||!is_int($input['revision']??null))throw new InvalidArgumentException('Missing draft.');jsonOut(['document'=>$pilot->save($input['document'],$input['revision'],$editorCaps['design']?'admin':'editor')]);}
+        if($method==='POST'&&$path==='/manage/visual-pilot/publish/'){$input=jsonInput();if(!is_int($input['revision']??null))throw new InvalidArgumentException('Save the draft first.');$release=$pilot->publish($input['revision']);jsonOut(['release'=>$release,'revision'=>$input['revision'],'url'=>'/pilot-site/']);}
+        fail(405,'Unsupported pilot operation.');
+    }
+    if($path==='/manage/media/audio/'){
+        $error='';
+        if($method==='POST')try{
+            if(($_POST['public']??'')!=='1')throw new InvalidArgumentException('Confirm that the file may be shared publicly.');
+            \CareFile\PublicAudio::upload($_FILES['audio']??[],$store->root);redirectTo('/manage/media/audio/');
+        }catch(InvalidArgumentException|RuntimeException $exception){$error=$exception->getMessage();}
+        elseif($method!=='GET')fail(405,'Method not allowed.');
+        renderAdmin('audio',['token'=>$token,'site'=>$site,'files'=>\CareFile\PublicAudio::files($store->root),'error'=>$error]);
+    }
+    if($path==='/manage/integrations/consent/'){
+        $error='';
+        if($method==='POST')try{
+            $store->updateSiteSettings(['consent'=>\CareFile\Consent::input($_POST)],(int)($_POST['version']??0));
+            redirectTo('/manage/integrations/consent/?status=saved');
+        }catch(InvalidArgumentException|RuntimeException $exception){$error=$exception->getMessage();}
+        elseif($method!=='GET')fail(405,'Method not allowed.');
+        renderAdmin('consent',['token'=>$token,'site'=>$site,'values'=>array_replace(\CareFile\Consent::defaults(),$store->published()['consent']??[]),'error'=>$error,'status'=>$_GET['status']??'']);
+    }
+    if($path==='/manage/integrations/newsletter/'){
+        $error='';
+        if($method==='POST')try{
+            $values=\CareFile\Newsletter::input($_POST,$store->published());
+            $store->updateSiteSettings(['newsletter'=>$values],(int)($_POST['version']??0));
+            redirectTo('/manage/integrations/newsletter/?status=saved');
+        }catch(InvalidArgumentException|RuntimeException $exception){$error=$exception->getMessage();}
+        elseif($method!=='GET')fail(405,'Method not allowed.');
+        renderAdmin('newsletter',['token'=>$token,'site'=>$site,'values'=>$store->published()['newsletter']??\CareFile\Newsletter::defaults(),'error'=>$error,'status'=>$_GET['status']??'']);
+    }
+    if($path==='/manage/settings/sessions/'){
+        $policy=new \CareFile\SessionPolicy($store->root);$error='';
+        if($method==='POST')try{
+            if(!$store->allowLoginAttempt('session-settings:'.$currentId))fail(429,'Too many verification attempts. Wait five minutes.');
+            if(!(new NativePasswordHasher())->verify($account['hash'],Store::field($_POST,'password',128,true)))throw new InvalidArgumentException('The current password is incorrect.');
+            $idle=filter_var($_POST['idle_minutes']??null,FILTER_VALIDATE_INT);$hours=filter_var($_POST['maximum_hours']??null,FILTER_VALIDATE_INT);
+            $policy->save(['idle_minutes'=>$idle,'maximum_hours'=>$hours],(int)($_POST['revision']??0));
+            redirectTo('/manage/settings/sessions/?status=saved');
+        }catch(InvalidArgumentException|RuntimeException $exception){$error=$exception->getMessage();}
+        elseif($method!=='GET')fail(405,'Method not allowed.');
+        renderAdmin('sessions',['token'=>$token,'site'=>$site,'values'=>$policy->read(),'error'=>$error,'status'=>$_GET['status']??'']);
+    }
     if($path==='/manage/security/'){
         $security=new \CareFile\AccountSecurity($store);$error='';
         if($method==='POST')try{
@@ -568,7 +716,7 @@ try {
         $last = max(1,(int) ceil(count($entries)/$limit));
         $number = max(1,min($last,(int) ($_GET['page']??1)));
         renderAdmin('entries',['token'=>$token,'kind'=>$kind,'site'=>$site,'entries'=>array_slice($entries,($number-1)*$limit,$limit),
-            'number'=>$number,'last'=>$last,'limit'=>$limit,'live'=>$live,'status'=>$_GET['status']??'',
+            'number'=>$number,'last'=>$last,'limit'=>$limit,'total'=>count($entries),'live'=>$live,'status'=>$_GET['status']??'',
             'listOptions'=>['q'=>$query,'locale'=>$locale,'published'=>$publication,'sort'=>$sort,'direction'=>$direction,'limit'=>$limit]]);
     }
     if ($path==='/manage/cache/') {
@@ -582,6 +730,12 @@ try {
     if ($method==='GET' && $path==='/manage/new/') {
         $kind = ($_GET['kind']??'')==='article' ? 'article' : 'page';
         renderAdmin('entry-new',['token'=>$token,'kind'=>$kind,'site'=>\CareFile\SiteOptions::defaults($site)]);
+    }
+    if($method==='GET'&&preg_match('~^/manage/content-frame/([a-zA-Z0-9-]+)/$~D',$path,$frameMatch)){
+        $entry=$site['pages'][$frameMatch[1]]??throw new OutOfBoundsException('Page not found.');if(isset($entry['trashedAt'])||isset($entry['template']))fail(404,'Page not available.');
+        $map=\CareFile\ContentMap::build($entry['content']);$entry['content']=$map['html'];$config=['preview'=>true,'origin'=>\CareFile\Hosting::origin(),'schema'=>$map['fields'],'scripts'=>[],'design'=>[]];
+        $extra='<style>[data-care-field]{cursor:text}[data-care-field][data-care-selected]{outline:1px solid #111;outline-offset:3px}[data-care-inline]:focus{outline:2px solid #111;outline-offset:3px}</style><script type="application/json" id="care-site-config">'.json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR).'</script><script src="'.Renderer::escape(\CareFile\Assets::url('/assets/site-runtime.js')).'" defer></script>';
+        header('Content-Type: text/html; charset=UTF-8');echo str_replace('</body>',$extra.'</body>',(new Renderer())->page($entry,$site,true));exit;
     }
     if ($method==='GET' && $path==='/manage/library/') renderAdmin('media',['token'=>$token]);
     if($path==='/manage/media/links/'){
@@ -681,6 +835,26 @@ try {
         $store->changeTrash($actions[1],$actions[2]);
         redirectTo('/manage/trash/?status='.$actions[2]);
     }
+    if ($method==='POST' && $path==='/manage/bulk/') {
+        $source = ($_POST['source']??'')==='trash' ? 'trash' : (($_POST['kind']??'')==='article' ? 'articles' : 'pages');
+        $apply = ($_POST['apply']??'')==='bottom' ? 'bottom' : 'top';
+        $action = is_string($_POST['bulk_'.$apply]??null) ? $_POST['bulk_'.$apply] : '';
+        $ids = array_values(array_unique(array_filter((array) ($_POST['ids']??[]),static fn($id):bool=>is_string($id) && preg_match('~^[a-zA-Z0-9-]+$~D',$id)===1)));
+        $back = '/manage/'.$source.'/';
+        if (!in_array($action,$source==='trash'?['restore','purge']:['trash','publish','unpublish'],true) || !$ids) redirectTo($back.'?status=bulk-none');
+        if ($action==='purge' && $account['role']!=='admin') fail(403,'Only administrators can permanently remove content.');
+        if ($action==='purge' && ($_POST['confirmed']??'')!=='1') fail(422,'Confirm permanent removal.');
+        if (in_array($action,['publish','unpublish'],true) && !$editorCaps['publish']) fail(403,'Publishing is not enabled for this account.');
+        $done = 0;
+        foreach ($ids as $id) {
+            try {
+                if (in_array($action,['publish','unpublish'],true)) $store->setPublication($id,$action==='publish');
+                else $store->changeTrash($id,$action);
+                $done++;
+            } catch (InvalidArgumentException|OutOfBoundsException|Conflict) {}
+        }
+        redirectTo($back.'?status=bulk&count='.$done);
+    }
     if (preg_match('~^/manage/(quick-edit|content-view)/([a-zA-Z0-9-]+)/$~D',$path,$entryMatch)) {
         $id = $entryMatch[2];
         $page = $site['pages'][$id] ?? throw new OutOfBoundsException('Content not found.');
@@ -688,6 +862,7 @@ try {
         $kind = $page['kind']==='article'?'articles':'pages';
         if ($method==='GET' && $entryMatch[1]==='quick-edit') renderAdmin('quick-edit',['token'=>$token,'page'=>$page,'kind'=>$kind]);
         if ($method==='GET' && $entryMatch[1]==='content-view') {
+            if(isset($page['template'])&&isset($page['builderDocument'])){header('Content-Type: text/html; charset=UTF-8');echo \CareFile\SitePublisher::page($page,$site,true);exit;}
             if (isset($page['template'])) redirectTo(\CareFile\SitePackage::draftUrl($store,$page));
             header('Content-Type: text/html; charset=UTF-8'); echo (new Renderer())->page($page,$site,true); exit;
         }
@@ -704,7 +879,7 @@ try {
             foreach (['de','en'] as $locale) {
                 $input = $_POST[$locale] ?? [];
                 if (!is_array($input)) fail(422,'Invalid announcement.');
-                $notices[$locale] = ['enabled'=>($input['enabled']??'')==='1'];
+                $notices[$locale] = ['enabled'=>($input['enabled']??'')==='1','auto_open'=>($input['auto_open']??'')==='1'];
                 foreach ($limits as $key=>$max) $notices[$locale][$key] = Store::field($input,$key,$max);
             }
             if (!$settings->valid($notices)) fail(422,'Check the announcement text and its link or pop-up details.');
@@ -783,6 +958,41 @@ try {
         if ($method==='GET' || $error!=='') renderAdmin('integrations',['token'=>$token,'configured'=>$sheets->oauth->configured(),
             'connected'=>$sheets->connected(),'callback'=>$sheets->oauth->redirectUri(),'status'=>$status,'error'=>$error]);
     }
+    if ($path==='/manage/starter/') {
+        $error='';
+        if ($method==='POST') {
+            try {
+                $action = $_POST['action']??'';
+                if (!in_array($action,['on','off'],true)) fail(422,'Choose a valid action.');
+                if ($action==='off'&&($_POST['confirmed']??'')!=='1') throw new InvalidArgumentException('Confirm that you want to remove the starter pages.');
+                $origin = rtrim((string)($store->published()['origin']??''),'/');
+                $load = static fn(string $name): array => (static function(string $origin) use ($name): array { return require dirname(__DIR__,2).'/examples/'.$name.'/site.php'; })($origin);
+                $store->switchStarter($load('vita'),$load('blank'),$action==='on');
+                redirectTo('/manage/starter/?status=saved');
+            } catch (InvalidArgumentException|Conflict $e) { $error = $e->getMessage(); }
+        }
+        renderAdmin('starter',['token'=>$token,'starter'=>Store::starterOf($store->workspace()),'error'=>$error,'status'=>$_GET['status']??'']);
+    }
+    if ($path==='/manage/connect/') {
+        $api = new \CareFile\ContentApi($store->root);$newKey='';$error='';$check=null;
+        if ($method==='POST') {
+            try {
+                $action = $_POST['action']??'';
+                if ($action==='check') {
+                    $upload = $_FILES['frontend']??null;
+                    if (!is_array($upload)||($upload['error']??1)!==UPLOAD_ERR_OK||!is_uploaded_file((string)$upload['tmp_name'])||$upload['size']>10485760) throw new InvalidArgumentException('Choose a ZIP file up to 10 MB.');
+                    $check = \CareFile\ContentApi::check((string)$upload['tmp_name'],$store->published());
+                }
+                elseif ($action==='enable'||$action==='disable') $api->setEnabled($action==='enable');
+                elseif ($action==='origins') $api->setOrigins(Store::field($_POST,'origins',2000));
+                elseif ($action==='create') $newKey = $api->createKey(Store::field($_POST,'name',60));
+                elseif ($action==='revoke') $api->revokeKey(Store::field($_POST,'id',20));
+                else fail(422,'Choose a valid action.');
+                if ($newKey===''&&$check===null) redirectTo('/manage/connect/?status=saved');
+            } catch (InvalidArgumentException $e) { $error = $e->getMessage(); }
+        }
+        renderAdmin('connect',['token'=>$token,'config'=>$api->config(),'origin'=>rtrim((string)($store->published()['origin']??''),'/'),'newKey'=>$newKey,'error'=>$error,'status'=>$_GET['status']??'','check'=>$check,'prompt'=>\CareFile\ContentApi::prompt($store->published(),rtrim((string)($store->published()['origin']??''),'/'))]);
+    }
     if ($path==='/manage/design/') {
         $layout = $store->published();
         $locale = ($_GET['menu_locale']??$_SESSION['language']??'en')==='de'?'de':'en';
@@ -819,7 +1029,8 @@ try {
                 }
             }
             if ($changed) $footers[$locale] = $parser->saveHTML($fragment);
-            $store->updateSiteSettings(['desktopMenu'=>$desktopMenu,'headerNames'=>$headerNames,'sharedFooters'=>$footers],(int) ($_POST['version']??0));
+            $designSettings=['desktopMenu'=>$desktopMenu,'headerNames'=>$headerNames,'sharedFooters'=>$footers];if(\CareFile\PageBuilder::enabled()&&isset($_POST['builderDesign']))$designSettings['builderDesign']=\CareFile\PageBuilder::designInput($_POST['builderDesign']);
+            $store->updateSiteSettings($designSettings,(int) ($_POST['version']??0));
             redirectTo('/manage/design/?menu_locale='.$locale.'&status=saved');
         }
         if ($method==='GET') renderAdmin('design',['token'=>$token,'site'=>$site,'layout'=>$layout,'locale'=>$locale,
@@ -879,6 +1090,10 @@ try {
         redirectTo('/manage/login/');
     }
     if ($method==='POST' && $path==='/manage/new/') {
+        if(!$editorCaps['design']&&$newPostAuthor){
+            $pattern=$site['builderLibrary'][$_POST['builderPattern']??'']??null;
+            if($pattern){if($pattern['kind']!=='post')throw new InvalidArgumentException('Choose a post-content pattern.');\CareFile\PageBuilder::validateAuthorDocument($pattern['document'],$pattern['sources']);}
+        }
         $id = $store->createEntry($_POST);
         redirectTo('/manage/edit/'.$id.'/');
     }
@@ -915,6 +1130,17 @@ try {
         $id=$match[2];
         $page = $site['pages'][$id]??throw new OutOfBoundsException('Page not found.');
         if (isset($page['trashedAt'])) fail(404,'This item is in Trash. Restore it before editing.');
+        $pageCaps=\CareFile\EditorAccess::resolve($account);
+        if($method==='GET'&&$match[1]==='edit'&&\CareFile\PageBuilder::enabled()&&\CareFile\PageBuilder::supports($page))redirectTo('/manage/builder/'.$id.'/');
+        if(!isset($page['template'])&&$match[1]==='edit'&&in_array($page['kind'],['page','article'],true)&&(!$pageCaps['design']||($_GET['mode']??'')==='content'||(\CareFile\VisualPilot::enabled()&&($_GET['mode']??'')!=='design'))){
+            $contentMap=\CareFile\ContentMap::build($page['content']);
+            if($method==='GET')renderAdmin('connected-edit',['token'=>$token,'page'=>$page,'site'=>$site,'template'=>$contentMap,'contentMap'=>$contentMap,'draftUrl'=>'/manage/content-frame/'.$id.'/','status'=>$_GET['status']??'']);
+        }
+        if(!isset($page['template'])&&$match[1]==='edit'&&$method==='POST'&&isset($_POST['contentFields'])){
+            $values=json_decode(Store::field($_POST,'contentFields',1500000,true),true,32,JSON_THROW_ON_ERROR);if(!is_array($values))throw new InvalidArgumentException('Invalid content fields.');
+            $fields=array_replace($page,cmsFormFields());$fields['content']=\CareFile\ContentMap::build($page['content'],$values,$pageCaps)['html'];$publish=($_POST['intent']??'')==='publish';
+            $store->updatePage($id,(int)($_POST['version']??0),$fields,$publish,$currentId);finishEditorSave($id,(int)($_POST['version']??0),$publish);
+        }
         if (isset($page['template']) && $match[1]==='edit') {
             $template = \CareFile\SitePackage::resolvedTemplate($page,$site);
             if ($method==='GET') renderAdmin('connected-edit',['token'=>$token,'page'=>$page,'site'=>$site,'template'=>$template,
@@ -935,7 +1161,7 @@ try {
         }
         if ($method==='POST' && $match[1]==='preview') {
             header('Content-Type: text/html; charset=UTF-8');
-            echo (new Renderer())->page($store->applyValues($page,$_POST),$site,true);
+            $preview=$store->applyValues($page,$_POST);\CareFile\EditorAccess::assertPage($page,$preview,\CareFile\EditorAccess::resolve($account));echo (new Renderer())->page($preview,$site,true);
             exit;
         }
         if ($method==='POST' && $match[1]==='edit') {

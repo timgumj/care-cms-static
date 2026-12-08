@@ -1,0 +1,29 @@
+<main class="cp-site cp-theme-vita">
+  <section class="vh-title"><h1>Blog</h1><a href="#vita-content" aria-label="{{ english ? 'Continue to articles' : 'Weiter zu den Artikeln' }}">↓</a></section>
+  <div class="vh-wrap vh-blog-layout" id="vita-content">
+    <div class="vh-blog-list">
+      {% for post in posts %}
+        <article class="vh-blog-card">
+          <a href="{{ post.path }}" tabindex="-1" aria-hidden="true">{% include 'vita/post-image.html.twig' with {lazy:true} %}</a>
+          <div>
+            <span class="vita-category">{{ categories[post.category]|default(english ? 'Practice' : 'Praxis') }}</span>
+            <h2><a href="{{ post.path }}">{{ post.title }}</a></h2>
+            <p>{{ post.description }}</p>
+            <time datetime="{{ post.updatedAt|date('Y-m-d') }}">{{ care_date(post.updatedAt) }}</time>
+          </div>
+        </article>
+      {% else %}
+        <p>{{ english ? 'No articles found.' : 'Keine Artikel gefunden.' }}</p>
+      {% endfor %}
+      {% if pagination.last > 1 %}
+        <nav class="vh-pagination" aria-label="{{ english ? 'Article pages' : 'Artikelseiten' }}">
+          {% for number in max(1,pagination.current-2)..min(pagination.last,pagination.current+2) %}
+            {% if number == pagination.current %}<span class="current" aria-current="page">{{ number }}</span>
+            {% else %}<a href="?page={{ number }}&amp;category={{ pagination.category|url_encode }}&amp;q={{ search|url_encode }}">{{ number }}</a>{% endif %}
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </div>
+    {% include 'vita/sidebar.html.twig' %}
+  </div>
+</main>

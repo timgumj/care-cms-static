@@ -1,0 +1,21 @@
+{% set blog = english ? '/en/articles/' : '/artikel/' %}
+<aside class="vh-blog-sidebar">
+  <section>
+    <h2>{{ english ? 'Search' : 'Suche' }}</h2>
+    <form role="search" method="get" action="{{ blog }}">
+      <label><span class="screen-reader-text">{{ english ? 'Search articles' : 'Artikel suchen' }}</span><input type="search" name="q" maxlength="120" value="{{ search|default('') }}" placeholder="{{ english ? 'Search …' : 'Suchen …' }}"></label>
+      <button type="submit" class="vh-button">{{ english ? 'Search' : 'Suchen' }}</button>
+    </form>
+  </section>
+  {% if categories|default([]) %}
+    <section><h2>{{ english ? 'Categories' : 'Kategorien' }}</h2>
+      <ul>{% for key, label in categories %}<li><a href="{{ blog }}?category={{ key|url_encode }}"{% if app.request.query.get('category') == key %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% if recent|default([]) %}
+    <section><h2>{{ english ? 'Recent posts' : 'Aktuelle Artikel' }}</h2>
+      {% for item in recent %}<a class="vh-recent-post" href="{{ item.path }}">{{ item.title }}</a>{% endfor %}
+    </section>
+  {% endif %}
+  <img class="vita-sidebar-image" src="/assets/starters/team.webp" width="1440" height="960" alt="" loading="lazy">
+</aside>

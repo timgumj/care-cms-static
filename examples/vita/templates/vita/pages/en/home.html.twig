@@ -1,0 +1,162 @@
+<section class="vh-hero">
+<img class="vh-hero-image" src="/assets/starters/team.webp" width="1440" height="960" alt="Fictional practice" loading="eager" fetchpriority="high">
+<div class="vh-hero-copy">
+<p>A familiar team. Clear next steps.</p>
+<h1>Time to listen.
+Space for you.</h1>
+<a class="vh-button" href="{{ urls.appointments }}">Plan a visit{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</a>
+</div>
+</section>
+<section class="vh-section ">
+<div class="vh-wrap">
+<p class="vh-kicker">Our care</p>
+<h2>Good care starts with a conversation.</h2>
+<div class="vh-service-rows">
+<article class="vh-service-row">
+<span>01</span>
+<h3>Personal consultation</h3>
+<p>Time to listen, understand your concerns and plan the next step together.</p>
+<a class="vh-circle" href="{{ urls.service }}">Learn more{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</a>
+</article>
+<article class="vh-service-row">
+<span>02</span>
+<h3>Preventive care</h3>
+<p>A considered approach to regular check-ins and practical everyday guidance.</p>
+<a class="vh-circle" href="{{ urls.service }}">Learn more{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</a>
+</article>
+<article class="vh-service-row">
+<span>03</span>
+<h3>Movement & wellbeing</h3>
+<p>A supportive space to talk about mobility, daily routines and feeling well.</p>
+<a class="vh-circle" href="{{ urls.service }}">Learn more{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</a>
+</article>
+</div>
+</div>
+</section>
+<section class="vh-section vh-tinted">
+<div class="vh-wrap">
+<div class="vh-split">
+<div class="vh-collage">
+<div>
+<p class="vh-kicker">DOCTOR</p>
+<h3>A familiar place. A thoughtful team.</h3>
+</div>
+<img class="" src="/assets/starters/consultation.webp" width="1440" height="960" alt="Fictional practice" loading="lazy">
+<img class="" src="/assets/starters/team.webp" width="1440" height="960" alt="Fictional practice" loading="lazy">
+</div>
+<div>
+<p class="vh-kicker">Your practice</p>
+<h2>Good care starts with a conversation.</h2>
+<p>A familiar team. Time for your questions. Clear next steps, every time you visit.</p>
+<div class="vh-point">
+<span aria-hidden="true">•</span>
+<div>
+<h3>Personal consultation</h3>
+<p>Time to listen, understand your concerns and plan the next step together.</p>
+</div>
+</div>
+<div class="vh-point">
+<span aria-hidden="true">•</span>
+<div>
+<h3>Preventive care</h3>
+<p>A considered approach to regular check-ins and practical everyday guidance.</p>
+</div>
+</div>
+<div class="vh-point">
+<span aria-hidden="true">•</span>
+<div>
+<h3>Movement & wellbeing</h3>
+<p>A supportive space to talk about mobility, daily routines and feeling well.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="vh-explorer" aria-label="Explore our care">
+<div class="vh-scene">
+<img class="vh-scene-image is-active" src="/assets/starters/personal-consultation.webp" width="1440" height="960" alt="" loading="lazy">
+<img class="vh-scene-image " src="/assets/starters/consultation.webp" width="1440" height="960" alt="" loading="lazy">
+<img class="vh-scene-image " src="/assets/starters/movement-care.webp" width="1440" height="960" alt="" loading="lazy">
+<img class="vh-scene-image " src="/assets/starters/reception.webp" width="1440" height="960" alt="" loading="lazy">
+</div>
+<div class="vh-explorer-grid">
+<a href="{{ urls.service }}" class="vh-explorer-panel" data-scene="0">
+<span class="vh-panel-number">01</span>
+<div>
+<h3>Personal consultation</h3>
+<p>Time to listen, understand your concerns and plan the next step together.</p>
+{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</div>
+</a>
+<a href="{{ urls.service }}" class="vh-explorer-panel" data-scene="1">
+<span class="vh-panel-number">02</span>
+<div>
+<h3>Preventive care</h3>
+<p>A considered approach to regular check-ins and practical everyday guidance.</p>
+{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</div>
+</a>
+<a href="{{ urls.service }}" class="vh-explorer-panel" data-scene="2">
+<span class="vh-panel-number">03</span>
+<div>
+<h3>Movement & wellbeing</h3>
+<p>A supportive space to talk about mobility, daily routines and feeling well.</p>
+{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</div>
+</a>
+<a href="{{ urls.appointments }}" class="vh-explorer-panel" data-scene="3">
+<span class="vh-panel-number">04</span>
+<div>
+<h3>Plan your visit</h3>
+<p>Explore opening hours, practical information and your next appointment.</p>
+{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</div>
+</a>
+</div>
+</section>
+<section class="vh-section ">
+<div class="vh-wrap">
+<div class="vh-split">
+<div>
+<p class="vh-kicker">Useful information</p>
+<h2>Your questions, answered.</h2>
+<details class="vh-faq">
+<summary>How do I arrange a visit?<span aria-hidden="true">+</span>
+</summary>
+<p>Use our appointment page to explore the demo or contact your practice directly.</p>
+</details>
+<details class="vh-faq">
+<summary>What should I bring?<span aria-hidden="true">+</span>
+</summary>
+<p>Prepare your questions and check the practical information before your visit.</p>
+</details>
+<details class="vh-faq">
+<summary>Where can I find opening hours?<span aria-hidden="true">+</span>
+</summary>
+<p>Our contact page and footer contain the practice details and opening hours.</p>
+</details>
+</div>
+<div class="vh-faq-image">
+<img class="" src="/assets/starters/doctor.webp" width="1440" height="960" alt="Fictional practice" loading="lazy">
+<div class="vh-image-note">Time for your questions.</div>
+</div>
+</div>
+</div>
+</section>
+<section class="vh-section vh-blue">
+<div class="vh-wrap">
+<div class="vh-contact-band">
+<div>
+<p class="vh-kicker">Visit us</p>
+<h2>One place for your next step.</h2>
+</div>
+<a class="vh-button" href="{{ urls.contact }}">Contact the practice{% include 'admin/_icon.html.twig' with {name:'arrow-right', icon_size:22, icon_class:'pack-icon'} only %}
+</a>
+</div>
+</div>
+</section>

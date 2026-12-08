@@ -1,8 +1,8 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),assert=require('node:assert/strict'),{spawn,execFileSync}=require('node:child_process'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),work=fs.mkdtempSync(path.join(os.tmpdir(),'care-browser-')),data=path.join(work,'data'),php=process.env.PHP_BINARY||'php',secret=crypto.randomBytes(20).toString('hex'),username='test-'+crypto.randomBytes(5).toString('hex');
-execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--origin=http://127.0.0.1:8088'],{cwd:root,input:secret+'\n',stdio:['pipe','pipe','pipe']});
+execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--starter=demo','--origin=http://127.0.0.1:8088'],{cwd:root,input:secret+'\n',stdio:['pipe','pipe','pipe']});
 (async()=>{const children=[];let browser;try{
-const env={...process.env,CARE_FILE_ROOT:data,CARE_THEME_MEDIA_ROOT:path.join(root,'examples/demo/theme'),CARE_STATIC_PUBLISH:'1',CARE_FRONTEND_ORIGIN:'http://127.0.0.1:8089'};
+const env={...process.env,CARE_PAGE_BUILDER:'0',CARE_FILE_ROOT:data,CARE_THEME_MEDIA_ROOT:path.join(root,'examples/demo/theme'),CARE_STATIC_PUBLISH:'1',CARE_FRONTEND_ORIGIN:'http://127.0.0.1:8089'};
 children.push(spawn(php,['-S','127.0.0.1:8088','-t','public','public/index.php'],{cwd:root,env,windowsHide:true,stdio:['ignore','ignore','pipe']}));
 children.push(spawn(process.execPath,['build/index.js'],{cwd:path.join(root,'examples/svelte-frontend'),env:{...process.env,CARE_CMS_ORIGIN:'http://127.0.0.1:8088',HOST:'127.0.0.1',PORT:'8089',ORIGIN:'http://127.0.0.1:8089'},windowsHide:true,stdio:['ignore','ignore','pipe']}));
 for(const child of children)child.stderr.on('data',d=>fs.appendFileSync(path.join(work,'server.log'),d));

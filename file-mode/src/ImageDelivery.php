@@ -5,12 +5,13 @@ namespace CareFile;
 /** Public image delivery without loading accounts, sessions, snapshots or Composer. */
 final class ImageDelivery
 {
+    public const VARIANT_VERSION=2;
     public static function url(string $source,int $width=640): string
     {
-        if(!in_array($width,[320,640,960,1920],true))return $source;
+        if(!in_array($width,[320,640,960,1920,2560,3840],true))return $source;
         if(!preg_match('~^/(assets/uploads/[a-f0-9]{32}\.(?:jpg|png|webp|gif)|theme/(?:images|migrated)/[a-z0-9_.-]+\.(?:jpe?g|png|webp))$~iD',$source,$match))return $source;
         if(str_ends_with(strtolower($source),'.gif'))return $source;
-        return '/assets/optimized/'.$match[1].'/'.$width.'.webp';
+        return '/assets/optimized/'.$match[1].'/'.$width.'.webp?v='.self::VARIANT_VERSION;
     }
 
     public static function tryServe(): void
@@ -19,7 +20,7 @@ final class ImageDelivery
         if(!in_array($method,['GET','HEAD'],true))return;
         $path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH);
         if(!is_string($path))return;
-        $optimized=preg_match('~^/assets/optimized/(assets/uploads/[a-f0-9]{32}\.(?:jpg|png|webp)|theme/(?:images|migrated)/[a-z0-9_.-]+\.(?:jpe?g|png|webp))/(320|640|960|1920)\.webp$~iD',$path,$parts);
+        $optimized=preg_match('~^/assets/optimized/(assets/uploads/[a-f0-9]{32}\.(?:jpg|png|webp)|theme/(?:images|migrated)/[a-z0-9_.-]+\.(?:jpe?g|png|webp))/(320|640|960|1920|2560|3840)\.webp$~iD',$path,$parts);
         $upload=preg_match('~^/assets/uploads/([a-f0-9]{32}\.(?:jpg|png|webp|gif))$~D',$path,$raw);
         $themeImage=preg_match('~^/theme/(images|migrated)/([a-z0-9_.-]+\.(?:jpe?g|png|webp|gif|svg))$~iD',$path,$themeParts);
         $starter=preg_match('~^/assets/starters/([a-z0-9_.-]+\.webp)$~iD',$path,$starterParts);
@@ -38,7 +39,7 @@ final class ImageDelivery
         $mime=match(strtolower(pathinfo($file,PATHINFO_EXTENSION))){'jpg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp','gif'=>'image/gif','svg'=>'image/svg+xml'};
         if($optimized){
             $cache=$root.'/image-cache';
-            $key=hash('sha256',$source.':'.filemtime($file).':'.filesize($file).':'.$parts[2].':webp-78-v1');
+            $key=hash('sha256',$source.':'.filemtime($file).':'.filesize($file).':'.$parts[2].':webp-'.self::VARIANT_VERSION);
             $target=$cache.'/'.$key.'.webp';
             if(is_file($target)||self::createVariant($file,$target,(int)$parts[2],(int)($config['imageCacheQuotaBytes']??268435456),(int)($config['mediaQuotaBytes']??1073741824))){$file=$target;$mime='image/webp';}
         }
@@ -86,10 +87,24 @@ final class ImageDelivery
             imagefill($out,0,0,imagecolorallocatealpha($out,0,0,0,127));
             imagecopyresampled($out,$input,0,0,0,0,$w,$h,$sw,$sh);
             $tmp=$target.'.'.bin2hex(random_bytes(6)).'.tmp';
-            $ok=imagewebp($out,$tmp,78);imagedestroy($input);imagedestroy($out);
+            $ok=imagewebp($out,$tmp,$width>=1920?90:82);imagedestroy($input);imagedestroy($out);
             if(!$ok||!@rename($tmp,$target)){@unlink($tmp);return false;}
             @chmod($target,0600);return true;
         }finally{fclose($lock);}
+    }
+
+    private static function dimensions(string $source): ?array
+    {
+        static $sizes=[];
+        if(array_key_exists($source,$sizes))return $sizes[$source];
+        if(!preg_match('~^/(assets/uploads/[a-f0-9]{32}\.(?:jpg|png|webp)|theme/(?:images|migrated)/[a-z0-9_.-]+\.(?:jpe?g|png|webp))$~iD',$source))return null;
+        $configFile=getenv('CARE_CONFIG_FILE')?:dirname(__DIR__).'/config.php';
+        $config=is_file($configFile)?require $configFile:[];
+        $file=str_starts_with($source,'/assets/uploads/')
+            ?($config['dataRoot']??getenv('CARE_FILE_ROOT')).'/uploads/'.basename($source)
+            :rtrim((string)($config['themeRoot']??getenv('CARE_THEME_MEDIA_ROOT')),'/').substr($source,6);
+        $size=@getimagesize($file);
+        return $sizes[$source]=$size?[$size[0],$size[1]]:null;
     }
 
     public static function markup(string $html,bool $preview=false): string
@@ -101,12 +116,25 @@ final class ImageDelivery
             $source=html_entity_decode($src[1],ENT_QUOTES|ENT_HTML5,'UTF-8');
             if(str_ends_with(strtolower(parse_url($source,PHP_URL_PATH)??''),'.svg'))return $tag;
             if(!preg_match('~^(?:/assets/uploads/|/theme/(?:images|migrated)/)~',$source))return $tag;
-            $hero=$first;$first=false;
+            $explicit=str_contains($tag,'fetchpriority="high"')||str_contains($tag,'loading="eager"');
+            $small=preg_match('~\bwidth="([0-9]+)"~',$tag,$widthMatch)&&((int)$widthMatch[1])<240;
+            $hero=$explicit||($first&&!$small);if(!$small)$first=false;
             $tag=preg_replace('~\s(?:loading|decoding|fetchpriority)="[^"]*"~i','',$tag);
             $extra=' loading="'.($hero?'eager':'lazy').'" decoding="async"'.($hero?' fetchpriority="high"':'');
-            if(!$preview&&!str_contains(strtolower($tag),'srcset=')){
-                $variants=[];foreach([320,640,960,1920] as $width){$url=self::url($source,$width);if($url!==$source)$variants[]=$url.' '.$width.'w';}
-                if($variants)$extra.=' srcset="'.implode(', ',$variants).'" sizes="'.($hero?'100vw':'(max-width: 620px) 100vw, 50vw').'"';
+            if(!$preview){
+                // Refresh old published srcsets too; keep custom external sources intact.
+                $raw=preg_replace('~^/assets/optimized/(.+)/(?:320|640|960|1920|2560|3840)\.webp(?:\?.*)?$~','/$1',$source);
+                $dimensions=self::dimensions($raw);
+                $variants=[];
+                foreach($hero?[320,640,960,1920,2560,3840]:[320,640,960,1920] as $width){
+                    $url=self::url($raw,$width);
+                    $actual=$dimensions?min($width,$dimensions[0]):$width;
+                    if($url!==$raw&&!isset($variants[$actual]))$variants[$actual]=$url.' '.$actual.'w';
+                }
+                if($variants){
+                    $tag=preg_replace('~\s(?:srcset|sizes)="[^"]*"~i','',$tag);
+                    $extra.=' srcset="'.implode(', ',$variants).'" sizes="'.($hero?'100vw':'(max-width: 620px) 100vw, 50vw').'"';
+                }
             }
             return preg_replace('~\s*/?>$~',$extra.'>',$tag);
         },$html)??$html;

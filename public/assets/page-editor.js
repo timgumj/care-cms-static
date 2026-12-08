@@ -11,7 +11,9 @@
   function mount(field) {
     if(mounted.has(field)) return; mounted.add(field);
     const source=field.querySelector('textarea'); if(!source) return;
-    const contentOnly=source.dataset.contentOnly==='true';
+    const access=JSON.parse(field.dataset.editorPermissions||'{"text":true,"images":true,"links":true,"design":true}');
+    const definitions=window.CareTextDefinitions;
+    const contentOnly=source.dataset.contentOnly==='true'||!access.design;
     const newArticle=field.dataset.recoveryKind==='post' && field.dataset.pageId==='0';
     const form=source.closest('form'),fileTools=form?.hasAttribute('data-file-editor-save')&&window.CareFileEditor;
     let editor=null, ready=false, dirty=false, busy=false, original=source.value, full=false, revision=0, mediaDialog=null;
@@ -123,7 +125,7 @@
     selection.append(notice,editText,editLink,replaceImage,editHero,editSection,editVideo,editDesign);
     sidebar.prepend(selection);
     function canEditText(component){
-      return Boolean(component?.get('editable')&&component.isInstanceOf('text'));
+      return Boolean(access.text&&component?.get('editable')&&component.isInstanceOf('text'));
     }
     function heroFor(component){
       return component&&[component,...component.parents()].find(item=>
@@ -414,11 +416,12 @@
           i18n:{locale:english?'en':'de',localeFallback:'en',detectLocale:false,messages:{de:germanMessages}},
           panels:{defaults:[]},selectorManager:{componentFirst:true},
           canvas:{styles:canvasAssets.styles,scripts:[]},
+          canvasCss:'.gjs-selected{outline:2px solid #111!important}.gjs-hovered{outline:1px solid #111!important}',
           parser:{optionsHtml:{allowScripts:false,allowUnsafeAttr:false,allowUnsafeAttrValue:false}},
           blockManager:{appendTo:panels.Bausteine},layerManager:{appendTo:panels.Struktur},traitManager:{appendTo:panels.Eigenschaften},
           styleManager:{appendTo:panels.Design,sectors:[
             {name:t('Abstände & Größe'),open:true,buildProps:['display','width','max-width','min-height','margin','padding','object-fit','object-position','aspect-ratio']},
-            {name:t('Schrift & Farbe'),open:true,buildProps:['font-family','font-size','font-weight','line-height','letter-spacing','color','text-align']},
+            {name:t('Schrift & Farbe'),open:true,properties:[{property:'font-family',type:'select',options:definitions.schema.styleFields.family.options.filter(o=>o.value!=='global').map(o=>({id:o.value,label:definitions.label(o.label)}))},{property:'font-size',min:definitions.schema.styleFields.sizes.min,max:definitions.schema.styleFields.sizes.max},{property:'font-weight',type:'select',options:definitions.schema.styleFields.weight.options.filter(o=>o.value!==0).map(o=>({id:String(o.value),label:definitions.label(o.label)}))},{property:'line-height',min:definitions.schema.styleFields.lineHeight.min,max:definitions.schema.styleFields.lineHeight.max},'letter-spacing','color','text-align']},
             {name:t('Hintergrund & Rahmen'),open:false,buildProps:['background-color','border','border-radius','box-shadow']},
           ]},
           deviceManager:{devices:[{id:'desktop',name:t('Desktop'),width:''},{id:'tablet',name:t('Tablet'),width:'768px',widthMedia:'992px'},{id:'mobile',name:t('Mobil'),width:'375px',widthMedia:'700px'}]},
@@ -438,12 +441,12 @@
           },
           plugins:[ed=>{
             ed.DomComponents.addType('care-row',{isComponent:el=>el.classList?.contains('pm-builder-row')?{type:'care-row'}:false,model:{defaults:{name:english?'Layout row':'Layout-Zeile',traits:[{type:'select',name:'careColumns',changeProp:true,label:english?'Columns':'Spalten',options:[1,2,3].map(value=>({id:String(value),label:String(value)}))},{type:'select',name:'careSplit',changeProp:true,label:english?'Two-column balance':'Aufteilung bei zwei Spalten',options:[{id:'equal',label:english?'Equal':'Gleich'},{id:'wide-left',label:english?'Wider left':'Links breiter'},{id:'wide-right',label:english?'Wider right':'Rechts breiter'}]},{type:'select',name:'careGap',changeProp:true,label:english?'Column spacing':'Spaltenabstand',options:[16,24,40].map(value=>({id:String(value),label:value+' px'}))}]},init(){const match=this.getClasses().join(' ').match(/pm-builder-cols-([123])/);this.set('careColumns',match?.[1]||'2',{silent:true});}}});
-            ed.DomComponents.addType('pm-heading',{extend:'text',isComponent:el=>/^H[1-6]$/.test(el.tagName)?{type:'pm-heading'}:false,model:{defaults:{name:t('Überschrift'),traits:[{type:'select',name:'tagName',label:t('Ebene'),changeProp:true,options:['h1','h2','h3','h4','h5','h6'].map(id=>({id,label:id.toUpperCase()}))}]}}});
+            ed.DomComponents.addType('pm-heading',{extend:'text',isComponent:el=>definitions.tags('heading').includes(el.tagName?.toLowerCase())?{type:'pm-heading'}:false,model:{defaults:{name:t('Überschrift'),traits:[{type:'select',name:'tagName',label:t('Ebene'),changeProp:true,options:definitions.tags('heading').map(id=>({id,label:id.toUpperCase()}))}]}}});
             ed.DomComponents.addType('image',{model:{defaults:{traits:[{type:'text',name:'src',label:t('Bild-URL')},{type:'text',name:'alt',label:t('Alternativtext')},{type:'select',name:'careRatio',changeProp:true,label:english?'Aspect ratio':'Seitenverhältnis',options:[{id:'auto',label:english?'Original':'Original'},...['1/1','4/3','3/2','16/9'].map(id=>({id,label:id}))]},{type:'select',name:'carePosition',changeProp:true,label:english?'Focal position':'Bildposition',options:['center','top','bottom','left','right'].map((id,i)=>({id,label:english?['Centre','Top','Bottom','Left','Right'][i]:['Mitte','Oben','Unten','Links','Rechts'][i]}))}]}}});
             ed.DomComponents.addType('link',{model:{defaults:{traits:[{type:'text',name:'href',label:t('Link-Ziel')},{type:'select',name:'target',label:t('Öffnen'),options:[{id:'',label:t('Gleiches Fenster')},{id:'_blank',label:t('Neues Fenster')}]},{type:'text',name:'title',label:t('Titel')}]}}});
           }],
         });
-        const blocks=[['row1','1 Spalte',row(1),'Layout'],['row2','2 Spalten',row(2),'Layout'],['row3','3 Spalten',row(3),'Layout'],['column','Spalte','<div class="pm-builder-column"><p>Spalteninhalt</p></div>','Layout'],['heading','Überschrift','<h2>Neue Überschrift</h2>','Inhalt'],['text','Text','<p>Hier steht Ihr Text. Doppelt anklicken zum Bearbeiten.</p>','Inhalt'],['image','Bild',{type:'image',attributes:{class:'pm-builder-image',alt:''}},'Inhalt'],['button','Button','<a class="pm-builder-button" href="/contact/">Jetzt anfragen</a>','Inhalt'],['list','Liste','<ul><li>Erster Punkt</li><li>Zweiter Punkt</li></ul>','Inhalt'],['divider','Trennlinie','<hr>','Inhalt'],['spacer','Abstand','<div class="pm-builder-spacer"></div>','Layout']];
+        const blocks=[['row1','1 Spalte',row(1),'Layout'],['row2','2 Spalten',row(2),'Layout'],['row3','3 Spalten',row(3),'Layout'],['column','Spalte','<div class="pm-builder-column"><p>Spalteninhalt</p></div>','Layout'],['heading','Überschrift','<'+definitions.schema.types.heading.defaultTag+'>'+definitions.label(definitions.schema.types.heading.defaultText)+'</'+definitions.schema.types.heading.defaultTag+'>','Inhalt'],['text','Text','<p>'+definitions.label(definitions.schema.types.paragraph.defaultText)+'</p>','Inhalt'],['image','Bild',{type:'image',attributes:{class:'pm-builder-image',alt:''}},'Inhalt'],['button','Button','<a class="pm-builder-button" href="/contact/">Jetzt anfragen</a>','Inhalt'],['list','Liste','<ul><li>Erster Punkt</li><li>Zweiter Punkt</li></ul>','Inhalt'],['divider','Trennlinie','<hr>','Inhalt'],['spacer','Abstand','<div class="pm-builder-spacer"></div>','Layout']];
         if(!contentOnly)blocks.forEach(([id,label,content,category])=>{
           if(typeof content==='string'){
             ['Text hier bearbeiten …','Spalteninhalt','Neue Überschrift','Hier steht Ihr Text. Doppelt anklicken zum Bearbeiten.','Jetzt anfragen','Erster Punkt','Zweiter Punkt'].forEach(text=>content=content.replaceAll(text,contentText(text)));
@@ -470,7 +473,7 @@
           notice.textContent=video?(english?'Video embed':'Video-Einbettung'):component.getName();
           editText.hidden=Boolean(video)||!canEditText(component);
           editLink.hidden=Boolean(video)||component.get('tagName')!=='a';
-          replaceImage.hidden=!component.isInstanceOf('image');
+          replaceImage.hidden=!access.images||!component.isInstanceOf('image');
           editHero.hidden=!hero;
           editSection.hidden=Boolean(video)||!isContainer(component)||hero===component;
           editVideo.hidden=!video;
@@ -553,7 +556,7 @@
     }
     const modeButton=button('HTML anzeigen / ausblenden',()=>{
       if(busy)return;
-      if(source.hidden){serialize();frame.hidden=true;source.hidden=false;full=false;frame.classList.remove('pm-builder-fullscreen');document.body.style.overflow=previousOverflow;source.focus();}
+      if(source.hidden){serialize();frame.hidden=true;source.hidden=false;setFullscreen(false);source.focus();}
       else start();
       updateModeButton();
     });
@@ -636,7 +639,17 @@
     }else toolbar.append(button('Bilder',()=>editor?.runCommand('open-assets')));
     if(!contentOnly)toolbar.append(button('Duplizieren',()=>{const selected=editor?.getSelected();if(selected&&selected.get('copyable')!==false){const parent=selected.parent();if(parent){const clone=selected.clone();parent.append(clone,{at:parent.components().indexOf(selected)+1});editor.select(clone);}}}));
     toolbar.append(button('Entfernen',()=>{const selected=editor?.getSelected();if(selected&&selected.get('removable')!==false)selected.remove();}));
-    toolbar.append(button('Vollbild',()=>{full=!full;frame.classList.toggle('pm-builder-fullscreen',full);if(full){previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';}else document.body.style.overflow=previousOverflow;editor?.refresh();}));
+    const returnWorkspace=button(english?'← Return to workspace':'← Zurück zur Arbeitsfläche',()=>setFullscreen(false));
+    returnWorkspace.className='pm-return-workspace';returnWorkspace.hidden=true;returnWorkspace.dataset.returnWorkspace='';toolbar.prepend(returnWorkspace);
+    const exitEditor=document.createElement('a');exitEditor.href='/manage/';exitEditor.textContent=english?'Exit to dashboard':'Zur Übersicht';exitEditor.dataset.editorExit='';exitEditor.className='pm-exit-dashboard';toolbar.prepend(exitEditor);
+    const fullscreenToggle=button('Vollbild',()=>setFullscreen(!full));fullscreenToggle.dataset.fullscreenToggle='';toolbar.append(fullscreenToggle);
+    function setFullscreen(value){
+      if(value===full)return;
+      if(value)previousOverflow=document.body.style.overflow;
+      full=value;frame.classList.toggle('pm-builder-fullscreen',full);document.body.style.overflow=full?'hidden':previousOverflow;
+      returnWorkspace.hidden=!full;fullscreenToggle.replaceChildren(icon(full?'close':'expand'),document.createTextNode(full?(english?'Exit full screen':'Vollbild verlassen'):t('Vollbild')));fullscreenToggle.setAttribute('aria-pressed',String(full));editor?.refresh();
+    }
+    window.addEventListener('keydown',event=>{if(event.key==='Escape'&&full&&!document.querySelector('dialog[open]'))setFullscreen(false);});
     // Reuse the real EasyAdmin actions, preserving validation, CSRF and redirect behaviour.
     const saveActions=document.createElement('div');saveActions.className='pm-builder-save-actions';
     ['saveAndContinue','publishStatic'].forEach(action=>{
@@ -750,7 +763,7 @@
     // Required fields elsewhere on the page must remain reachable after failed validation.
     form?.addEventListener('invalid',()=>{
       if(!full)return;
-      full=false;frame.classList.remove('pm-builder-fullscreen');document.body.style.overflow=previousOverflow;editor?.refresh();
+      setFullscreen(false);editor?.refresh();
     },true);
     form?.addEventListener('invalid',event=>{
       if(pageSettings?.contains(event.target)&&!pageSettings.open)pageSettings.showModal();

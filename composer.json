@@ -37,7 +37,16 @@
     "allow-plugins": false
   },
   "scripts": {
-    "test": "@php tests/run.php",
+    "test": [
+      "@php tests/run.php",
+      "@php tests/product.php",
+      "@php tests/mail.php",
+      "@php tests/editor-access.php",
+      "@php tests/text-definitions.php",
+      "@php tests/page-builder.php",
+      "@php tests/workspace.php",
+      "@php tests/care-options.php"
+    ],
     "check:distribution": "@php tools/check-distribution.php"
   }
 }

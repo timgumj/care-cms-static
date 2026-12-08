@@ -16,4 +16,4 @@ require __DIR__.'/chrome.php';
 <section class="cms-settings-panel"><h2><?= $t('Other optional features','Weitere optionale Funktionen') ?></h2><ul>
 <li><a href="/manage/announcements/"><?= $t('Manage announcements','Ankündigungen verwalten') ?></a></li>
 <li><a href="/manage/integrations/"><?= $t('Manage connected services','Verbundene Dienste verwalten') ?></a></li>
-</ul></section></section></main></body></html>
+</ul></section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

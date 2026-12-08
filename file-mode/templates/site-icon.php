@@ -23,4 +23,4 @@ $active='settings';$screenTitle=$t('Favicon / Website icon','Favicon / Website-I
 <div class="site-icon-actions"><button type="submit" name="action" value="save" data-icon-save disabled><?= $t('Save and publish icon','Icon speichern und veröffentlichen') ?></button>
 <?php if(!empty($site['favicon'])): ?><button type="submit" name="action" value="remove" class="site-icon-remove"><?= $t('Remove icon','Icon entfernen') ?></button><?php endif ?></div>
 <noscript><?= $t('Enable JavaScript to crop and upload the icon.','Aktiviere JavaScript, um das Icon zuzuschneiden und hochzuladen.') ?></noscript>
-</form></section></section></main></body></html>
+</form></section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

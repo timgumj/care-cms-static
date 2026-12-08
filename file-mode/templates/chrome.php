@@ -26,20 +26,27 @@ $groups = [
     ]],
     ['Website', [
         ['design','Design','nav-design','/manage/design/'],
+        ['care-options','Care Options','nav-settings','/manage/care-options/'],
         ['menus',$t('Navigation menus','Menüs'),'nav-navigation','/manage/menus/'],
         ['integrations',$t('Integrations','Integrationen'),'nav-integrations','/manage/integrations/'],
+        ['connect',$t('Connect frontend','Frontend verbinden'),'nav-integrations','/manage/connect/'],
+        ['starter',$t('Starter pack','Starterpaket'),'nav-design','/manage/starter/'],
     ]],
     [$t('Administration','Verwaltung'), [
         ['accounts',$t('Accounts','Konten'),'nav-users','/manage/accounts/'],
         ['security',$t('Security','Sicherheit'),'lock','/manage/security/'],
         ['settings',$t('Settings','Einstellungen'),'nav-settings','/manage/settings/general/',[
-            [$t('General','Allgemein'),'/manage/settings/general/'],[$t('Favicon / Website icon','Favicon / Website-Icon'),'/manage/settings/icon/'],[$t('Writing','Schreiben'),'/manage/settings/writing/'],[$t('Reading','Lesen'),'/manage/settings/reading/'],[$t('Add-ons','Erweiterungen'),'/manage/settings/add-ons/']
+            [$t('General','Allgemein'),'/manage/settings/general/'],[$t('Sign-in duration','Anmeldedauer'),'/manage/settings/sessions/'],[$t('Favicon / Website icon','Favicon / Website-Icon'),'/manage/settings/icon/'],[$t('Writing','Schreiben'),'/manage/settings/writing/'],[$t('Reading','Lesen'),'/manage/settings/reading/'],[$t('Add-ons','Erweiterungen'),'/manage/settings/add-ons/']
         ]],
         ['email',$t('Email','E-Mail'),'email','/manage/email/'],
         ['releases',$t('Published releases','Veröffentlichungen'),'download','/manage/releases/'],
         ['cache','Cache','nav-cache','/manage/cache/'],
     ]],
 ];
+if(\CareFile\PageBuilder::enabled()&&($editingPermissions['design']||($editingPermissions['posts']??false))){foreach($groups[0][1] as &$item){if($item[0]==='pages'&&$editingPermissions['design']||$item[0]==='articles')$item[4][]=[$t('Layout library','Layout-Bibliothek'),'/manage/layouts/'];}unset($item);}
+$deniedNav=['care-options','booking','design','menus','integrations','connect','starter','accounts','settings','email','releases','cache'];
+if(!$admin){foreach($groups as &$navGroup)$navGroup[1]=array_values(array_filter($navGroup[1],static fn($item)=>!in_array($item[0],$deniedNav,true)));unset($navGroup);$groups=array_values(array_filter($groups,static fn($item)=>(bool)$item[1]));}
+if(\CareFile\VisualPilot::enabled()&&!\CareFile\PageBuilder::enabled()&&!in_array(false,$editingPermissions,true))array_splice($groups[0][1],1,0,[['visual-pilot',$t('Visual studio · Test','Visuelles Studio · Test'),'layers','/manage/visual-pilot/']]);
 ?>
 <nav class="cms-toolbar" aria-label="<?= $t('Website administration','Website-Verwaltung') ?>">
   <div class="cms-toolbar-left">

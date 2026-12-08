@@ -97,7 +97,8 @@ final class FileMedia
                 $size = @getimagesize($tmp);
                 $ext = match($size[2]??null) {IMAGETYPE_JPEG=>'jpg',IMAGETYPE_PNG=>'png',IMAGETYPE_WEBP=>'webp',IMAGETYPE_GIF=>'gif',default=>null};
                 if ($ext) {
-                    if ($bytes>\App\Service\UploadedImage::MAX_FILE_SIZE || !ImageMemoryBudget::fits($size[0],$size[1],$bytes,1920*1920)) throw new \InvalidArgumentException('Choose an image under 25 MB that can be safely processed.');
+                    $scale=min(1,UploadedImage::MAX_EDGE/max($size[0],$size[1]));$targetPixels=(int)ceil($size[0]*$size[1]*$scale*$scale);
+                    if ($bytes>\App\Service\UploadedImage::MAX_FILE_SIZE || !ImageMemoryBudget::fits($size[0],$size[1],$bytes,$targetPixels)) throw new \InvalidArgumentException('Choose an image under 25 MB that can be safely processed.');
                     if (!extension_loaded('gd')) throw new \RuntimeException('PHP GD is required to upload images.');
                     $filename = bin2hex(random_bytes(16)).'.'.$ext;
                     $directory = $this->store->root.'/uploads';

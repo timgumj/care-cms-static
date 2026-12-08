@@ -7,6 +7,7 @@ final class Seo
 {
     private static function plain(string $value): string
     {
+        $value=preg_replace('~<(?:style|script)\b[^>]*>.*?</(?:style|script)>~is','',$value)??'';
         return trim(preg_replace('/\s+/u',' ',html_entity_decode(strip_tags($value),ENT_QUOTES|ENT_HTML5,'UTF-8'))??'');
     }
 
@@ -25,8 +26,9 @@ final class Seo
     public static function data(array $page,array $site,?array $template=null,bool $preview=false): array
     {
         $origin=rtrim($site['origin'],'/');$canonical=$origin.$page['path'];
-        $settings=$template['seo']??[];$brand=$settings['siteName']??($site['site_title']??'');
+        $settings=$template['seo']??[];$brand=$settings['siteName']??($site['name']??$site['site_title']??'');
         $title=self::plain(($page['seoTitle']??'')?:$page['title']);$description=self::plain($page['description']??'');
+        if(($site['siteTemplate']??'')==='vita'&&empty($page['seoTitle'])&&$brand!==''&&$title!==$brand)$title.=' | '.$brand;
         $locale=$page['locale']??'de-CH';if(str_starts_with($locale,'de'))$locale=$settings['locale']??$locale;
         $noindex=$preview||($site['discourage_indexing']??true)||!self::indexable($page,$template);
         $robots=$noindex?'noindex,nofollow':'index,follow,max-image-preview:large';
@@ -44,7 +46,8 @@ final class Seo
             }
             if($candidate!=='')$description=mb_strimwidth($candidate,0,165,'…','UTF-8');
         }
-        $image=self::url($fields[$template['featuredField']??'']??($settings['image']??''),$origin);
+        $image=self::url(($page['featuredImage']??'')?:($fields[$template['featuredField']??'']??($settings['image']??'')),$origin);
+        if($image===''&&preg_match('~<img\b[^>]*\bsrc="([^"]+)"~i',$page['content']??'',$firstImage))$image=self::url(html_entity_decode($firstImage[1],ENT_QUOTES|ENT_HTML5,'UTF-8'),$origin);
         $logo=self::url($settings['logo']??'',$origin);$person=$settings['personName']??'';
         $personUrl=$origin.($settings['personPath']??'/');
         $article=($page['kind']??'')==='article';
@@ -62,10 +65,12 @@ final class Seo
         $webpage=['@type'=>!empty($settings['profilePage'])?'ProfilePage':'WebPage','@id'=>$canonical.'#webpage','url'=>$canonical,'name'=>$title,'description'=>$description,'inLanguage'=>$locale,'isPartOf'=>['@id'=>$origin.'/#website']];
         if($image!=='')$webpage['primaryImageOfPage']=['@type'=>'ImageObject','url'=>$image];
         if(!empty($settings['profilePage'])&&$person!=='')$webpage['mainEntity']=['@id'=>$origin.'/#person'];
-        if($page['path']!=='/'){
-            $crumbs=[['@type'=>'ListItem','position'=>1,'name'=>'Startseite','item'=>$origin.'/']];
-            if($article)$crumbs[]=['@type'=>'ListItem','position'=>2,'name'=>'Journal','item'=>$origin.'/blog/'];
-            elseif(str_starts_with($page['path'],'/angebote/')&&$page['path']!=='/angebote/')$crumbs[]=['@type'=>'ListItem','position'=>2,'name'=>'Angebote','item'=>$origin.'/angebote/'];
+        $publishedPaths=array_column($site['pages'],'path');$en=str_starts_with($locale,'en');$home=$en&&in_array('/en/',$publishedPaths,true)?'/en/':'/';
+        if($page['path']!==$home){
+            $crumbs=[['@type'=>'ListItem','position'=>1,'name'=>$en?'Home':'Startseite','item'=>$origin.$home]];
+            $archive=Renderer::archivePath($locale);
+            if($article&&in_array($archive,$publishedPaths,true))$crumbs[]=['@type'=>'ListItem','position'=>2,'name'=>'Blog','item'=>$origin.$archive];
+            elseif(str_starts_with($page['path'],'/angebote/')&&$page['path']!=='/angebote/'&&in_array('/angebote/',$publishedPaths,true))$crumbs[]=['@type'=>'ListItem','position'=>2,'name'=>'Angebote','item'=>$origin.'/angebote/'];
             $crumbs[]=['@type'=>'ListItem','position'=>count($crumbs)+1,'name'=>self::plain($fields[$template['titleField']??'']??$page['title']),'item'=>$canonical];
             $graph[]=['@type'=>'BreadcrumbList','@id'=>$canonical.'#breadcrumb','itemListElement'=>$crumbs];
             $webpage['breadcrumb']=['@id'=>$canonical.'#breadcrumb'];
@@ -86,7 +91,7 @@ final class Seo
         foreach(['twitter:card'=>$image!==''?'summary_large_image':'summary','twitter:title'=>$title,'twitter:description'=>$description] as $name=>$value)$head.='<meta name="'.$name.'" content="'.$e($value).'">';
         if($image!=='')$head.='<meta property="og:image" content="'.$e($image).'"><meta property="og:image:alt" content="'.$e(self::plain($fields[$template['titleField']??'']??$page['title'])).'"><meta name="twitter:image" content="'.$e($image).'">';
         if($person!==''&&$article)$head.='<meta name="author" content="'.$e($person).'">';
-        if($person!=='')$head.='<script type="application/ld+json">'.json_encode(['@context'=>'https://schema.org','@graph'=>$graph],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR).'</script>';
+        $head.='<script type="application/ld+json">'.json_encode(['@context'=>'https://schema.org','@graph'=>$graph],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR).'</script>';
         return compact('canonical','robots','title','description','image','locale','head');
     }
 }

@@ -63,13 +63,13 @@
 .pm-builder .gjs-rte-toolbar{z-index:10}
 [data-pm-editor] .pm-builder .gjs-rte-action{min-width:42px;min-height:40px;padding:8px;font-size:18px!important;display:inline-flex;align-items:center;justify-content:center}
 .pm-builder .gjs-rte-action svg{width:19px;height:19px}
-.pm-builder .gjs-toolbar-item__care-edit{width:auto;padding:0;vertical-align:middle;background:#1764bc;color:#fff}
-.pm-canvas-edit{display:flex;align-items:center;color:#fff}
+.pm-builder .gjs-toolbar-item__care-edit{width:auto;padding:0;vertical-align:middle;background:#E2F755;color:#111}
+.pm-canvas-edit{display:flex;align-items:center;color:#111}
 .pm-canvas-label{padding:0 10px;font-size:13px;line-height:1;white-space:nowrap}
 .pm-builder .gjs-toolbar-item__care-edit button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-inline-start:1px solid #ffffff50;background:transparent;color:inherit;cursor:pointer}
-.pm-builder .gjs-toolbar-item__care-edit button:hover{background:#104d94}
+.pm-builder .gjs-toolbar-item__care-edit button:hover{background:#d1e640}
 .pm-builder .gjs-toolbar-item__care-edit svg{width:19px;height:19px}
-.pm-builder .gjs-toolbar-item__care-edit button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.pm-builder .gjs-toolbar-item__care-edit button:focus-visible{outline:2px solid #111;outline-offset:-3px}
 .pm-editing-tools{display:flex;align-items:center;gap:10px;min-height:44px;overflow-x:auto;padding-inline:10px;background:var(--studio-surface,#f7f7f7);border:1px solid var(--studio-line,#ddd);border-top:0}
 .pm-editing-tools :is(.gjs-toolbar,.gjs-rte-toolbar){position:static!important;flex:none;width:max-content;white-space:nowrap;transform:none!important}
 .pm-editing-tools .gjs-toolbar-items,.pm-editing-tools .gjs-rte-actionbar{display:flex;align-items:center;flex-wrap:nowrap}
@@ -148,7 +148,7 @@
 .pm-page-settings>details{padding-block:10px;border-top:1px solid var(--studio-line,#ddd)}
 .pm-page-settings .pm-page-settings-group .row>*{width:100%}
 .pm-page-settings .pm-page-settings-group .form-panel{margin:0}
-.pm-drafts-toggle.has-draft::after{content:"";width:7px;height:7px;background:#1764bc;border-radius:50%!important}
+.pm-drafts-toggle.has-draft::after{content:"";width:7px;height:7px;background:#111;border-radius:50%!important}
 @media(max-width:650px){
  .pm-focused-workspace{height:900px}
  .pm-builder-sidebar,.has-live-preview .pm-builder-sidebar{border-left:0}
@@ -156,3 +156,22 @@
 
 [data-compact-editor] .pm-focused-workspace:not(.pm-builder-fullscreen) { height: min(66dvh, 660px); min-height: 390px; }
 @media(max-width: 650px) { [data-compact-editor] .pm-focused-workspace:not(.pm-builder-fullscreen) { height: 660px; } }
+
+/* Shared Care editor accents: keep the website palette inside the canvas unchanged. */
+.pm-builder{--gjs-color-blue:#111;--gjs-color-highlight:#111;--gjs-color-green:#E2F755;--gjs-color-yellow:#E2F755}
+.pm-builder .gjs-badge{background:#E2F755;color:#111;border:1px solid #111}
+.pm-builder .gjs-toolbar-item__care-edit button{border-inline-start-color:#111}
+.pm-builder .gjs-block,.pm-builder .gjs-block:hover{background:#E2F755;color:#111;border-color:#111}
+.pm-builder .pm-builder-inspector>button:not([hidden]){background:#E2F755;color:#111;border-color:#111}
+.pm-builder .gjs-highlighter,.pm-builder .gjs-highlighter-sel{outline-color:#111}
+.pm-builder .gjs-resizer-h{background:#E2F755;border-color:#111}
+.pm-builder :is(.gjs-label,.gjs-trt-trait__label,.gjs-trt-trait__label-wr,.gjs-field){color:#111}
+
+/* Fullscreen navigation belongs to every existing designer editor. */
+.pm-builder-toolbar .pm-return-workspace{background:#E2F755!important;color:#111!important;border:1px solid #111!important;font-weight:650;order:-10}
+.pm-builder-toolbar .pm-return-workspace[hidden]{display:none!important}
+.pm-builder-fullscreen>.pm-builder-toolbar{position:sticky;top:0;z-index:20}
+
+.pm-builder.pm-builder-fullscreen{z-index:2147483100}
+
+.pm-builder-toolbar .pm-exit-dashboard{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #111;color:#111;background:#E2F755;font:600 13px/1.2 var(--studio-font,Arial,sans-serif);text-decoration:none}

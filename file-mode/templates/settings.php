@@ -47,4 +47,4 @@ require __DIR__.'/chrome.php';
   <datalist id="file-categories"><?php foreach ($values['categories'] as $value=>$name): ?><option value="<?= View::escape($value) ?>"><?= View::escape($name) ?></option><?php endforeach ?></datalist>
   <?php endif ?>
   <button class="submit"><?= $t('Save settings','Einstellungen speichern') ?></button>
-</form></section></section></main></body></html>
+</form></section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

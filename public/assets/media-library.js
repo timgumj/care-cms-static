@@ -224,9 +224,12 @@
     get('#media-public-url').value = file.type === 'image' ? new URL(imageUrl(file), location.origin).href : '';
     get('[data-detail-download]').href = downloadUrl(file);
     const remove = get('[data-detail-delete]');
-    if (remove) remove.hidden = !file.removable;
+    if (remove) { remove.hidden=false;remove.disabled=!file.removable; }
+    const protectedNote=get('[data-media-protected]');if(protectedNote)protectedNote.hidden=Boolean(file.removable);
+    const select=get('[data-media-select]');if(select)select.hidden=file.type!=='image';
     syncDetailNavigation();
     if (!details.open) details.showModal();
+    details.scrollTop=0;
   }
 
   function syncDetailNavigation() {
@@ -330,6 +333,9 @@
     button.addEventListener('click', () => bulkAction(button.dataset.operation, [...selected]));
   }
   get('[data-detail-delete]')?.addEventListener('click', () => bulkAction('delete', [active.src]));
+  get('[data-media-select]')?.addEventListener('click',()=>{
+    if(active?.type==='image'&&canLeaveDetails()&&window.parent!==window)window.parent.postMessage({type:'care:media-select',source:active.src},location.origin);
+  });
   for (const button of root.querySelectorAll('[data-detail-step]')) {
     button.addEventListener('click', () => {
       const current = shown.findIndex(file => file.src === active?.src);

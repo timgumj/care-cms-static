@@ -48,4 +48,4 @@ require __DIR__.'/chrome.php';
 </section>
 <?php endif ?>
 <?php endif ?>
-</section></main></body></html>
+</section><?php require __DIR__.'/footer.php'; ?></main></body></html>

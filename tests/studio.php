@@ -1,0 +1,28 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/Support.php';$fixture=fixture('vita');require $fixture['root'].'/file-mode/src/bootstrap.php';$store=careFileStore();$pilot=new CareFile\VisualPilot($store);
+expect(!CareFile\VisualPilot::enabled(),'experimental studio is disabled by default');
+$doc=$pilot->state();$pilot->validate($doc);expect($doc['revision']===1,'pilot creates a separate file-based draft');
+expect(count($doc['pages'][0]['sections'][0]['elements'])===4,'legacy text, button and image become independent modules');
+$bad=$doc;$bad['pages'][0]['sections'][0]['elements'][0]['tag']='script';rejects(fn()=>$pilot->validate($bad),'executable text tags are rejected');
+$bad=$doc;$bad['pages'][0]['sections'][0]['elements'][0]['style']['sizes']['mobile']=999;rejects(fn()=>$pilot->validate($bad),'invalid responsive text sizes are rejected');
+$bad=$doc;$bad['pages'][0]['sections'][0]['elements'][0]['style']['weight']=900;rejects(fn()=>$pilot->save($bad,1,'editor'),'editors cannot forge typography changes');
+$bad=$doc;$bad['pages'][0]['sections'][0]['box']['mobile']['paddingTop']=-1;rejects(fn()=>$pilot->validate($bad),'negative padding is rejected');
+$bad=$doc;$bad['pages'][0]['sections'][0]['box']['desktop']['background']='url(javascript:alert(1))';rejects(fn()=>$pilot->validate($bad),'module CSS injection is rejected');
+$bad=$doc;$bad['pages'][0]['sections'][0]['elements'][0]['box']['desktop']['marginTop']=20;rejects(fn()=>$pilot->save($bad,1,'editor'),'editors cannot forge module spacing changes');
+expect(CareFile\VisualPilot::withTextElements($doc)===$doc,'module migration is idempotent');
+$bad=$doc;$bad['pages'][0]['sections'][0]['elements'][2]['href']='javascript:alert(1)';rejects(fn()=>$pilot->validate($bad),'executable module button links are rejected');
+$bad=$doc;$bad['pages'][0]['sections'][0]['elements'][3]['src']='/data/account.json';rejects(fn()=>$pilot->validate($bad),'module images must belong to the media library');
+$bad=$doc;$bad['pages'][0]['sections'][0]['elements'][3]['column']='content';rejects(fn()=>$pilot->save($bad,1,'editor'),'editors cannot move image modules');
+$normal=$store->current();$changed=$doc;$changed['pages'][0]['sections'][0]['elements'][3]['alt']='A useful image description';$changed['pages'][0]['sections'][0]['elements'][2]['text']='Book a visit';$changed['pages'][0]['sections'][0]['title']='A client can edit content.';$saved=$pilot->save($changed,1,'editor');expect($saved['revision']===2,'editor content changes save');
+rejects(fn()=>$pilot->save($doc,1,'admin'),'stale pilot drafts cannot overwrite current changes');
+$changed=$saved;$changed['design']['primary']='#112233';rejects(fn()=>$pilot->save($changed,2,'editor'),'editor cannot change global design through the API');
+$changed=$saved;$changed['pages'][0]['sections'][0]['layout']['columns']='wide-text';rejects(fn()=>$pilot->save($changed,2,'editor'),'editor cannot bypass layout restrictions');
+$changed=$saved;$changed['design']['primary']='red; background:url(https://example.invalid)';rejects(fn()=>$pilot->validate($changed),'CSS injection is rejected');
+$changed=$saved;$changed['pages'][0]['sections'][0]['href']='javascript:alert(1)';rejects(fn()=>$pilot->validate($changed),'executable links are rejected');
+$changed=$saved;$changed['pages'][0]['sections'][0]['image']='/data/account.json';rejects(fn()=>$pilot->validate($changed),'image must exist in the public media library');
+$changed=$saved;$changed['pages'][0]['sections'][0]['id']=$changed['pages'][0]['sections'][1]['id'];rejects(fn()=>$pilot->validate($changed),'duplicate section identities are rejected');
+expect($store->current()===$normal&&$pilot->publishedFile('home')===null,'pilot edits never change the normal website publication');
+putenv('CARE_STUDIO_RENDERER=');rejects(fn()=>$pilot->publish(2),'missing renderer cannot falsely report a publication');
+expect($pilot->publishedFile('home')===null,'failed first publication leaves the public pilot unavailable');
+echo "Studio data and permission checks passed.\n";

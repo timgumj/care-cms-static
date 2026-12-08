@@ -24,6 +24,7 @@ require_once __DIR__.'/StoragePolicy.php';
 require __DIR__.'/AccountSecurity.php';
 require __DIR__.'/SecureBackup.php';
 require __DIR__.'/SecurityStatus.php';
+require __DIR__.'/ContentApi.php';
 \CareFile\Hosting::load();
 
 function careFileStore(): \CareFile\Store
@@ -31,3 +32,17 @@ function careFileStore(): \CareFile\Store
     return new \CareFile\Store(getenv('CARE_FILE_ROOT') ?: dirname(__DIR__).'/var');
 }
 
+
+require_once __DIR__.'/SessionPolicy.php';
+
+require_once __DIR__.'/Newsletter.php';
+
+require_once __DIR__.'/PublicAudio.php';
+require_once __DIR__.'/VisualPilot.php';
+
+require_once __DIR__.'/EditorAccess.php';
+require_once __DIR__.'/Workspace.php';
+require_once __DIR__.'/CareOptions.php';
+require_once __DIR__.'/ContentMap.php';
+
+require_once __DIR__.'/PageBuilder.php';

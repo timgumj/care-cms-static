@@ -38,7 +38,7 @@ final class MediaRoutes
     public static function resolve(string $path,array $routes): ?array
     {
         $width=null;
-        if(preg_match('~^/assets/optimized/(.+)/(320|640|960|1920)\.webp$~D',$path,$m)){$path='/'.$m[1];$width=(int)$m[2];}
+        if(preg_match('~^/assets/optimized/(.+)/(320|640|960|1920|2560|3840)\.webp$~D',$path,$m)){$path='/'.$m[1];$width=(int)$m[2];}
         try{$path=self::normalize($path);}catch(\InvalidArgumentException){return null;}
         if(!array_key_exists($path,$routes))return null;
         $target=$routes[$path];if($target===null)return ['status'=>410,'target'=>null];

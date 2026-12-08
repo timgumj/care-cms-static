@@ -1,0 +1,10 @@
+<section class="vh-map" aria-label="{{ english ? 'Location map' : 'Anfahrt' }}">
+  <img src="/assets/starters/location-preview.svg" width="1600" height="500" alt="" loading="lazy">
+  <div class="vh-map-action">
+    <span class="vh-map-pin">{% include 'starters/arrow.html.twig' %}</span>
+    <h2>{{ english ? 'Find your way to us' : 'So finden Sie uns' }}</h2>
+    <p>Musterstraße 12, 1010 Wien</p>
+    <a class="vh-button vh-map-load" href="https://www.google.com/maps?q=Musterstra%C3%9Fe%2012%2C%201010%20Wien&amp;output=embed">{{ english ? 'Load Google Maps' : 'Google Maps laden' }}</a>
+    <p class="vh-map-caption">{{ english ? 'Google is contacted only when you load the map. Schematic preview of a fictional practice.' : 'Erst beim Laden wird eine Verbindung zu Google hergestellt. Schematische Vorschau einer fiktiven Praxis.' }}</p>
+  </div>
+</section>

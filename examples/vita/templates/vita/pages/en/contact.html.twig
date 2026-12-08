@@ -1,0 +1,94 @@
+<section class="vh-title">
+<h1>Contact our practice</h1>
+<a href="#vita-content" aria-label="Continue to content">↓</a>
+</section>
+<figure class="vh-page-photo">
+<img src="/assets/starters/reception.webp" width="1440" height="960" alt="Practice reception" loading="lazy">
+</figure>
+<span id="vita-content">
+</span>
+<section class="cp-section">
+<div class="cp-wrap cp-split">
+<div>
+<header class="cp-section-heading">
+<p class="cp-eyebrow">Find the practice</p>
+<h2>We’re here to help.</h2>
+</header>
+<p>Musterstraße 12<br>1010 Wien</p>
+<p>
+<a href="mailto:hello@example.test">hello@example.test</a>
+<br>
+<a href="tel:+4310000000">+43 1 000 0000</a>
+</p>
+<p class="cp-caption">Fictional contact details. Replace these before publishing.</p>
+</div>
+<div class="cp-hours-panel">
+<h2>Opening hours</h2>
+<dl>
+<div>
+<dt>Monday</dt>
+<dd>09:00 – 17:00</dd>
+</div>
+<div>
+<dt>Tuesday</dt>
+<dd>09:00 – 17:00</dd>
+</div>
+<div>
+<dt>Wednesday</dt>
+<dd>09:00 – 17:00</dd>
+</div>
+<div>
+<dt>Thursday</dt>
+<dd>09:00 – 17:00</dd>
+</div>
+<div>
+<dt>Friday</dt>
+<dd>09:00 – 14:00</dd>
+</div>
+<div>
+<dt>Saturday & Sunday</dt>
+<dd>Closed</dd>
+</div>
+</dl>
+<a class="cp-button" href="{{ urls.appointments }}">View appointments{% include 'admin/_icon.html.twig' with {name:'arrow-up-right', icon_class:'pack-icon', icon_size:18} only %}
+</a>
+</div>
+</div>
+</section>
+<section class="cp-section cp-faq">
+<div class="cp-wrap cp-split">
+<div>
+<header class="cp-section-heading">
+<p class="cp-eyebrow">Before you visit</p>
+<h2>A few helpful answers.</h2>
+</header>
+</div>
+<div>
+<details>
+<summary>How do I book a visit?<span aria-hidden="true">+</span>
+</summary>
+<p>Use the appointment page. This starter shows a fictional booking flow; a real practice can connect its own provider.</p>
+</details>
+<details>
+<summary>What should I bring?<span aria-hidden="true">+</span>
+</summary>
+<p>Your practice will confirm any documents or preparation needed when your appointment is arranged.</p>
+</details>
+<details>
+<summary>Can I contact the reception?<span aria-hidden="true">+</span>
+</summary>
+<p>Yes. The contact page brings together the practice’s published phone number, email and opening hours.</p>
+</details>
+</div>
+</div>
+</section>
+<section class="cp-section cp-cta">
+<div class="cp-wrap">
+<div>
+<p class="cp-eyebrow">Your next step</p>
+<h2>Let’s make your visit simple.</h2>
+</div>
+<a class="cp-button" href="{{ urls.contact }}">Contact the practice{% include 'admin/_icon.html.twig' with {name:'arrow-up-right', icon_class:'pack-icon', icon_size:18} only %}
+</a>
+</div>
+</section>{% include 'vita/map.html.twig' %}

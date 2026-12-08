@@ -61,3 +61,14 @@ jobs:
       - run: npm ci && npm audit --audit-level=low && npm run build
         working-directory: examples/svelte-frontend
       - run: npm test
+      - run: npm run test:editing
+      - run: npm run build:studio
+      - run: php tests/workspace.php
+      - run: php tests/studio.php
+      - run: npm run test:studio
+      - run: npm run test:page-builder
+      - run: npm run test:builder-parity
+      - run: npm run test:editor-interface
+      - run: npm run test:all-pages
+      - run: npm run test:workspace
+      - run: npm run test:care-options

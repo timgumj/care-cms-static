@@ -1,0 +1,40 @@
+<footer class="vh-footer">
+  <div class="vh-wrap">
+    <div class="vh-footer-top">
+      <a class="vh-footer-brand" href="{{ urls.home }}">{{ brand }}</a>
+      <h2>{{ english ? 'Time to listen.' : 'Zeit zum Zuhören.' }}<br>{{ english ? 'Space for your questions.' : 'Raum für Ihre Fragen.' }}</h2>
+    </div>
+    <div class="vh-footer-columns">
+      <section class="vh-footer-invitation">
+        <h3>{{ english ? 'Plan your next visit' : 'Planen Sie Ihren nächsten Besuch' }}</h3>
+        <p>{{ english ? 'Contact details, opening hours and your next steps in one place.' : 'Kontakt, Öffnungszeiten und nächste Schritte an einem Ort.' }}</p>
+        <a class="vh-footer-contact" href="{{ urls.appointments }}">{{ english ? 'Explore appointment options' : 'Terminmöglichkeiten ansehen' }}{% include 'starters/arrow.html.twig' %}</a>
+        <p>Musterstraße 12, 1010 Wien</p>
+      </section>
+      <section>
+        <h3>{{ english ? 'Socials' : 'Folgen Sie uns' }}</h3>
+        <div class="vh-footer-links"><a href="{{ urls.contact }}">{{ english ? 'Contact the practice' : 'Kontakt zur Praxis' }}</a></div>
+      </section>
+      <section>
+        <h3>{{ english ? 'Menu' : 'Menü' }}</h3>
+        <nav class="vh-footer-links" aria-label="{{ english ? 'Footer' : 'Fußnavigation' }}">
+          {% for key,label in (english ? {'home':'Home','about':'About','services':'Services','blog':'Blog','contact':'Contact'} : {'home':'Startseite','about':'Über uns','services':'Leistungen','blog':'Blog','contact':'Kontakt'}) %}
+            <a href="{{ urls[key] }}">{{ label }}</a>
+          {% endfor %}
+        </nav>
+      </section>
+      <section>
+        <h3>{{ english ? 'Say hello' : 'Sagen Sie Hallo' }}</h3>
+        <div class="vh-footer-links"><a href="mailto:hello@example.test">hello@example.test</a><a href="tel:+4310000000">+43 1 000 0000</a></div>
+      </section>
+    </div>
+    <div class="vh-footer-bottom">
+      <p>© {{ 'now'|date('Y') }} {{ brand }}</p>
+      <nav aria-label="{{ english ? 'Legal information' : 'Rechtliche Informationen' }}">
+        <a href="{{ urls.privacy }}">{{ english ? 'Privacy policy' : 'Datenschutz' }}</a>
+        <a href="{{ urls.terms }}">{{ english ? 'Terms & conditions' : 'Nutzungsbedingungen' }}</a>
+        <a href="{{ urls.cookies }}">{{ english ? 'Cookie policy' : 'Cookie-Richtlinie' }}</a>
+      </nav>
+    </div>
+  </div>
+</footer>

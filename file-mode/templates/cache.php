@@ -6,4 +6,4 @@ require __DIR__.'/head.php'; require __DIR__.'/chrome.php';
 <?= \CareFile\OriginalView::render('cache',$language,$token,['admin_cache'=>'/manage/cache/','admin'=>'/manage/'],[
     'error'=>null,'cache_status'=>['pending'=>false,'last_cleared'=>$status==='saved'?time():null],
 ]) ?>
-</section></main></body></html>
+</section><?php require __DIR__.'/footer.php'; ?></main></body></html>

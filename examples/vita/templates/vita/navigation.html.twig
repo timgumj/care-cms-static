@@ -1,0 +1,23 @@
+{% macro links(items, language_links, english) %}
+  {% for item in items %}
+    <a{% if item.contact %} class="cp-contact-link"{% endif %} href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}{% if item.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.title }}</a>
+  {% endfor %}
+  {% set other = english ? 'de' : 'en' %}
+  {% if language_links[other] is defined %}
+    <a class="care-language" href="{{ language_links[other] }}" hreflang="{{ other }}" lang="{{ other }}">{{ other|upper }}</a>
+  {% endif %}
+{% endmacro %}
+<div class="vh-header-shell">
+  <header class="cp-header">
+    <div class="cp-shell">
+      <a class="cp-brand" href="{{ urls.home }}"><span>{{ brand }}<span class="cp-brand-sub">{{ english ? 'Family practice' : 'Familienpraxis' }}</span></span></a>
+      <nav class="care-site-navigation{% if desktop_menu == 'hamburger' %} vita-menu-collapsed{% endif %}" aria-label="{{ english ? 'Main navigation' : 'Hauptnavigation' }}">
+        <div class="care-desktop-links">{{ _self.links(items, language_links, english) }}</div>
+        <details class="care-mobile-navigation">
+          <summary><span>{{ english ? 'Menu' : 'Menü' }}</span> {% include 'admin/_icon.html.twig' with {name:'menu', icon_size:34, icon_class:'pack-icon'} only %}</summary>
+          <div class="vita-menu-drawer">{{ _self.links(items, language_links, english) }}</div>
+        </details>
+      </nav>
+    </div>
+  </header>
+</div>

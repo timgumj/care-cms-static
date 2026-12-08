@@ -11,4 +11,4 @@ require __DIR__.'/chrome.php';
 <label><?= $t('Release','Version') ?><select name="release" required>
 <?php foreach ($releases as $release): ?><option value="<?= View::escape($release) ?>" <?= $release===$current?'selected':'' ?>><?= View::escape($release) ?><?= $release===$current?' (live)':'' ?></option><?php endforeach ?>
 </select></label><button class="submit"><?= $t('Restore release','Version wiederherstellen') ?></button></form>
-</section></section></main></body></html>
+</section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

@@ -14,6 +14,7 @@
 **/.env.*
 !**/.env.example
 /dist/
+/public/assets/studio-pilot/
 /test-results/
 /playwright-report/
 *.log

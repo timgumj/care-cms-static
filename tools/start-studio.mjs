@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawn,execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const data=process.env.CARE_FILE_ROOT||path.join(root,'data/vita-preview');
+if(!fs.existsSync(path.join(data,'current')))throw new Error('Install local VITA before starting the studio. Existing installations are never reset.');
+const bundled=path.resolve(root,'../../work/php-runtime/php.exe'),php=process.env.PHP_BINARY||(fs.existsSync(bundled)?bundled:'php');
+const webPort=Number(process.env.CARE_STUDIO_WEB_PORT||8060),renderPort=Number(process.env.CARE_STUDIO_PORT||8061),origin='http://127.0.0.1:'+webPort;
+if(![webPort,renderPort].every(p=>Number.isInteger(p)&&p>=1024&&p<=65535)||webPort===renderPort)throw new Error('Choose two different local ports.');
+const env={...process.env,CARE_FILE_ROOT:data,CARE_THEME_MEDIA_ROOT:path.join(root,'examples/vita/theme'),CARE_VISUAL_PILOT:'1',CARE_STUDIO_PORT:String(renderPort),CARE_STUDIO_RENDERER:'http://127.0.0.1:'+renderPort+'/render',CARE_STATIC_PUBLISH:'1',CARE_FRONTEND_ORIGIN:origin,CARE_CONFIG_FILE:path.join(data,'local-unconfigured.php'),MAILER_DSN:'null://null',CARE_ACCOUNT_MAILER_DSN:'',LOGIN_MAIL_FROM:'',CARE_SUPPORT_EMAIL:''};
+execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php';(new \\CareFile\\VisualPilot(careFileStore()))->state();"],{cwd:root,env,stdio:'inherit',windowsHide:true});
+const children=[spawn(process.execPath,['examples/svelte-frontend/studio/renderer.mjs'],{cwd:root,env,windowsHide:true,stdio:'inherit'}),spawn(php,['-S','127.0.0.1:'+webPort,'-t','public','public/index.php'],{cwd:root,env,windowsHide:true,stdio:'inherit'})];
+let stopping=false;function stop(){if(stopping)return;stopping=true;children.forEach(child=>child.kill());}
+children.forEach(child=>{child.on('error',error=>{console.error(error.message);stop();process.exitCode=1;});child.on('exit',code=>{if(!stopping){console.error('A local service stopped. Check the message above or use different ports.');stop();process.exitCode=code||1;}});});
+process.on('SIGINT',stop);process.on('SIGTERM',stop);process.on('exit',stop);
+console.log('\nOpen '+origin+'/manage/pages/');
+console.log('Pages and Articles use the real visual builder. The sample remains at /manage/visual-pilot/.');
+console.log('Use your existing local VITA account. Keep this window open.');
+console.log('Published pilot: '+origin+'/pilot-site/ (available after Publish)\n');

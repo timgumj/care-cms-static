@@ -1,0 +1,2 @@
+{% set images = ['personal-consultation', 'practice-interior', 'movement-care', 'reception', 'team', 'consultation', 'coordinator', 'doctor'] %}
+<img src="/assets/starters/{{ images[(post.id|default(0)) % (images|length)] }}.webp" width="1440" height="960" alt=""{% if lazy|default(false) %} loading="lazy"{% endif %}>

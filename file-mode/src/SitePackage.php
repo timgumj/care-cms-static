@@ -94,6 +94,7 @@ final class SitePackage
     public static function resolvedTemplate(array $page,array $site): array
     {
         $template=self::template($page['template']);
+        if(isset($site['consent']))$template['consent']=$site['consent'];
         $sections=Sections::decorate($template['nodes'],$page['template'],self::values($page,$site),$page['themeHiddenSections']??[]);
         $template['nodes']=$sections['nodes'];$template['sections']=$sections['catalog'];
         $literal=static fn(string $text):array=>['type'=>'literal','text'=>$text];
@@ -361,7 +362,7 @@ final class SitePackage
     public static function publicEntry(array $page,?array $site=null,bool $preview=false): array
     {
         $fields=self::values($page,$site);$template=self::resolvedTemplate($page,$site??careFileStore()->published());
-        $template['typographyCss']=SitePublisher::typographyCss($template['design']);
+        $template['typographyCss']=SitePublisher::typographyCss($template['design']).PageBuilder::designCss($site??careFileStore()->published());
         $template['layoutCss']=SitePublisher::elementLayoutCss($template['nodes']);
         if(!$preview&&!empty($page['themeHiddenSections'])){
             $used=[];$prune=function(array $nodes)use(&$prune,&$used):array{
@@ -372,6 +373,14 @@ final class SitePackage
             };
             $template['nodes']=$prune($template['nodes']);$template['fields']=array_intersect_key($template['fields'],$used);$fields=array_intersect_key($fields,$used);
             unset($template['sections'],$template['repeaters']);
+        }
+        if(isset($page['builderDocument'])){
+            $template['scripts']=array_values(array_unique([...$template['scripts'],'/assets/builder-motion.js']));
+            $snapshot=$site??careFileStore()->published();$body=PageBuilder::render($page['builderDocument'],$page['builderSources'],['__site'=>$snapshot,'__locale'=>$page['locale']]);
+            if($page['kind']==='article')$body=PageBuilder::article($page,$snapshot,$body)??(preg_match('~<main\b~i',$body)?$body:'<main id="main">'.$body.'</main>');
+            $replace=function($nodes)use(&$replace,$body){foreach($nodes as &$node){if(($node['tag']??'')==='main')$node=['type'=>'art','html'=>$body];elseif(isset($node['children']))$node['children']=$replace($node['children']);}unset($node);return $nodes;};$template['nodes']=$replace($template['nodes']);
+            $used=[];$scan=function($nodes)use(&$scan,&$used){foreach($nodes as $node){foreach(['field','altField','linkField'] as $key)if(isset($node[$key]))$used[$node[$key]]=true;$scan($node['children']??[]);}};$scan($template['nodes']);
+            $fields=array_intersect_key($fields,$used);$template['fields']=array_intersect_key($template['fields'],$used);unset($template['sections'],$template['repeaters']);
         }
         return array_intersect_key($page,array_flip(['id','path','title','seoTitle','description','locale','kind','template','version']))+[
             'fields'=>$fields,

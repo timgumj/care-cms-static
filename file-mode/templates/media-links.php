@@ -23,4 +23,4 @@ $options=static function(array $files,string $selected='')use($esc):string{$html
 <label><?= $t('Replacement from the library','Ersatz aus der Mediathek') ?><select name="target"><?= $options($activeFiles) ?></select></label>
 <div class="media-links-actions"><button type="submit" name="operation" value="map"><?= $t('Save redirect','Weiterleitung speichern') ?></button><button type="submit" name="operation" value="retire" class="media-links-secondary"><?= $t('Retire this old address (410)','Diese alte Adresse entfernen (410)') ?></button></div></form></section>
 <details><summary><?= $t('Existing redirects','Vorhandene Weiterleitungen') ?> · <?= count($routes) ?></summary><div class="media-links-table"><table><thead><tr><th><?= $t('Old address','Alte Adresse') ?></th><th><?= $t('Current destination','Aktuelles Ziel') ?></th></tr></thead><tbody><?php foreach($routes as $old=>$target): ?><tr><td><?= $esc($old) ?></td><td><?= $target===null?'410 Gone':$esc($target) ?></td></tr><?php endforeach ?></tbody></table></div></details>
-</div></main></body></html>
+</div><?php require __DIR__.'/footer.php'; ?></main></body></html>

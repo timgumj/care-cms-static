@@ -1,0 +1,25 @@
+<script>
+ import {devices,newBox,numeric} from './box-model.js';
+ let {value=$bindable(newBox()),device='desktop',label='Module',grid=false,onstart=()=>{},onchange=()=>{},onfinish=()=>{}}=$props();
+ function current(){return value[device]||(value[device]={});}
+ function set(key,value){current()[key]=value;onchange();}
+</script>
+<div class="box-controls">
+ <p class="hint">{label} · {device}. Blank inherits the larger device or theme default.</p>
+ {#each [['margin','Outside spacing · margin'],['padding','Inside spacing · padding']] as [prefix,title]}
+ <fieldset><legend>{title} · px</legend><div class="edges">{#each ['Top','Right','Bottom','Left'] as side}<label>{side}<input aria-label={label+' '+device+' '+prefix+' '+side.toLowerCase()} type="number" min={numeric[prefix+side][0]} max={numeric[prefix+side][1]} placeholder="Auto" value={current()[prefix+side]??''} onfocus={onstart} oninput={e=>set(prefix+side,e.currentTarget.value===''?null:e.currentTarget.valueAsNumber)} onblur={onfinish}></label>{/each}</div></fieldset>
+ {/each}
+ <div class="pair"><label>Width · %<input aria-label={label+' width'} type="number" min={numeric.width[0]} max={numeric.width[1]} placeholder="Auto" value={current().width??''} onfocus={onstart} oninput={e=>set('width',e.currentTarget.value===''?null:e.currentTarget.valueAsNumber)} onblur={onfinish}></label><label>Max width · px<input aria-label={label+' max width'} type="number" min={numeric.maxWidth[0]} max={numeric.maxWidth[1]} placeholder="Auto" value={current().maxWidth??''} onfocus={onstart} oninput={e=>set('maxWidth',e.currentTarget.value===''?null:e.currentTarget.valueAsNumber)} onblur={onfinish}></label></div>
+ <label>Position within parent<select aria-label={label+' position'} value={current().position||''} onfocus={onstart} onchange={e=>{set('position',e.currentTarget.value||null);onfinish();}}><option value="">Inherit / use margins</option><option value="start">Left</option><option value="center">Centre</option><option value="end">Right</option></select></label>
+ <div class="pair"><label>Minimum height · px<input aria-label={label+' minimum height'} type="number" min={numeric.minHeight[0]} max={numeric.minHeight[1]} placeholder="Auto" value={current().minHeight??''} onfocus={onstart} oninput={e=>set('minHeight',e.currentTarget.value===''?null:e.currentTarget.valueAsNumber)} onblur={onfinish}></label>{#if grid}<label>Column gap · px<input aria-label={label+' gap'} type="number" min={numeric.gap[0]} max={numeric.gap[1]} placeholder="Auto" value={current().gap??''} onfocus={onstart} oninput={e=>set('gap',e.currentTarget.value===''?null:e.currentTarget.valueAsNumber)} onblur={onfinish}></label>{/if}</div>
+ <details><summary>Background, border & visibility</summary>
+ <label>Background<input aria-label={label+' background'} type="color" value={current().background||'#ffffff'} onfocus={onstart} oninput={e=>set('background',e.currentTarget.value)} onblur={onfinish}></label><button onclick={()=>{onstart();set('background',null);onfinish();}}>Use default background</button>
+ <div class="pair">{#each [['radius','Corner radius'],['borderWidth','Border width'],['opacity','Opacity · %']] as [key,title]}<label>{title}<input aria-label={label+' '+title} type="number" min={numeric[key][0]} max={numeric[key][1]} placeholder="Auto" value={current()[key]??''} onfocus={onstart} oninput={e=>set(key,e.currentTarget.value===''?null:e.currentTarget.valueAsNumber)} onblur={onfinish}></label>{/each}</div>
+ <label>Border colour<input aria-label={label+' border colour'} type="color" value={current().borderColor||'#111111'} onfocus={onstart} oninput={e=>set('borderColor',e.currentTarget.value)} onblur={onfinish}></label>
+ <label>Visibility<select aria-label={label+' visibility'} value={current().hidden==null?'':current().hidden?'hidden':'visible'} onfocus={onstart} onchange={e=>{set('hidden',e.currentTarget.value===''?null:e.currentTarget.value==='hidden');onfinish();}}><option value="">Inherit</option><option value="visible">Visible</option><option value="hidden">Hidden on this device and smaller</option></select></label>
+ </details>
+ <button class="reset" onclick={()=>{onstart();value[device]={};onchange();onfinish();}}>Reset {device} spacing & appearance</button>
+</div>
+<style>
+ .box-controls{font-size:12px}.hint{font-size:12px;color:#555;line-height:1.5}fieldset{border:1px solid #ccc;padding:10px;margin:12px 0 16px}legend{font-size:12px;padding:0 4px}.edges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:block;font-size:12px;margin:0 0 12px;color:#333}input,select{display:block;width:100%;min-width:0;padding:8px;border:1px solid #bbb;background:#fff;margin-top:5px;color:#111;font:inherit}input[type=color]{height:35px;padding:2px}button{border:1px solid #111;padding:7px;background:#E2F755;color:#111;cursor:pointer;font:inherit;max-width:100%}.reset{margin-top:15px;width:100%}details{border-top:1px solid #ccc;padding-top:12px}summary{cursor:pointer;margin-bottom:12px;font-weight:600}
+</style>

@@ -13,7 +13,7 @@ final class StoragePolicy
     public static function mediaBytes(string $root): int
     {
         $bytes=0;
-        foreach(['uploads','media','legacy-files','icons','avatars','image-cache'] as $name){
+        foreach(['public-audio','uploads','media','legacy-files','icons','avatars','image-cache'] as $name){
             $dir=$root.'/'.$name;if(!is_dir($dir)||is_link($dir))continue;
             foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir,\FilesystemIterator::SKIP_DOTS)) as $file)if($file->isFile()&&!$file->isLink())$bytes+=$file->getSize();
         }return $bytes;

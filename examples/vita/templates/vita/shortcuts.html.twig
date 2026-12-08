@@ -1,0 +1,12 @@
+{% set english = app.request.locale starts with 'en' %}
+{% set base = page.path matches '~^/sites/[a-f0-9]{16}/~' ? page.path|slice(0,24) : '/' %}
+{% set contact = base ~ (english ? 'en/contact/' : 'contact/') %}
+<nav class="care-shortcuts" aria-label="{{ english ? 'Practice shortcuts' : 'Praxis-Schnellzugriff' }}">
+  {% for item in [
+    {url: '/booking/?lang=' ~ (english ? 'en' : 'de'), label: english ? 'Appointments' : 'Termine', icon: 'calendar'},
+    {url: contact, label: english ? 'Medication' : 'Medikamente', icon: 'medication'},
+    {url: contact, label: english ? 'Announcements' : 'Mitteilungen', icon: 'notice'}
+  ] %}
+    <a href="{{ item.url }}">{% include 'admin/_icon.html.twig' with {name:item.icon, icon_size:24, icon_class:'pack-icon'} only %}<span>{{ item.label }}</span></a>
+  {% endfor %}
+</nav>

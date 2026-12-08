@@ -1,0 +1,52 @@
+<?php
+declare(strict_types=1);
+namespace CareFile;
+
+/** Optional provider-owned subscriptions. No subscriber database or secret API key. */
+final class Newsletter
+{
+    public static function defaults(): array
+    {
+        return ['enabled'=>false,'formId'=>'','popup'=>false,'requireMarketingConsent'=>true,'consentField'=>'','copy'=>[
+            'de'=>['title'=>'In Verbindung bleiben','intro'=>'Erhalten Sie Neuigkeiten und angeforderte Inhalte per E-Mail.','button'=>'Anmelden','consent'=>'Ich möchte die angeforderten Inhalte und weitere E-Mails erhalten. Ich kann mich jederzeit abmelden.'],
+            'en'=>['title'=>'Stay in touch','intro'=>'Receive our news and requested content by email.','button'=>'Subscribe','consent'=>'I would like to receive the requested content and further emails. I can unsubscribe at any time.']], 'paths'=>[
+            'de'=>['signup'=>'/newsletter/','received'=>'/newsletter/received/','confirmed'=>'/newsletter/confirmed/','privacy'=>'/privacy/'],
+            'en'=>['signup'=>'/en/newsletter/','received'=>'/en/newsletter/received/','confirmed'=>'/en/newsletter/confirmed/','privacy'=>'/en/privacy/']]];
+    }
+    public static function input(array $input,array $site): array
+    {
+        $result=self::defaults();
+        foreach(['enabled','popup','requireMarketingConsent'] as $name)$result[$name]=($input[$name]??'')==='1';
+        $result['formId']=Store::field($input,'formId',20);
+        $result['consentField']=Store::field($input,'consentField',80);
+        if($result['formId']!==''&&!preg_match('/^[0-9]{1,20}$/D',$result['formId']))throw new \InvalidArgumentException('Enter the numeric public Kit form ID.');
+        if($result['enabled']&&$result['formId']==='')throw new \InvalidArgumentException('A public Kit form ID is required.');
+        if($result['consentField']!==''&&!preg_match('/^[a-zA-Z][a-zA-Z0-9_]{0,79}$/D',$result['consentField']))throw new \InvalidArgumentException('Use a Kit custom field key, or leave it empty.');
+        $paths=array_column($site['pages'],'path');
+        foreach(['de','en'] as $lang){
+            foreach($result['copy'][$lang] as $key=>$default){
+                $posted=$input['copy'][$lang]??[];
+                if(!is_array($posted))throw new \InvalidArgumentException('Use text for the form wording.');
+                $result['copy'][$lang][$key]=Store::field($posted+[$key=>$default],$key,$key==='consent'?2000:500,true);
+            }
+            $available=(bool)array_filter($site['pages'],static fn($p)=>str_starts_with($p['locale'],$lang));
+            foreach($result['paths'][$lang] as $role=>$default){
+                $path=$input['paths'][$lang][$role]??$default;
+                if(!is_string($path)||!Store::isPagePath($path))throw new \InvalidArgumentException('Choose local page paths for the newsletter funnel.');
+                if($result['enabled']&&$available&&!in_array($path,$paths,true))throw new \InvalidArgumentException('Publish the signup, received, confirmed and privacy pages before enabling this integration.');
+                $result['paths'][$lang][$role]=$path;
+            }
+            if(count(array_unique(array_intersect_key($result['paths'][$lang],array_flip(['signup','received','confirmed']))))!==3)throw new \InvalidArgumentException('Signup, received and confirmed must be separate pages.');
+        }
+        return $result;
+    }
+    public static function head(array $site,array $page,bool $preview=false): string
+    {
+        $settings=$site['newsletter']??self::defaults();
+        if($preview||empty($settings['enabled']))return '';
+        $lang=str_starts_with($page['locale'],'en')?'en':'de';
+        if($page['path']!==$settings['paths'][$lang]['signup']&&!( !empty($settings['popup'])&&in_array($page['path'],['/','/en/'],true)))return '';
+        $config=['formId'=>$settings['formId'],'paths'=>$settings['paths'][$lang],'copy'=>$settings['copy'][$lang]??self::defaults()['copy'][$lang],'popup'=>!empty($settings['popup'])&&in_array($page['path'],['/','/en/'],true),'requireMarketingConsent'=>$settings['requireMarketingConsent'],'consentField'=>$settings['consentField'],'lang'=>$lang];
+        return '<link rel="stylesheet" href="'.Assets::url('/assets/newsletter.css').'"><script type="application/json" id="care-newsletter-config">'.json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR).'</script><script src="'.Assets::url('/assets/newsletter.js').'" defer></script>';
+    }
+}

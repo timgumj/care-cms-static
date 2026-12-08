@@ -9,4 +9,4 @@ require __DIR__.'/head.php'; require __DIR__.'/chrome.php';
     'en'=>$language==='en','account'=>['id'=>$personId,'displayName'=>$person['name'],'email'=>$person['username']],
     'has_avatar'=>$hasAvatar,'own_profile'=>$own,'preferred_locale'=>$preferred,'error'=>$error,
 ]) ?>
-</section></div></main></body></html>
+</section></div><?php require __DIR__.'/footer.php'; ?></main></body></html>

@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "devices": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "limits": {
+    "studio": 2500,
+    "module": 5000,
+    "page": 20000
+  },
+  "types": {
+    "heading": {
+      "label": {
+        "en": "Heading",
+        "de": "Überschrift"
+      },
+      "defaultTag": "h2",
+      "tags": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6"
+      ],
+      "defaultText": {
+        "en": "Your new heading",
+        "de": "Neue Überschrift"
+      },
+      "contentPermission": "text",
+      "designPermission": "design"
+    },
+    "paragraph": {
+      "label": {
+        "en": "Paragraph",
+        "de": "Absatz"
+      },
+      "defaultTag": "p",
+      "tags": [
+        "p"
+      ],
+      "defaultText": {
+        "en": "Write your paragraph here.",
+        "de": "Hier Ihren Text eingeben."
+      },
+      "contentPermission": "text",
+      "designPermission": "design"
+    }
+  },
+  "contexts": {
+    "heroHeading": "h1",
+    "sectionHeading": "h2"
+  },
+  "defaultStyle": {
+    "family": "global",
+    "weight": 0,
+    "sizes": {
+      "desktop": null,
+      "tablet": null,
+      "mobile": null
+    },
+    "lineHeight": null,
+    "align": "inherit",
+    "color": "",
+    "spaceAfter": null
+  },
+  "styleFields": {
+    "family": {
+      "control": "select",
+      "label": {
+        "en": "Font family",
+        "de": "Schriftfamilie"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": "global",
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "Hanken Grotesk",
+          "label": {
+            "en": "Hanken Grotesk",
+            "de": "Hanken Grotesk"
+          }
+        },
+        {
+          "value": "Georgia",
+          "label": {
+            "en": "Georgia",
+            "de": "Georgia"
+          }
+        },
+        {
+          "value": "Arial",
+          "label": {
+            "en": "Arial",
+            "de": "Arial"
+          }
+        }
+      ]
+    },
+    "weight": {
+      "control": "select",
+      "label": {
+        "en": "Font weight",
+        "de": "Schriftstärke"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": 0,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": 100,
+          "label": {
+            "en": "Thin",
+            "de": "Sehr dünn"
+          }
+        },
+        {
+          "value": 200,
+          "label": {
+            "en": "Extra light",
+            "de": "Extra leicht"
+          }
+        },
+        {
+          "value": 300,
+          "label": {
+            "en": "Light",
+            "de": "Leicht"
+          }
+        },
+        {
+          "value": 400,
+          "label": {
+            "en": "Regular",
+            "de": "Normal"
+          }
+        },
+        {
+          "value": 500,
+          "label": {
+            "en": "Medium",
+            "de": "Mittel"
+          }
+        },
+        {
+          "value": 600,
+          "label": {
+            "en": "Semibold",
+            "de": "Halbfett"
+          }
+        },
+        {
+          "value": 700,
+          "label": {
+            "en": "Bold",
+            "de": "Fett"
+          }
+        },
+        {
+          "value": 800,
+          "label": {
+            "en": "Extra bold",
+            "de": "Sehr fett"
+          }
+        },
+        {
+          "value": 900,
+          "label": {
+            "en": "Black",
+            "de": "Kräftig"
+          }
+        }
+      ]
+    },
+    "sizes": {
+      "control": "responsive-number",
+      "label": {
+        "en": "Text size",
+        "de": "Textgröße"
+      },
+      "permission": "design",
+      "min": 10,
+      "max": 160,
+      "step": 1,
+      "unit": "px"
+    },
+    "lineHeight": {
+      "control": "number",
+      "label": {
+        "en": "Line height",
+        "de": "Zeilenhöhe"
+      },
+      "permission": "design",
+      "min": 0.9,
+      "max": 2.5,
+      "step": 0.05
+    },
+    "spaceAfter": {
+      "control": "number",
+      "label": {
+        "en": "Space below",
+        "de": "Abstand darunter"
+      },
+      "permission": "design",
+      "min": 0,
+      "max": 160,
+      "step": 1,
+      "unit": "px"
+    },
+    "align": {
+      "control": "select",
+      "label": {
+        "en": "Alignment",
+        "de": "Ausrichtung"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": "inherit",
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "left",
+          "label": {
+            "en": "Left",
+            "de": "Links"
+          }
+        },
+        {
+          "value": "center",
+          "label": {
+            "en": "Centre",
+            "de": "Mitte"
+          }
+        },
+        {
+          "value": "right",
+          "label": {
+            "en": "Right",
+            "de": "Rechts"
+          }
+        }
+      ]
+    },
+    "color": {
+      "control": "color",
+      "label": {
+        "en": "Text colour",
+        "de": "Textfarbe"
+      },
+      "permission": "design",
+      "format": "hex6",
+      "emptyInherits": true
+    }
+  },
+  "boxRanges": {
+    "marginTop": [
+      -160,
+      400
+    ],
+    "marginRight": [
+      -160,
+      400
+    ],
+    "marginBottom": [
+      -160,
+      400
+    ],
+    "marginLeft": [
+      -160,
+      400
+    ],
+    "paddingTop": [
+      0,
+      400
+    ],
+    "paddingRight": [
+      0,
+      400
+    ],
+    "paddingBottom": [
+      0,
+      400
+    ],
+    "paddingLeft": [
+      0,
+      400
+    ],
+    "width": [
+      10,
+      100
+    ],
+    "maxWidth": [
+      100,
+      2400
+    ],
+    "minHeight": [
+      0,
+      1600
+    ],
+    "gap": [
+      0,
+      200
+    ],
+    "radius": [
+      0,
+      200
+    ],
+    "borderWidth": [
+      0,
+      12
+    ],
+    "opacity": [
+      10,
+      100
+    ]
+  }
+}

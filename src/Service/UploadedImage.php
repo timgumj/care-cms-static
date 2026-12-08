@@ -4,7 +4,7 @@ namespace App\Service;
 
 final class UploadedImage
 {
-    public const MAX_EDGE = 1920;
+    public const MAX_EDGE = 3840;
     public const MAX_FILE_SIZE = 25 * 1024 * 1024;
     public const MAX_PROCESSED_SIZE = 5 * 1024 * 1024;
 
@@ -53,7 +53,7 @@ final class UploadedImage
         $saved = match ($extension) {
             'jpg' => imagejpeg($image, $target, 82),
             'png' => imagepng($image, $target, 7),
-            'webp' => imagewebp($image, $target, 82),
+            'webp' => imagewebp($image, $target, max(imagesx($image), imagesy($image))>=1920?90:82),
             'gif' => imagegif($image, $target),
         };
         if (!$saved || !is_file($target) || filesize($target) === 0) {

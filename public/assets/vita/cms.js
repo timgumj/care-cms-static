@@ -11,6 +11,7 @@ document.querySelectorAll('.vh-explorer').forEach((section) => {
 
 document.querySelectorAll('.vh-map-load').forEach((link) => {
   link.addEventListener('click', (event) => {
+    if(!link.hasAttribute('data-care-map-consent'))return;
     const url = new URL(link.href);
     if (url.origin !== 'https://www.google.com' || url.pathname !== '/maps') return;
     event.preventDefault();

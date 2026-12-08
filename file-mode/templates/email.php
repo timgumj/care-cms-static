@@ -13,4 +13,4 @@ require __DIR__.'/chrome.php';
 <p><?= $t('Tickets are saved in Care CMS. Configure the sender, support recipient and SMTP connection on the server to enable email notifications.','Anfragen werden in Care CMS gespeichert. Um E-Mail-Benachrichtigungen zu aktivieren, konfigurieren Sie Absender, Support-Empfänger und SMTP-Verbindung auf dem Server.') ?></p>
 <?php endif ?>
 <p><a href="/manage/support/"><?= $t('Open Support','Zum Support') ?></a></p>
-</section></section></main></body></html>
+</section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

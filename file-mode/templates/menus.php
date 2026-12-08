@@ -23,4 +23,4 @@ require __DIR__.'/chrome.php';
     $item = ['title'=>'','url'=>'','type'=>'page','button'=>false,'new_tab'=>false];
     require __DIR__.'/menu-item.php';
   ?></template>
-</div></main></body></html>
+</div><?php require __DIR__.'/footer.php'; ?></main></body></html>

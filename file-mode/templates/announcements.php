@@ -23,9 +23,10 @@ require __DIR__.'/chrome.php';
   <?php endforeach ?>
   </select></label>
   <label><?= $t('Section ID or link','Abschnitts-ID oder Link') ?><input name="<?= $locale ?>[target]" maxlength="500" value="<?= View::escape($notice['target']) ?>"></label>
+  <label class="file-check"><input type="checkbox" name="<?= $locale ?>[auto_open]" value="1" <?= !empty($notice['auto_open'])?'checked':'' ?>><?= $t('Open the pop-up automatically once per browser session','Pop-up einmal pro Browsersitzung automatisch öffnen') ?></label>
   <label><?= $t('Pop-up details','Pop-up-Text') ?><textarea name="<?= $locale ?>[popup_text]" rows="4" maxlength="5000"><?= View::escape($notice['popup_text']) ?></textarea></label>
 </fieldset>
 <?php endforeach ?>
 </div>
 <button class="submit"><?= $t('Publish announcements','Ankündigungen veröffentlichen') ?></button>
-</form></section></main></body></html>
+</form></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

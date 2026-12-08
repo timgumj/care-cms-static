@@ -1,0 +1,94 @@
+<section class="vh-title">
+<h1>Kontakt zur Praxis</h1>
+<a href="#vita-content" aria-label="Continue to content">↓</a>
+</section>
+<figure class="vh-page-photo">
+<img src="/assets/starters/reception.webp" width="1440" height="960" alt="Practice reception" loading="lazy">
+</figure>
+<span id="vita-content">
+</span>
+<section class="cp-section">
+<div class="cp-wrap cp-split">
+<div>
+<header class="cp-section-heading">
+<p class="cp-eyebrow">So finden Sie uns</p>
+<h2>Wir sind für Sie da.</h2>
+</header>
+<p>Musterstraße 12<br>1010 Wien</p>
+<p>
+<a href="mailto:hello@example.test">hello@example.test</a>
+<br>
+<a href="tel:+4310000000">+43 1 000 0000</a>
+</p>
+<p class="cp-caption">Fiktive Kontaktdaten. Vor Veröffentlichung ersetzen.</p>
+</div>
+<div class="cp-hours-panel">
+<h2>Öffnungszeiten</h2>
+<dl>
+<div>
+<dt>Montag</dt>
+<dd>09:00 – 17:00</dd>
+</div>
+<div>
+<dt>Dienstag</dt>
+<dd>09:00 – 17:00</dd>
+</div>
+<div>
+<dt>Mittwoch</dt>
+<dd>09:00 – 17:00</dd>
+</div>
+<div>
+<dt>Donnerstag</dt>
+<dd>09:00 – 17:00</dd>
+</div>
+<div>
+<dt>Freitag</dt>
+<dd>09:00 – 14:00</dd>
+</div>
+<div>
+<dt>Samstag und Sonntag</dt>
+<dd>Geschlossen</dd>
+</div>
+</dl>
+<a class="cp-button" href="{{ urls.appointments }}">Termine ansehen{% include 'admin/_icon.html.twig' with {name:'arrow-up-right', icon_class:'pack-icon', icon_size:18} only %}
+</a>
+</div>
+</div>
+</section>
+<section class="cp-section cp-faq">
+<div class="cp-wrap cp-split">
+<div>
+<header class="cp-section-heading">
+<p class="cp-eyebrow">Vor Ihrem Besuch</p>
+<h2>Ein paar hilfreiche Antworten.</h2>
+</header>
+</div>
+<div>
+<details>
+<summary>Wie vereinbare ich einen Termin?<span aria-hidden="true">+</span>
+</summary>
+<p>Nutzen Sie die Terminseite. Dieses Beispiel zeigt einen fiktiven Ablauf; echte Praxen können ihren eigenen Anbieter verbinden.</p>
+</details>
+<details>
+<summary>Was sollte ich mitbringen?<span aria-hidden="true">+</span>
+</summary>
+<p>Ihre Praxis informiert Sie bei der Terminvereinbarung über benötigte Unterlagen oder Vorbereitungen.</p>
+</details>
+<details>
+<summary>Kann ich den Empfang kontaktieren?<span aria-hidden="true">+</span>
+</summary>
+<p>Ja. Auf der Kontaktseite finden Sie veröffentlichte Telefonnummer, E-Mail und Öffnungszeiten der Praxis.</p>
+</details>
+</div>
+</div>
+</section>
+<section class="cp-section cp-cta">
+<div class="cp-wrap">
+<div>
+<p class="cp-eyebrow">Ihr nächster Schritt</p>
+<h2>Machen wir Ihren Besuch einfach.</h2>
+</div>
+<a class="cp-button" href="{{ urls.contact }}">Praxis kontaktieren{% include 'admin/_icon.html.twig' with {name:'arrow-up-right', icon_class:'pack-icon', icon_size:18} only %}
+</a>
+</div>
+</section>{% include 'vita/map.html.twig' %}
