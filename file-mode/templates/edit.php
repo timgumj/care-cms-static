@@ -48,7 +48,7 @@ if(\CareFile\PageBuilder::enabled()&&\CareFile\PageBuilder::supports($page)&&($e
 
       <?php if ($isArticle): ?><label><?= $t('Category','Kategorie') ?><select name="Entry[category]">
 
-      <?php foreach ($site['categories'] as $key=>$label): ?><option value="<?= View::escape($key) ?>" <?= ($page['category']??$site['default_category'])===$key?'selected':'' ?>><?= View::escape($label) ?></option><?php endforeach ?>
+      <?php foreach (\CareFile\Categories::options($site) as $key=>$label): ?><option value="<?= View::escape($key) ?>" <?= ($page['category']??$site['default_category'])===$key?'selected':'' ?>><?= View::escape($label) ?></option><?php endforeach ?>
 
       </select></label><?php endif ?>
 

@@ -710,3 +710,20 @@ body.file-workspace .file-content-datagrid th.file-check-col + th,
 body.file-workspace .file-content-datagrid td.file-check-col + td { padding-inline-start: 16px; }
 body.file-workspace .file-trash-row { display: flex; align-items: center; gap: 16px; }
 body.file-workspace .file-trash-row > div { flex: 1; }
+
+body.file-workspace .file-category-layout{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:24px;align-items:start}
+body.file-workspace .file-category-add,body.file-workspace .file-category-edit{background:#fff;border:1px solid #d9dde1;padding:16px}
+body.file-workspace .file-category-add h2{margin:0 0 12px;font-size:18px}
+body.file-workspace .file-category-add label{display:block;font-size:14px;font-weight:600;margin-top:10px}
+body.file-workspace .file-category-add input,body.file-workspace .file-category-add select,body.file-workspace .file-category-add textarea,body.file-workspace .file-category-edit input,body.file-workspace .file-category-edit select,body.file-workspace .file-category-edit textarea,body.file-workspace .file-quick-form input,body.file-workspace .file-quick-form select{display:block;width:100%;box-sizing:border-box;border:1px solid #d9dde1;background:#fff;padding:8px;font-size:14px;margin-top:4px}
+body.file-workspace .file-category-add p,body.file-workspace .file-category-edit p,body.file-workspace .file-category-note{font-size:14px;color:#5b636b;margin:4px 0 0}
+body.file-workspace .file-category-add button{margin-top:14px}
+body.file-workspace .file-category-field{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:10px 0}
+body.file-workspace .file-category-field label{font-size:14px;font-weight:600}
+body.file-workspace .file-category-field>div{max-width:520px}
+body.file-workspace .file-category-actions{display:flex;gap:16px;align-items:center;margin-top:8px}
+body.file-workspace .file-category-delete button{background:none;border:0;color:#b32d2e;font-size:14px;padding:12px 0;cursor:pointer;text-decoration:underline}
+body.file-workspace .file-quick-form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+body.file-workspace .file-quick-form label{font-size:14px;font-weight:600;flex:1;min-width:140px}
+body.file-workspace .file-quick-row[hidden]{display:none}
+@media (max-width:900px){body.file-workspace .file-category-layout{grid-template-columns:1fr}body.file-workspace .file-category-field{grid-template-columns:1fr}}

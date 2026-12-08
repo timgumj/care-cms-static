@@ -41,10 +41,7 @@ require __DIR__.'/chrome.php';
   <label class="file-check"><input type="checkbox" name="discourage_indexing" value="1" <?= $values['discourage_indexing']?'checked':'' ?>><?= $t('Discourage search indexing of the exported site','Suchmaschinenindexierung der exportierten Website verhindern') ?></label>
   <?php else: ?>
   <h2><?= $t('Article categories','Artikelkategorien') ?></h2>
-  <p><?= $t('Enter one slug and label per line, separated by |.','Geben Sie pro Zeile einen Slug und einen Namen ein, getrennt durch |.') ?></p>
-  <label for="file-writing-categories"><?= $t('Categories','Kategorien') ?></label><textarea id="file-writing-categories" name="categories" rows="6" required><?php foreach ($values['categories'] as $value=>$name) echo View::escape($value.' | '.$name)."\n"; ?></textarea>
-  <label><?= $t('Default category slug','Slug der Standardkategorie') ?><input name="default_category" maxlength="60" required list="file-categories" value="<?= View::escape($values['default_category']) ?>"></label>
-  <datalist id="file-categories"><?php foreach ($values['categories'] as $value=>$name): ?><option value="<?= View::escape($value) ?>"><?= View::escape($name) ?></option><?php endforeach ?></datalist>
+  <p><?= $t('Categories now have their own screen with parent categories, slugs and descriptions.','Kategorien haben jetzt einen eigenen Bereich mit übergeordneten Kategorien, Slugs und Beschreibungen.') ?> <a href="/manage/categories/"><?= $t('Manage categories','Kategorien verwalten') ?></a></p>
   <?php endif ?>
   <button class="submit"><?= $t('Save settings','Einstellungen speichern') ?></button>
 </form></section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

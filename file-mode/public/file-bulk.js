@@ -20,7 +20,7 @@
     const apply = event.submitter && event.submitter.value;
     const action = apply && form.ownerDocument.querySelector(`[name="bulk_${apply}"]`)?.value;
     form.querySelectorAll('[data-bulk-confirmed]').forEach((input) => input.remove());
-    if (action === 'purge') {
+    if (action === 'purge' || action === 'delete') {
       if (!window.confirm(form.dataset.confirmPurge || 'Permanently delete the selected items?')) { event.preventDefault(); return; }
       const input = document.createElement('input');
       input.type = 'hidden'; input.name = 'confirmed'; input.value = '1'; input.dataset.bulkConfirmed = '';

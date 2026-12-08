@@ -16,7 +16,7 @@ final class SiteOptions
     {
         return $site + ['tagline'=>'','favicon'=>'','language'=>'de-AT','timezone'=>'Europe/Vienna','date_format'=>'d.m.Y','time_format'=>'H:i',
             'homepage'=>'theme','home_de'=>'','home_en'=>'','posts_per_page'=>9,'discourage_indexing'=>true,
-            'categories'=>['practice'=>'Practice / Praxis','planning'=>'Planning / Planung'],'default_category'=>'practice'];
+            'categories'=>['uncategorized'=>'Uncategorized'],'default_category'=>'uncategorized'];
     }
 
     public static function readInput(string $section,array $input,array $live,array $images): array
@@ -63,17 +63,6 @@ final class SiteOptions
 
     private static function writing(array $input): array
     {
-        $categories = [];
-        foreach (preg_split('/\R/',Store::field($input,'categories',6000,true)) as $line) {
-            if (trim($line)==='') continue;
-            [$slug,$label] = array_map('trim',array_pad(explode('|',$line,2),2,''));
-            if (!preg_match('/^[a-z0-9][a-z0-9-]{0,59}$/D',$slug) || $label==='' || mb_strlen($label)>100 || isset($categories[$slug])) {
-                throw new \InvalidArgumentException('Use a unique lowercase slug and label, separated by |.');
-            }
-            $categories[$slug] = $label;
-        }
-        $default = Store::field($input,'default_category',60,true);
-        if (!isset($categories[$default]) || count($categories)>30) throw new \InvalidArgumentException('Choose an existing default category, with at most 30 categories.');
-        return ['categories'=>$categories,'default_category'=>$default];
+        return [];
     }
 }

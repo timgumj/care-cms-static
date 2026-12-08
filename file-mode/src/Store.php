@@ -594,6 +594,22 @@ final class Store
         });
     }
 
+    /** Apply a category change to the working copy and the live site, then publish. The callback gets each site by reference. */
+    public function changeCategories(callable $change): mixed
+    {
+        return $this->locked(function () use ($change) {
+            $site = $this->workspace();
+            $live = $this->published();
+            $result = $change($site);
+            $change($live);
+            $site['configVersion'] = ($site['configVersion'] ?? 1) + 1;
+            $release = $this->build($live);
+            $this->write($this->root.'/workspace.json',$site);
+            $this->activate($release);
+            return $result;
+        });
+    }
+
     public function updateSiteSettings(array $settings, int $version): void
     {
         $this->locked(function () use ($settings,$version) {
@@ -934,7 +950,7 @@ final class Store
         $globals=array_diff_key($site,['pages'=>true,'renderFingerprints'=>true]);
         $globals['pageIndex']=array_map(static fn(array $p):array=>array_intersect_key($p,array_flip(['id','path','title','kind','locale','wasPublished','trashedAt'])),$site['pages']);
         $globals['articles']=array_filter($site['pages'],static fn(array $p):bool=>$p['kind']==='article');
-        $code='';foreach(['Store.php','PageBuilder.php','SitePublisher.php','SitePackage.php','SharedChrome.php','Renderer.php','EmbedPolicy.php','Consent.php','Seo.php','SiteIcon.php','MediaRoutes.php','ImageDelivery.php','SiteOptions.php','Sections.php','Assets.php','Newsletter.php','CareOptions.php'] as $source)$code.=hash_file('sha256',__DIR__.'/'.$source);
+        $code='';foreach(['Store.php','PageBuilder.php','SitePublisher.php','SitePackage.php','SharedChrome.php','Renderer.php','EmbedPolicy.php','Consent.php','Seo.php','SiteIcon.php','MediaRoutes.php','ImageDelivery.php','SiteOptions.php','Sections.php','Assets.php','Newsletter.php','CareOptions.php','Categories.php'] as $source)$code.=hash_file('sha256',__DIR__.'/'.$source);
         $globalKey=hash('sha256',json_encode($globals,JSON_THROW_ON_ERROR).$code.Assets::siteVersion($site));
         $fingerprints=[];
         $id = gmdate('YmdHis').'-'.bin2hex(random_bytes(8));
@@ -970,6 +986,17 @@ final class Store
                 $page['archiveNumber'] = $number;
                 $page['translationKey'] = null;
                 $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($page,$site));
+            }
+            foreach (array_keys(SiteOptions::defaults($site)['categories']) as $slug) {
+                $path = Renderer::archivePath($page['locale']).'category/'.$slug.'/';
+                $in = array_merge([$slug],Categories::descendants($site,$slug));
+                $has = array_filter(Renderer::articles($site,$page['locale']),static fn(array $a):bool=>in_array($a['category']??'',$in,true));
+                if (isset($paths[$path])||!$has) continue;
+                $copy = $page;
+                $copy['path'] = $path;
+                $copy['archiveCategory'] = $slug;
+                $copy['translationKey'] = null;
+                $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($copy,$site));
             }
         }
         if (!isset($paths['/'])) throw new \RuntimeException('A release must contain a homepage.');

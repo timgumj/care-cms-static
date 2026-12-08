@@ -78,7 +78,7 @@ final class Renderer
         }
         $body = match ($page['kind']) {
             'booking' => $this->booking(($site['bookingVisible']??true)?$site['bookingUrl']:'', $english),
-            'archive' => $this->archive($site,$page['locale'],$page['archiveNumber']??1),
+            'archive' => $this->archive($site,$page['locale'],$page['archiveNumber']??1,$page['archiveCategory']??''),
             'article' => $this->article($site,$page),
             default => $page['content'],
         };
@@ -184,13 +184,18 @@ final class Renderer
         return self::archivePath($locale).($number>1?'page/'.$number.'/':'');
     }
 
-    private function archive(array $site, string $locale,int $number): string
+    private function archive(array $site, string $locale,int $number,string $category=''): string
     {
         $articles = self::articles($site,$locale);
-        $limit = $site['posts_per_page']??9;
+        if ($category!=='') {
+            $in = array_merge([$category],Categories::descendants($site,$category));
+            $articles = array_values(array_filter($articles,static fn(array $a):bool=>in_array($a['category']??'',$in,true)));
+        }
+        $limit = $category!=='' ? max(1,count($articles)) : ($site['posts_per_page']??9);
         $last = (int)ceil(count($articles)/$limit);
         $en = $locale==='en-AT';
-        $html = '<main class="file-article vh-wrap"><h1>Blog</h1><div class="file-blog-list">';
+        $heading = $category!=='' ? (SiteOptions::defaults($site)['categories'][$category]??'Blog') : 'Blog';
+        $html = '<main class="file-article vh-wrap"><h1>'.self::escape($heading).'</h1><div class="file-blog-list">';
         foreach (array_slice($articles,($number-1)*$limit,$limit) as $article) {
             $html .= '<article><h2><a href="'.self::escape($article['path']).'">'.self::escape($article['title'])
                 .'</a></h2><p>'.self::escape($article['description']).'</p></article>';

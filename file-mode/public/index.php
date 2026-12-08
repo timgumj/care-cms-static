@@ -264,7 +264,7 @@ try {
                 'woff'=>'font/woff','woff2'=>'font/woff2','ttf'=>'font/ttf','ico'=>'image/x-icon','mp4'=>'video/mp4',
                 'pdf'=>'application/pdf','gif'=>'image/gif'];
             $file = $path==='/assets/file-site.css' || $path==='/assets/file-admin.css'
-                || in_array($path,['/assets/file-announcements.js','/assets/file-media-links.js','/assets/file-media-links.css','/assets/file-site-icon.js','/assets/file-site-icon.css','/assets/file-bulk.js','/assets/file-connect.js'],true) ? dirname(__DIR__).'/public/'.basename($path) : $public.$path;
+                || in_array($path,['/assets/file-announcements.js','/assets/file-media-links.js','/assets/file-media-links.css','/assets/file-site-icon.js','/assets/file-site-icon.css','/assets/file-bulk.js','/assets/file-connect.js','/assets/file-categories.js'],true) ? dirname(__DIR__).'/public/'.basename($path) : $public.$path;
             if (preg_match('~^/assets/uploads/([a-f0-9]{32}\.(?:jpg|png|webp|gif))$~D',$path,$upload)) $file = $store->root.'/uploads/'.$upload[1];
             if (preg_match('~^/assets/legacy/([a-f0-9]{32}\.(?:svg|mp4|woff2))$~D',$path,$legacyFile)) $file = $store->root.'/legacy-files/'.$legacyFile[1];
             if (preg_match('~^/assets/icons/([a-f0-9]{32}(?:-(?:16|32|48|96|180|512)\.png|\.ico))$~D',$path,$iconFile)) {
@@ -401,7 +401,7 @@ try {
     if (!$account) redirectTo('/manage/login/');
     $_SESSION['userRole'] = $account['role'];
     $_SESSION['displayName'] = $account['name'] ?: $account['username'];
-    if ($account['role']!=='admin' && preg_match('~^/manage/(?:care-options|accounts|settings|integrations|connect|starter|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
+    if ($account['role']!=='admin' && preg_match('~^/manage/(?:care-options|accounts|settings|integrations|connect|starter|categories|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
     if ($method==='POST' || $method==='DELETE') requireToken();
     $site = $store->workspace();
     $currentId = $_SESSION['accountId'];
@@ -462,7 +462,7 @@ try {
         if(isset($page['trashedAt'])||!in_array($page['kind'],['page','article'],true))fail(404,'This item is not an editable page.');
         $action=$builderMatch[2]??'';$base=\CareFile\PageBuilder::load($page,$site);$sources=\CareFile\PageBuilder::sources($base['sources'],$site);
         if($method==='GET'&&$action==='')renderAdmin('page-builder',['token'=>$token,'page'=>$page]);
-        if($method==='GET'&&$action==='state/')jsonOut(['document'=>$base['document'],'sources'=>$sources,'page'=>$page,'permissions'=>$editorCaps,'workspaceRules'=>\CareFile\Workspace::permissions($account),'workspacePreferences'=>$store->profile($currentId)['workspace']??array_fill_keys(\CareFile\Workspace::KEYS,true),'authoring'=>$page['kind']==='article'&&($editorCaps['posts']??false)&&\CareFile\PageBuilder::authorable($base['document']),'token'=>$token,'language'=>$_SESSION['language']??'en','library'=>\CareFile\PageBuilder::library($site),'libraryVersion'=>$site['builderLibraryVersion']??1,'defaultTemplate'=>$site['builderArticleTemplate']??null,'modules'=>array_replace(\CareFile\PageBuilder::catalog(),['categories'=>\CareFile\SiteOptions::defaults($site)['categories']])]);
+        if($method==='GET'&&$action==='state/')jsonOut(['document'=>$base['document'],'sources'=>$sources,'page'=>$page,'permissions'=>$editorCaps,'workspaceRules'=>\CareFile\Workspace::permissions($account),'workspacePreferences'=>$store->profile($currentId)['workspace']??array_fill_keys(\CareFile\Workspace::KEYS,true),'authoring'=>$page['kind']==='article'&&($editorCaps['posts']??false)&&\CareFile\PageBuilder::authorable($base['document']),'token'=>$token,'language'=>$_SESSION['language']??'en','library'=>\CareFile\PageBuilder::library($site),'libraryVersion'=>$site['builderLibraryVersion']??1,'defaultTemplate'=>$site['builderArticleTemplate']??null,'modules'=>array_replace(\CareFile\PageBuilder::catalog(),['categories'=>\CareFile\Categories::options($site)])]);
         if($method==='POST'&&in_array($action,['save/','preview/'],true)){
             $input=jsonInput();if(!is_array($input['document']??null))throw new InvalidArgumentException('Missing page modules.');
             $isTemplate=($input['template']??false)===true;if($isTemplate&&!($editorCaps['design']&&$editorCaps['shared']&&$workspaceRules['layouts']))fail(403,'Shared templates are locked.');
@@ -695,6 +695,36 @@ try {
         if ($method==='GET') renderAdmin('addons',['token'=>$token,'site'=>$site,'bookingVisible'=>$store->published()['bookingVisible']??true,'status'=>$_GET['status']??'']);
     }
     if ($method==='GET' && $path==='/manage/releases/') renderAdmin('releases',['token'=>$token,'current'=>$store->current(),'releases'=>$store->releases(),'status'=>$_GET['status']??'']);
+    if ($path==='/manage/categories/' || preg_match('~^/manage/categories/([a-z0-9-]+)/$~D',$path,$categoryMatch)) {
+        $error='';$editing=$categoryMatch[1]??null;
+        if ($editing!==null && !isset(\CareFile\SiteOptions::defaults($site)['categories'][$editing])) fail(404,'Category not found.');
+        if ($method==='POST') {
+            try {
+                $action = $_POST['action']??'';
+                $input = static fn(string $key,int $max):string=>Store::field($_POST,$key,$max);
+                if ($action==='add'||$action==='update') {
+                    $current = $action==='update' ? $input('current',60) : null;
+                    $store->changeCategories(static function(array &$s) use ($current,$input):string {
+                        return \CareFile\Categories::save($s,$current,$input('name',100),$input('slug',60),$input('parent',60),$input('description',1000));
+                    });
+                    redirectTo('/manage/categories/?status='.($action==='add'?'added':'updated'));
+                }
+                if ($action==='delete'||$action==='bulk') {
+                    $slugs = $action==='delete' ? [$input('current',60)] : array_filter(array_map('strval',(array)($_POST['ids']??[])));
+                    $apply = $_POST['apply']??'top';
+                    if ($action==='bulk' && (($_POST['bulk_'.$apply]??'')!=='delete'||!$slugs)) redirectTo('/manage/categories/?status=none');
+                    $count = $store->changeCategories(static fn(array &$s):int=>\CareFile\Categories::remove($s,$slugs));
+                    redirectTo('/manage/categories/?status=deleted&count='.$count);
+                }
+                fail(422,'Choose a valid action.');
+            } catch (InvalidArgumentException|Conflict $e) { $error = $e->getMessage(); }
+        }
+        $needle = Store::field($_GET,'q',160);
+        $rows = array_values(array_filter(\CareFile\Categories::tree($site),static fn(array $row):bool=>$needle===''||mb_stripos($row['name'].' '.$row['slug'],$needle)!==false));
+        $options = \CareFile\SiteOptions::defaults($site);
+        renderAdmin('categories',['token'=>$token,'site'=>$site,'rows'=>$rows,'counts'=>\CareFile\Categories::counts($site),'default'=>$options['default_category'],'query'=>$needle,
+            'editing'=>$editing,'error'=>$error,'status'=>$_GET['status']??'','listOptions'=>[]]);
+    }
     if ($method==='GET' && in_array($path,['/manage/pages/','/manage/articles/'],true)) {
         $kind = $path==='/manage/articles/' ? 'article' : 'page';
         $live = $store->published();
