@@ -203,7 +203,7 @@ final class PageBuilder
         return $css;
     }
     public static function article(array $page,array $site,string $body): ?string {
-        $id=$site['builderArticleTemplate']??null;$layout=$site['builderLibrary'][$id??'']??null;if(!$layout||$layout['kind']!=='template')return null;
+        $id=Categories::template($site,(string)($page['category']??''));$layout=$site['builderLibrary'][$id??'']??null;if(!$layout||$layout['kind']!=='template')return null;
         $options=SiteOptions::defaults($site);$context=['__site'=>$site,'__locale'=>$page['locale'],'title'=>$page['title'],'description'=>$page['description'],'category'=>$options['categories'][$page['category']??'']??($page['category']??''),'date'=>SiteOptions::formatDate($site,$page['publishedAt']??$page['updatedAt'],true),'content'=>$body,'featuredImage'=>$page['featuredImage']??'','featuredAlt'=>$page['featuredAlt']??''];
         if(is_array($context['category']))$context['category']=$context['category']['name']??$context['category']['label']??$page['category'];
         return '<main id="main" class="file-article vh-wrap">'.self::render($layout['document'],$layout['sources'],$context).'</main>';

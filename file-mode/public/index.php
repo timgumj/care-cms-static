@@ -705,7 +705,7 @@ try {
                 if ($action==='add'||$action==='update') {
                     $current = $action==='update' ? $input('current',60) : null;
                     $store->changeCategories(static function(array &$s) use ($current,$input):string {
-                        return \CareFile\Categories::save($s,$current,$input('name',100),$input('slug',60),$input('parent',60),$input('description',1000));
+                        return \CareFile\Categories::save($s,$current,$input('name',100),$input('slug',60),$input('parent',60),$input('description',1000),$input('template',100));
                     });
                     redirectTo('/manage/categories/?status='.($action==='add'?'added':'updated'));
                 }
@@ -722,7 +722,7 @@ try {
         $needle = Store::field($_GET,'q',160);
         $rows = array_values(array_filter(\CareFile\Categories::tree($site),static fn(array $row):bool=>$needle===''||mb_stripos($row['name'].' '.$row['slug'],$needle)!==false));
         $options = \CareFile\SiteOptions::defaults($site);
-        renderAdmin('categories',['token'=>$token,'site'=>$site,'rows'=>$rows,'counts'=>\CareFile\Categories::counts($site),'default'=>$options['default_category'],'query'=>$needle,
+        renderAdmin('categories',['token'=>$token,'site'=>$site,'templates'=>array_map(static fn(array $l):string=>(string)($l['name']??''),array_filter(\CareFile\PageBuilder::library($store->published()),static fn($l)=>($l['kind']??'')==='template')),'rows'=>$rows,'counts'=>\CareFile\Categories::counts($site),'default'=>$options['default_category'],'query'=>$needle,
             'editing'=>$editing,'error'=>$error,'status'=>$_GET['status']??'','listOptions'=>[]]);
     }
     if ($method==='GET' && in_array($path,['/manage/pages/','/manage/articles/'],true)) {

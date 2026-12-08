@@ -5,6 +5,11 @@ $screenTitle = $editing!==null ? $t('Edit category','Kategorie bearbeiten') : $t
 $active = 'articles';
 $names = \CareFile\SiteOptions::defaults($site)['categories'];
 $meta = $site['categoryMeta'] ?? [];
+$tplSelect = static function (string $selected) use ($templates,$t): string {
+  $html = '<select name="template"><option value="">'.$t('Inherit (parent or site default)','Erben (übergeordnet oder Standard)').'</option>';
+  foreach ($templates as $id=>$name) $html .= '<option value="'.View::escape($id).'"'.($id===$selected?' selected':'').'>'.View::escape($name).'</option>';
+  return $html.'</select>';
+};
 $packageSite = isset($site['packageVersion']);
 $archiveLocale = 'de-AT';
 foreach ($site['pages'] as $candidate) if ($candidate['kind']==='archive') { $archiveLocale = $candidate['locale']; break; }
@@ -27,6 +32,7 @@ require __DIR__.'/chrome.php';
     <div class="file-category-field"><label for="category-slug"><?= $t('Slug','Slug') ?></label><div><input id="category-slug" name="slug" maxlength="60" required value="<?= View::escape($editing) ?>"><p><?= $t('The slug is the URL-friendly version of the name: lowercase letters, numbers and hyphens.','Der Slug ist die URL-freundliche Form des Namens: Kleinbuchstaben, Zahlen und Bindestriche.') ?></p></div></div>
     <div class="file-category-field"><label for="category-parent"><?= $t('Parent category','Übergeordnete Kategorie') ?></label><div><?= $parentSelect($editing,$row['parent']) ?><p><?= $t('Nest categories up to three levels: parent, sub and sub of sub.','Kategorien lassen sich bis zu drei Ebenen verschachteln: Haupt-, Unter- und Unter-Unterkategorie.') ?></p></div></div>
     <div class="file-category-field"><label for="category-description"><?= $t('Description','Beschreibung') ?></label><div><textarea id="category-description" name="description" rows="5" maxlength="1000"><?= View::escape($row['description']) ?></textarea></div></div>
+    <div class="file-category-field"><label for="category-template"><?= $t('Blog design','Blogdesign') ?></label><div><?= $tplSelect($meta[$editing]['template']??'') ?><p><?= $t('Shared blog template for articles in this category. Sub categories inherit it.','Gemeinsame Blogvorlage für Artikel dieser Kategorie. Unterkategorien erben sie.') ?></p></div></div>
     <div class="file-category-actions"><button class="cms-solid-button"><?= $t('Update','Aktualisieren') ?></button><a href="/manage/categories/"><?= $t('Back to categories','Zurück zu den Kategorien') ?></a></div>
   </form>
   <?php if ($editing!==$default): ?><form method="post" action="/manage/categories/" class="file-category-delete" data-confirm="<?= View::escape($t('Delete this category? Its articles move to the default category.','Diese Kategorie löschen? Ihre Artikel wechseln in die Standardkategorie.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="current" value="<?= View::escape($editing) ?>"><button><?= $t('Delete','Löschen') ?></button></form><?php endif ?>
@@ -45,6 +51,7 @@ require __DIR__.'/chrome.php';
       <label><?= $t('Slug','Slug') ?><input name="slug" maxlength="60"></label><p><?= $t('Used in the web address. Filled in from the name if left empty.','Wird in der Webadresse verwendet. Wird aus dem Namen erzeugt, wenn leer.') ?></p>
       <label for="category-parent"><?= $t('Parent category','Übergeordnete Kategorie') ?></label><?= $parentSelect(null,'') ?><p><?= $t('Up to three levels: parent, sub and sub of sub.','Bis zu drei Ebenen: Haupt-, Unter- und Unter-Unterkategorie.') ?></p>
       <label><?= $t('Description','Beschreibung') ?><textarea name="description" rows="4" maxlength="1000"></textarea></label>
+      <label><?= $t('Blog design','Blogdesign') ?><?= $tplSelect('') ?></label><p><?= $t('Published shared blog template for this category.','Veröffentlichte gemeinsame Blogvorlage für diese Kategorie.') ?></p>
       <button class="cms-solid-button"><?= $t('Add category','Kategorie hinzufügen') ?></button>
     </form>
     <div>
@@ -70,7 +77,7 @@ require __DIR__.'/chrome.php';
             <?php if (!$isDefault): ?><form action="/manage/categories/" method="post" data-confirm="<?= View::escape($t('Delete this category? Its articles move to the default category.','Diese Kategorie löschen? Ihre Artikel wechseln in die Standardkategorie.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="current" value="<?= View::escape($slug) ?>"><button><?= $t('Delete','Löschen') ?></button></form><?php endif ?>
           </nav></div></td>
         <td><?= $row['description']!=='' ? View::escape(mb_strimwidth($row['description'],0,90,'…')) : '—' ?></td><td><?= View::escape($slug) ?></td><td><?= (int)($counts[$slug]??0) ?></td></tr>
-        <tr class="file-quick-row" id="quick-<?= View::escape($slug) ?>" hidden><td></td><td colspan="4"><form method="post" action="/manage/categories/" class="file-quick-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="action" value="update"><input type="hidden" name="current" value="<?= View::escape($slug) ?>"><input type="hidden" name="description" value="<?= View::escape($row['description']) ?>">
+        <tr class="file-quick-row" id="quick-<?= View::escape($slug) ?>" hidden><td></td><td colspan="4"><form method="post" action="/manage/categories/" class="file-quick-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="action" value="update"><input type="hidden" name="current" value="<?= View::escape($slug) ?>"><input type="hidden" name="description" value="<?= View::escape($row['description']) ?>"><input type="hidden" name="template" value="<?= View::escape($meta[$slug]['template']??'') ?>">
           <label><?= $t('Name','Name') ?><input name="name" maxlength="100" required value="<?= View::escape($row['name']) ?>"></label>
           <label><?= $t('Slug','Slug') ?><input name="slug" maxlength="60" required value="<?= View::escape($slug) ?>"></label>
           <label><?= $t('Parent category','Übergeordnete Kategorie') ?><?= str_replace('id="category-parent"','',$parentSelect($slug,$row['parent'])) ?></label>

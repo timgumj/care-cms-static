@@ -425,7 +425,7 @@ final class Store
                 $site['builderArticleTemplate']=$id?:null;$live['builderArticleTemplate']=$id?:null;
             }elseif($operation==='delete'){
                 if(!isset($site['builderLibrary'][$id]))throw new \OutOfBoundsException('Pattern not found.');
-                $live=$this->published();if(($site['builderArticleTemplate']??null)===$id||($live['builderArticleTemplate']??null)===$id)throw new \InvalidArgumentException('Choose another blog template before deleting this one.');
+                $live=$this->published();if(($site['builderArticleTemplate']??null)===$id||($live['builderArticleTemplate']??null)===$id||Categories::usesTemplate($site,$id)||Categories::usesTemplate($live,$id))throw new \InvalidArgumentException('Choose another blog template before deleting this one.');
                 if(($site['builderLibrary'][$id]['kind']??'')==='template'&&!$caps['shared'])throw new \InvalidArgumentException('Shared templates are locked.');
                 unset($site['builderLibrary'][$id]);
                 if(isset($live['builderLibrary'][$id])){if(!$caps['publish'])throw new \InvalidArgumentException('Template publishing is locked.');unset($live['builderLibrary'][$id]);}else $live=null;

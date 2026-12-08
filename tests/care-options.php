@@ -20,5 +20,9 @@ $bad=$p;$bad['path']='/manage/trap/';rejects(fn()=>$store->updatePage($id,$p['ve
 $home=$store->workspace()['pages']['vita-en-home'];$bad=$home;$bad['path']='/en/not-home/';rejects(fn()=>$store->updatePage($home['id'],$home['version'],$bad,false),'required homepage URL remains protected');
 $p['path']='/en/next-permalink/';$store->updatePage($id,$p['version'],$p,true);expect($store->published()['aliases']['/en/permalink-test/']==='/en/next-permalink/','successive renames update redirects without chains');
 $about=$store->workspace()['pages']['vita-en-about'];$about['path']='/en/practice-story/';$store->updatePage($about['id'],$about['version'],$about,true);$live=$store->published();expect(in_array('/en/practice-story/',array_column($live['menus']['en'],'url'),true),'default navigation retains renamed pages');
+$cat=['pages'=>[],'builderLibrary'=>['t1'=>['kind'=>'template'],'t2'=>['kind'=>'template']],'builderArticleTemplate'=>'t1'];
+\CareFile\Categories::save($cat,null,'News','','','','t2');\CareFile\Categories::save($cat,null,'Local','','news','');
+expect(\CareFile\Categories::template($cat,'local')==='t2'&&\CareFile\Categories::template($cat,'uncategorized')==='t1','category blog designs inherit from parents and fall back to the site default');
+rejects(fn()=>\CareFile\Categories::save($cat,null,'Bad','','','','missing'),'category blog design must be an existing template');
 
 echo "Care Options and permalink checks passed.\n";

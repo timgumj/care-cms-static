@@ -107,7 +107,7 @@ final class Categories
     }
 
     /** Create ($current === null) or update a category; returns its slug. */
-    public static function save(array &$site, ?string $current, string $name, string $slug, string $parent, string $description): string
+    public static function save(array &$site, ?string $current, string $name, string $slug, string $parent, string $description, string $template = ''): string
     {
         $names = SiteOptions::defaults($site)['categories'];
         $meta = $site['categoryMeta'] ?? [];
@@ -126,6 +126,7 @@ final class Categories
             $below = $current === null ? 1 : self::height($site, $current);
             if (self::level($meta, $parent) + $below > self::MAX_DEPTH) throw new \InvalidArgumentException('Categories can be nested up to '.self::MAX_DEPTH.' levels: parent, sub and sub of sub.');
         }
+        if ($template !== '' && ($site['builderLibrary'][$template]['kind'] ?? '') !== 'template') throw new \InvalidArgumentException('Choose a blog design that is published.');
         if ($current !== null && $slug !== $current) {
             $renamed = [];
             foreach ($names as $key=>$label) $renamed[$key === $current ? $slug : $key] = $label;
@@ -140,11 +141,30 @@ final class Categories
             if (SiteOptions::defaults($site)['default_category'] === $current) $site['default_category'] = $slug;
         }
         $names[$slug] = $name;
-        $meta[$slug] = ['parent'=>$parent,'description'=>$description];
+        $meta[$slug] = ['parent'=>$parent,'description'=>$description] + ($template !== '' ? ['template'=>$template] : []);
         $site['categories'] = $names;
         $site['categoryMeta'] = $meta;
         $site['default_category'] = SiteOptions::defaults($site)['default_category'];
         return $slug;
+    }
+
+    /** Blog design for a category: its own, else the nearest parent's, else the site default. */
+    public static function template(array $site, string $slug): ?string
+    {
+        $meta = $site['categoryMeta'] ?? [];
+        for ($i = 0; $i < self::MAX_DEPTH && $slug !== ''; $i++) {
+            $id = $meta[$slug]['template'] ?? '';
+            if ($id !== '' && ($site['builderLibrary'][$id]['kind'] ?? '') === 'template') return $id;
+            $slug = (string) ($meta[$slug]['parent'] ?? '');
+        }
+        return $site['builderArticleTemplate'] ?? null;
+    }
+
+    /** Whether any category uses the given blog design. */
+    public static function usesTemplate(array $site, string $id): bool
+    {
+        foreach ($site['categoryMeta'] ?? [] as $entry) if (($entry['template'] ?? '') === $id) return true;
+        return false;
     }
 
     /** Delete categories; their articles move to the default category and children move up one level. */
