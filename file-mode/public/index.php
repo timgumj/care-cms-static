@@ -150,6 +150,24 @@ function finishCareSignIn(Store $store,string $id,array $account): never
     redirectTo('/manage/');
 }
 
+function notifyInquiry(array $item, array $site, string $origin): bool
+{
+    $dsn = getenv('CARE_ACCOUNT_MAILER_DSN');
+    $recipient = (string)($site['inquiryEmail']??'');
+    $sender = getenv('LOGIN_MAIL_FROM');
+    if (!$dsn || !preg_match('~^smtps?://~i',$dsn) || !$recipient || !$sender) return false;
+    $line = static fn(string $s): string => str_replace(["\r","\n"],' ',$s);
+    try {
+        $mail = (new \Symfony\Component\Mime\Email())->from($sender)->to($recipient)->replyTo($item['email'])
+            ->subject('Inquiry | '.$line($item['postTitle']))
+            ->text("Post: {$line($item['postTitle'])}\nLink: ".rtrim($origin,'/')."{$item['postPath']}\n\nName: {$line($item['name'])}\nEmail: {$item['email']}\nPhone: {$line($item['phone'])}\n\n{$item['message']}");
+        (new \Symfony\Component\Mailer\Mailer(\Symfony\Component\Mailer\Transport::fromDsn($dsn)))->send($mail);
+        return true;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
 function notifySupport(array $ticket, string $origin): bool
 {
     $dsn = getenv('CARE_ACCOUNT_MAILER_DSN');
@@ -222,6 +240,24 @@ try {
         jsonOut([]);
     }
     if (str_starts_with($path,'/api/v1/')) \CareFile\ContentApi::serve($store,$method,$path);
+    if ($path==='/inquiry/') {
+        if ($method!=='POST') fail(405,'Method not allowed.');
+        \CareFile\ContentApi::throttle($store->root,'inquiry',10);
+        $origin=$_SERVER['HTTP_ORIGIN']??'';
+        if ($origin!=='' && strtolower((string)parse_url($origin,PHP_URL_HOST))!==strtolower(explode(':',$host)[0])) fail(403,'Cross-site inquiries are not accepted.');
+        $copy=['en'=>['Thank you','Your inquiry was sent. We will get back to you soon.','Back'],'de'=>['Danke','Ihre Anfrage wurde gesendet. Wir melden uns bald.','Zurück']];
+        $lang=str_starts_with($_SERVER['HTTP_ACCEPT_LANGUAGE']??'','de')?'de':'en';$back='/';$ok=true;$message=$copy[$lang][1];
+        try {
+            if (($_POST['website']??'')==='') {
+                $item=$store->addInquiry($_POST);$back=$item['postPath'];
+                notifyInquiry($item,$store->published(),\CareFile\Hosting::origin());
+            } else $back='/';
+        } catch (InvalidArgumentException $e) { $ok=false;$message=$e->getMessage();http_response_code(422); }
+        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'");
+        header('Content-Type: text/html; charset=UTF-8');
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.htmlspecialchars($ok?$copy[$lang][0]:'Error').'</title><style>body{font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:0 24px}a{color:inherit}</style><h1>'.htmlspecialchars($ok?$copy[$lang][0]:'Error').'</h1><p>'.htmlspecialchars($message).'</p><p><a href="'.htmlspecialchars($back).'">'.htmlspecialchars($copy[$lang][2]).'</a></p>';
+        exit;
+    }
     if ($method==='GET' && $path==='/api/content/') {
         \CareFile\ContentApi::throttle($store->root,'legacy',300);
         $draft = isset($_GET['draft']);
@@ -401,7 +437,7 @@ try {
     if (!$account) redirectTo('/manage/login/');
     $_SESSION['userRole'] = $account['role'];
     $_SESSION['displayName'] = $account['name'] ?: $account['username'];
-    if ($account['role']!=='admin' && preg_match('~^/manage/(?:care-options|accounts|settings|integrations|connect|starter|categories|fields|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
+    if ($account['role']!=='admin' && preg_match('~^/manage/(?:care-options|accounts|settings|integrations|connect|starter|categories|fields|inquiries|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
     if ($method==='POST' || $method==='DELETE') requireToken();
     $site = $store->workspace();
     $currentId = $_SESSION['accountId'];
@@ -724,6 +760,25 @@ try {
         $options = \CareFile\SiteOptions::defaults($site);
         renderAdmin('categories',['token'=>$token,'site'=>$site,'templates'=>array_map(static fn(array $l):string=>(string)($l['name']??''),array_filter(\CareFile\PageBuilder::library($store->published()),static fn($l)=>($l['kind']??'')==='template')),'rows'=>$rows,'counts'=>\CareFile\Categories::counts($site),'default'=>$options['default_category'],'query'=>$needle,
             'editing'=>$editing,'error'=>$error,'status'=>$_GET['status']??'','listOptions'=>[]]);
+    }
+    if ($path==='/manage/inquiries/') {
+        $error='';
+        if ($method==='POST') {
+            try {
+                $action=$_POST['action']??'';
+                if ($action==='recipient') {
+                    $email=Store::field($_POST,'email',254);
+                    if ($email!=='' && !filter_var($email,FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Enter a valid email address.');
+                    $store->changeCategories(static function(array &$s)use($email):void{if($email==='')unset($s['inquiryEmail']);else $s['inquiryEmail']=$email;});
+                    redirectTo('/manage/inquiries/?status=saved');
+                }
+                if (!in_array($action,['read','unread','delete'],true)) fail(422,'Choose a valid action.');
+                $store->changeInquiry($action,array_map('strval',(array)($_POST['ids']??[])));
+                redirectTo('/manage/inquiries/?status=updated');
+            } catch (InvalidArgumentException $e) { $error=$e->getMessage(); }
+        }
+        $items=array_reverse($store->inquiries());
+        renderAdmin('inquiries',['token'=>$token,'site'=>$site,'items'=>$items,'error'=>$error,'status'=>$_GET['status']??'','listOptions'=>[]]);
     }
     if ($path==='/manage/fields/') {
         $error='';$editing=is_string($_GET['edit']??null)&&\CareFile\Fields::find($site,$_GET['edit'])?$_GET['edit']:null;

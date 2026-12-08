@@ -636,6 +636,45 @@ final class Store
         return is_file($file) ? $this->read($file) : [];
     }
 
+    public function inquiries(): array
+    {
+        $file = $this->root.'/inquiries.json';
+        return is_file($file) ? $this->read($file) : [];
+    }
+
+    /** Stores a visitor inquiry about one published article; the article is resolved here, never trusted from the form. */
+    public function addInquiry(array $input): array
+    {
+        return $this->locked(function () use ($input) {
+            $site = $this->published();
+            $post = $site['pages'][self::field($input,'post',40,true)] ?? null;
+            if (!$post || $post['kind']!=='article' || isset($post['trashedAt']) || !($post['wasPublished']??false)) throw new \InvalidArgumentException('This post is not available.');
+            $email = self::field($input,'email',254,true);
+            if (!filter_var($email,FILTER_VALIDATE_EMAIL)) throw new \InvalidArgumentException('Enter a valid email address.');
+            $items = $this->inquiries();
+            if (count($items) >= 1000) throw new \InvalidArgumentException('The inbox is full. Please contact us directly.');
+            $id = bin2hex(random_bytes(12));
+            $items[$id] = ['id'=>$id,'createdAt'=>gmdate('c'),'name'=>self::field($input,'name',120,true),'email'=>$email,'phone'=>self::field($input,'phone',40),
+                'message'=>self::field($input,'message',4000,true),'postId'=>$post['id'],'postTitle'=>$post['title'],'postPath'=>$post['path'],
+                'category'=>$post['category']??'','fields'=>$post['fields']??[],'read'=>false];
+            $this->write($this->root.'/inquiries.json',$items);
+            return $items[$id];
+        });
+    }
+
+    public function changeInquiry(string $action, array $ids): void
+    {
+        $this->locked(function () use ($action,$ids) {
+            $items = $this->inquiries();
+            foreach ($ids as $id) {
+                if (!isset($items[$id])) continue;
+                if ($action==='delete') unset($items[$id]);
+                else $items[$id]['read'] = $action==='read';
+            }
+            $this->write($this->root.'/inquiries.json',$items);
+        });
+    }
+
     public function mediaMetadata(): array
     {
         $file = $this->root.'/media.json';

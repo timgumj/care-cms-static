@@ -732,3 +732,6 @@ body.file-workspace .file-post-fields legend{font-size:14px;font-weight:600;padd
 body.file-workspace .file-post-fields p{font-size:14px;margin:4px 0 0}
 body.file-workspace .file-field-categories{border:1px solid #d0d5dd;padding:12px;display:grid;gap:8px}
 body.file-workspace .file-field-check{display:flex;gap:8px;align-items:center;font-size:14px}
+body.file-workspace .file-inquiry-new td:first-child{font-weight:600}
+body.file-workspace .file-content-datagrid td form{display:inline-block;margin:0 8px 4px 0}
+body.file-workspace .file-content-datagrid td form button{background:none;border:0;padding:4px 0;font-size:14px;text-decoration:underline;cursor:pointer;color:inherit}

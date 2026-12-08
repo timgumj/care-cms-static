@@ -14,7 +14,7 @@ $groups = [
             [$t('All pages','Alle Seiten'),'/manage/pages/'],[$t('Add page','Seite hinzufügen'),$newPage]
         ]],
         ['articles',$t('Articles','Artikel'),'nav-articles','/manage/articles/',[
-            [$t('All articles','Alle Artikel'),'/manage/articles/'],[$t('Add article','Artikel hinzufügen'),$newArticle],...($admin?[[$t('Categories','Kategorien'),'/manage/categories/'],[$t('Custom fields','Eigene Felder'),'/manage/fields/']]:[])
+            [$t('All articles','Alle Artikel'),'/manage/articles/'],[$t('Add article','Artikel hinzufügen'),$newArticle],...($admin?[[$t('Categories','Kategorien'),'/manage/categories/'],[$t('Custom fields','Eigene Felder'),'/manage/fields/'],[$t('Inquiries','Anfragen'),'/manage/inquiries/']]:[])
         ]],
         ['media',$t('Media','Medien'),'nav-media','/manage/library/',[[$t('Library','Mediathek'),'/manage/library/'],[$t('Add files','Dateien hinzufügen'),'/manage/library/#media-upload']]],
         ['announcements',$t('Announcements','Ankündigungen'),'nav-announcements','/manage/announcements/'],
