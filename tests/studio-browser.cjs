@@ -3,7 +3,7 @@ const {execFileSync,spawn}=require('node:child_process'),{chromium}=require('pla
 const root=path.resolve(__dirname,'..'),work=fs.mkdtempSync(path.join(os.tmpdir(),'care-studio-')),data=path.join(work,'data'),php=process.env.PHP_BINARY||'php',origin='http://127.0.0.1:8064';
 const username='studio-'+crypto.randomBytes(4).toString('hex'),password=crypto.randomBytes(20).toString('hex');
 execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--origin='+origin,'--starter=vita'],{cwd:root,input:password+'\n'});
-const env={...process.env,CARE_FILE_ROOT:data,CARE_VISUAL_PILOT:'1',CARE_STUDIO_PORT:'8065',CARE_STUDIO_RENDERER:'http://127.0.0.1:8065/render',CARE_STATIC_PUBLISH:'1',CARE_FRONTEND_ORIGIN:origin,CARE_THEME_MEDIA_ROOT:path.join(root,'examples/vita/theme')};
+const env={...process.env,CARE_FILE_ROOT:data,CARE_VISUAL_PILOT:'1',CARE_PAGE_BUILDER:'0',CARE_STUDIO_PORT:'8065',CARE_STUDIO_RENDERER:'http://127.0.0.1:8065/render',CARE_STATIC_PUBLISH:'1',CARE_FRONTEND_ORIGIN:origin,CARE_THEME_MEDIA_ROOT:path.join(root,'examples/vita/theme')};
 const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php';$store=careFileStore();"+code],{cwd:root,env,encoding:'utf8'});
 mutate('(new \\CareFile\\VisualPilot($store))->state();');
 const editorPassword=crypto.randomBytes(20).toString('hex');mutate("$store->saveTeamMember(null,['email'=>'editor@example.invalid','name'=>'Local Editor','role'=>'editor','enabled'=>'1','password'=>'"+editorPassword+"']);");
