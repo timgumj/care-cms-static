@@ -1,5 +1,21 @@
 # Deployment
 
+## Browser installer
+
+The reusable installer ZIP contains no administrator credentials or client content. Release maintainers build it once after installing dependencies and running `npm run build:assets` and `npm run build:studio`:
+
+```sh
+php file-mode/bin/build-installer.php --output=care-cms-installer.zip
+```
+
+In the hosting File Manager, upload and extract the ZIP into a new directory. Point the domain document root to its `public/` folder, enable HTTPS, and make `data/` writable by PHP. Keep `app/` and `data/` outside **every** publicly accessible document root. Remove the uploaded ZIP from the server after extraction.
+
+Open the domain in a browser. The installer checks PHP and its extensions and creates a one-time code in `data/installation-code.txt`; retrieve this code using File Manager. Enter it along with the site name, administrator email and password, and choose a clean site or VITA. The code expires after 24 hours and is replaced after 10 wrong attempts; reload the page and read the new code. The installer refuses nonempty data folders and locks itself after installation. If installation is interrupted, do not overwrite existing data: inspect the private folder and server error log before retrying.
+
+The supplied routing configuration targets Apache with rewrite support. Other servers require equivalent rules. The site starts with indexing discouraged; review site settings before launch. The AI editing API works only over HTTPS (except the local PHP development server).
+
+## Preparing a website package
+
 Install and test locally before packaging. Run `npm ci && npm run build:assets` to include the self-hosted visual editor in the hosting package. The demo is fictional and stays noindex. Replace it with a reviewed client frontend package separately.
 
 ```sh

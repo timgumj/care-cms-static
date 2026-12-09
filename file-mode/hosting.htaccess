@@ -1,6 +1,7 @@
 Options -Indexes
 DirectoryIndex index.php
 RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteRule (^|/)\. - [F,L]
 # Apply shared image replacements even when the original theme file still exists.
 # The PHP image fast path serves unchanged files without loading the CMS.

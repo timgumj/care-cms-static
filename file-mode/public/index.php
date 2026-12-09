@@ -239,6 +239,7 @@ try {
         }
         jsonOut([]);
     }
+    if (str_starts_with($path,'/api/ai/v1/')) (new \CareFile\AiApi($store))->serve($method,$path);
     if (str_starts_with($path,'/api/v1/')) \CareFile\ContentApi::serve($store,$method,$path);
     if ($path==='/inquiry/') {
         if ($method!=='POST') fail(405,'Method not allowed.');
@@ -1079,7 +1080,7 @@ try {
         renderAdmin('starter',['token'=>$token,'starter'=>Store::starterOf($store->workspace()),'error'=>$error,'status'=>$_GET['status']??'']);
     }
     if ($path==='/manage/connect/') {
-        $api = new \CareFile\ContentApi($store->root);$newKey='';$error='';$check=null;
+        $api = new \CareFile\ContentApi($store->root);$ai = new \CareFile\AiApi($store);$newKey='';$newAiKey='';$error='';$check=null;
         if ($method==='POST') {
             try {
                 $action = $_POST['action']??'';
@@ -1092,11 +1093,13 @@ try {
                 elseif ($action==='origins') $api->setOrigins(Store::field($_POST,'origins',2000));
                 elseif ($action==='create') $newKey = $api->createKey(Store::field($_POST,'name',60));
                 elseif ($action==='revoke') $api->revokeKey(Store::field($_POST,'id',20));
+                elseif ($action==='ai-create') $newAiKey = $ai->createKey(Store::field($_POST,'name',60));
+                elseif ($action==='ai-revoke') $ai->revokeKey(Store::field($_POST,'id',32));
                 else fail(422,'Choose a valid action.');
-                if ($newKey===''&&$check===null) redirectTo('/manage/connect/?status=saved');
+                if ($newKey===''&&$newAiKey===''&&$check===null) redirectTo('/manage/connect/?status=saved');
             } catch (InvalidArgumentException $e) { $error = $e->getMessage(); }
         }
-        renderAdmin('connect',['token'=>$token,'config'=>$api->config(),'origin'=>rtrim((string)($store->published()['origin']??''),'/'),'newKey'=>$newKey,'error'=>$error,'status'=>$_GET['status']??'','check'=>$check,'prompt'=>\CareFile\ContentApi::prompt($store->published(),rtrim((string)($store->published()['origin']??''),'/'))]);
+        renderAdmin('connect',['token'=>$token,'config'=>$api->config(),'aiKeys'=>$ai->keys(),'origin'=>rtrim((string)($store->published()['origin']??''),'/'),'newKey'=>$newKey,'newAiKey'=>$newAiKey,'error'=>$error,'status'=>$_GET['status']??'','check'=>$check,'prompt'=>\CareFile\ContentApi::prompt($store->published(),rtrim((string)($store->published()['origin']??''),'/'))]);
     }
     if ($path==='/manage/design/') {
         $layout = $store->published();

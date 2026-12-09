@@ -10,6 +10,18 @@ require __DIR__.'/chrome.php';
 <?php if ($error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>
 <?php if ($status==='saved'): ?><p class="notice" role="status"><?= $t('Changes saved.','Änderungen gespeichert.') ?></p><?php endif ?>
 
+<section class="cms-settings-panel"><h2><?= $t('AI editing connection','KI-Bearbeitungsverbindung') ?></h2>
+<p><?= $t('An AI editing key can create, edit and publish pages and blog designs without approval. Use it only with a trusted tool; keep it private and revoke it if compromised. It is separate from the read-only frontend keys.','Ein KI-Bearbeitungsschlüssel kann Seiten und Blogdesigns ohne Freigabe erstellen, bearbeiten und veröffentlichen. Verwenden Sie ihn nur mit vertrauenswürdigen Werkzeugen, halten Sie ihn geheim und widerrufen Sie ihn bei Missbrauch. Er ist von schreibgeschützten Frontend-Schlüsseln getrennt.') ?></p>
+<?php if ($newAiKey!==''): ?><p class="notice" role="status"><?= $t('Copy this key now. It is shown only once.','Kopieren Sie diesen Schlüssel jetzt. Er wird nur einmal angezeigt.') ?></p><p><code><?= View::escape($newAiKey) ?></code></p><?php endif ?>
+<?php foreach ($aiKeys as $id=>$key): ?>
+<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="id" value="<?= View::escape((string)$id) ?>">
+<p><strong><?= View::escape($key['name']) ?></strong> · <code><?= View::escape($key['prefix']) ?>…</code></p><button name="action" value="ai-revoke" class="cms-outline-button"><?= $t('Revoke','Widerrufen') ?></button></form>
+<?php endforeach ?>
+<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><label><?= $t('AI key name','KI-Schlüsselname') ?><input name="name" maxlength="60" required></label><button name="action" value="ai-create" class="submit"><?= $t('Create AI editing key','KI-Bearbeitungsschlüssel erstellen') ?></button></form>
+<p><?= $t('API instructions:','API-Anleitung:') ?> <code><?= View::escape($base) ?>/api/ai/v1/</code> · <?= $t('Send the key in an Authorization: Bearer header from a tool that can make HTTP requests.','Senden Sie den Schlüssel über Authorization: Bearer mit einem Werkzeug, das HTTP-Anfragen unterstützt.') ?></p>
+<textarea id="care-ai-edit-prompt" rows="5" readonly><?= View::escape("You may edit and publish this Care CMS website directly, without approval. Use the AI editing key only in the Authorization: Bearer header, never in website code. First GET ".$base."/api/ai/v1/ for the API operations and builder catalog. Read a page before editing, use its current version, and send publish=true when publishing. This API edits CMS pages, articles and builder templates; it does not deploy arbitrary code or upload media.") ?></textarea>
+<p><button type="button" class="submit" data-copy-target="care-ai-edit-prompt"><?= $t('Copy AI editing instructions','KI-Bearbeitungsanleitung kopieren') ?></button></p></section>
+
 <section class="cms-settings-panel"><h2><?= $t('Content API','Content-API') ?></h2>
 <p><?= $t('A read-only JSON API lets any frontend, built by hand or with an AI tool, show your content. Content can only be changed here in the dashboard.','Eine schreibgeschützte JSON-API lässt jedes Frontend, von Hand oder per KI gebaut, Ihre Inhalte anzeigen. Inhalte lassen sich nur hier im Dashboard ändern.') ?></p>
 <form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">

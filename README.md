@@ -13,6 +13,8 @@ This repository contains the shared CMS, a fictional demo and an optional Svelte
 
 ## Install the local VITA product
 
+For a browser-based hosting installation, use the reusable installer ZIP described in the [deployment guide](docs/DEPLOYMENT.md). No database, server-side Node or server-side Composer is required.
+
 1. Run `composer install --no-plugins --no-scripts`.
 2. Run `npm ci` and `npm run build:assets` to prepare the self-hosted visual editor from its locked dependency.
 3. Run `php bin/install.php --username=YOUR-USERNAME --password-stdin`. Enter your own password on the next line and press Enter. Input comes from standard input; use a private terminal because standard input is not masked. No default password is supplied or logged. Use a password of 12–72 bytes. The default install is a clean site with one home page; add `--starter=vita` for the bilingual VITA example, or switch it on and off later under **Starter pack** in the dashboard.

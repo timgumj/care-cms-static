@@ -1,0 +1,221 @@
+<?php
+declare(strict_types=1);
+namespace CareFile;
+
+/** Separate credentials and endpoints for direct CMS editing. */
+final class AiApi
+{
+    private string $file;
+
+    public function __construct(private readonly Store $store)
+    {
+        $this->file = $store->root.'/ai-api.json';
+    }
+
+    public function keys(): array
+    {
+        if (!is_file($this->file)) return [];
+        $data = json_decode((string)file_get_contents($this->file), true, 32, JSON_THROW_ON_ERROR);
+        if (!is_array($data) || !isset($data['keys']) || !is_array($data['keys'])) throw new \RuntimeException('AI connection settings are invalid.');
+        return $data['keys'];
+    }
+
+    private function change(callable $change): void
+    {
+        $lock = fopen($this->file.'.lock', 'c');
+        if ($lock === false || !flock($lock, LOCK_EX)) throw new \RuntimeException('AI connection settings are busy.');
+        try {
+            $keys = $change($this->keys());
+            $temp = $this->file.'.'.bin2hex(random_bytes(8)).'.tmp';
+            $json = json_encode(['keys'=>$keys], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
+            if (file_put_contents($temp, $json, LOCK_EX) === false) throw new \RuntimeException('Cannot write AI connection settings.');
+            if (!chmod($temp, 0600) || !rename($temp, $this->file)) {
+                if (is_file($temp)) unlink($temp);
+                throw new \RuntimeException('Cannot protect AI connection settings.');
+            }
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    public function createKey(string $name): string
+    {
+        $name = trim($name);
+        if ($name === '' || mb_strlen($name) > 60) throw new \InvalidArgumentException('Enter an AI key name of up to 60 characters.');
+        $token = 'cak_'.bin2hex(random_bytes(32));
+        $this->change(static function (array $keys) use ($name, $token): array {
+            if (count($keys) >= 10) throw new \InvalidArgumentException('Revoke an unused AI key first.');
+            $keys[bin2hex(random_bytes(8))] = ['name'=>$name, 'hash'=>hash('sha256', $token), 'prefix'=>substr($token, 0, 10), 'createdAt'=>gmdate('c')];
+            return $keys;
+        });
+        return $token;
+    }
+
+    public function revokeKey(string $id): void
+    {
+        $this->change(static function (array $keys) use ($id): array {
+            if (!isset($keys[$id])) throw new \InvalidArgumentException('AI key not found.');
+            unset($keys[$id]);
+            return $keys;
+        });
+    }
+
+    private function authenticate(): string
+    {
+        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+        if (!is_string($header) || !preg_match('/^Bearer (cak_[a-f0-9]{64})$/D', $header, $match)) throw new \DomainException('A valid AI key is required.');
+        $hash = hash('sha256', $match[1]);
+        foreach ($this->keys() as $id=>$key) {
+            if (is_array($key) && is_string($key['hash'] ?? null) && hash_equals($key['hash'], $hash)) return (string)$id;
+        }
+        throw new \DomainException('A valid AI key is required.');
+    }
+
+    private function limit(): void
+    {
+        $directory = $this->store->root.'/ai-rate-limit';
+        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) throw new \RuntimeException('AI request protection is unavailable.');
+        $file = $directory.'/'.hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? '')).'.json';
+        $handle = fopen($file, 'c+');
+        if ($handle === false || !flock($handle, LOCK_EX)) throw new \RuntimeException('AI request protection is unavailable.');
+        try {
+            $raw = stream_get_contents($handle);
+            $data = $raw === '' ? [] : json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
+            if (!is_array($data)) throw new \RuntimeException('AI request protection is invalid.');
+            $window = intdiv(time(), 60);
+            if (($data['window'] ?? null) !== $window) $data = ['window'=>$window, 'count'=>0];
+            $data['count']++;
+            rewind($handle);
+            if (!ftruncate($handle, 0) || fwrite($handle, json_encode($data, JSON_THROW_ON_ERROR)) === false || !fflush($handle)) throw new \RuntimeException('Cannot update AI request protection.');
+            if ($data['count'] > 120) throw new \OverflowException('Too many AI requests. Try again in a minute.');
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+    }
+
+    private function audit(string $id, string $method, string $path): void
+    {
+        $line = json_encode(['at'=>gmdate('c'), 'key'=>$id, 'method'=>$method, 'path'=>$path], JSON_THROW_ON_ERROR)."\n";
+        $file = $this->store->root.'/ai-audit.log';
+        if (is_link($file)) throw new \RuntimeException('AI audit log is unavailable.');
+        $handle = fopen($file, 'ab');
+        if ($handle === false) throw new \RuntimeException('AI audit log is unavailable.');
+        try {
+            if (!chmod($file, 0600) || !flock($handle, LOCK_EX)) throw new \RuntimeException('AI audit log is unavailable.');
+            if (fwrite($handle, $line) !== strlen($line) || !fflush($handle)) throw new \RuntimeException('Cannot write the AI audit log.');
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+    }
+
+    private static function input(): array
+    {
+        $type = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
+        if ($type !== 'application/json') throw new \InvalidArgumentException('Send application/json.');
+        $body = file_get_contents('php://input', false, null, 0, 2000001);
+        if ($body === false || strlen($body) > 2000000) throw new \InvalidArgumentException('Request is too large.');
+        try { $value = json_decode($body, true, 128, JSON_THROW_ON_ERROR); }
+        catch (\JsonException) { throw new \InvalidArgumentException('Invalid JSON.'); }
+        if (!is_array($value) || array_is_list($value)) throw new \InvalidArgumentException('Send a JSON object.');
+        return $value;
+    }
+
+    private static function only(array $value, array $allowed): void
+    {
+        if (array_diff(array_keys($value), $allowed)) throw new \InvalidArgumentException('The request contains unsupported fields.');
+    }
+
+    public function serve(string $method, string $path): never
+    {
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex');
+        try {
+            $local = PHP_SAPI === 'cli-server' && ($_SERVER['REMOTE_ADDR'] ?? '') === '127.0.0.1'
+                && preg_match('~^(?:127\.0\.0\.1|localhost):[0-9]+$~D', $_SERVER['HTTP_HOST'] ?? '');
+            if (($_SERVER['HTTPS'] ?? '') !== 'on' && !$local) \jsonOut(['error'=>'HTTPS is required.'], 403);
+            if (isset($_SERVER['HTTP_ORIGIN'])) \jsonOut(['error'=>'Browser-origin requests are not supported.'], 403);
+            $this->limit();
+            $id = $this->authenticate();
+            if (!$this->store->ready()) \jsonOut(['error'=>'The website is not installed.'], 503);
+            if (!in_array($method, ['GET', 'POST'], true)) \jsonOut(['error'=>'Method not allowed.'], 405);
+            $site = $this->store->workspace();
+            if ($method === 'GET' && $path === '/api/ai/v1/') {
+                \jsonOut([
+                    'protocol'=>1,
+                    'instructions'=>[
+                        'Use this API only from a trusted server-side tool. Do not put the editing key in browser code.',
+                        'Create a page as a draft, then save its builder document with publish=true to publish it.',
+                        'Read a page before editing and send its current version. A 409 means it changed; read it again.',
+                        'Builder nodes use the catalog and the document returned by the page endpoint. Existing source references must come from that page or its library.',
+                        'Only CMS content and builder designs are supported. This API does not deploy arbitrary code or upload media.',
+                    ],
+                    'operations'=>[
+                        'listPages'=>['method'=>'GET','path'=>'/api/ai/v1/pages/'],
+                        'createPage'=>['method'=>'POST','path'=>'/api/ai/v1/pages/','body'=>['title'=>'Title','slug'=>'optional-slug','locale'=>'en-AT','kind'=>'page']],
+                        'readPage'=>['method'=>'GET','path'=>'/api/ai/v1/pages/{id}/'],
+                        'savePage'=>['method'=>'POST','path'=>'/api/ai/v1/pages/{id}/','body'=>['version'=>1,'fields'=>['title'=>'Title'],'document'=>['version'=>1,'nodes'=>[]],'publish'=>true]],
+                        'readLibrary'=>['method'=>'GET','path'=>'/api/ai/v1/library/'],
+                        'saveTemplate'=>['method'=>'POST','path'=>'/api/ai/v1/library/','body'=>['version'=>1,'operation'=>'save','kind'=>'template','name'=>'Blog design','document'=>['version'=>1,'nodes'=>[['id'=>'title','type'=>'binding','binding'=>'title'],['id'=>'body','type'=>'binding','binding'=>'content']]],'publish'=>true]],
+                        'defaultTemplate'=>['method'=>'POST','path'=>'/api/ai/v1/library/','body'=>['version'=>1,'operation'=>'default','id'=>'template-id']],
+                    ],
+                    'catalog'=>PageBuilder::catalog(), 'categories'=>Categories::options($site), 'customFields'=>Fields::schema($site),
+                ]);
+            }
+            if ($method === 'GET' && $path === '/api/ai/v1/pages/') {
+                $pages = array_values(array_map(static fn(array $p): array => array_intersect_key($p, array_flip(['id','title','path','kind','locale','version','wasPublished','category'])), array_filter($site['pages'], static fn(array $p): bool => !isset($p['trashedAt']) && in_array($p['kind'], ['page','article'], true))));
+                \jsonOut(['pages'=>$pages]);
+            }
+            if ($method === 'POST' && $path === '/api/ai/v1/pages/') {
+                $input = self::input();
+                self::only($input, ['title','slug','locale','kind']);
+                $this->audit($id, $method, $path);
+                $pageId = $this->store->createEntry($input);
+                \jsonOut(['page'=>$this->store->workspace()['pages'][$pageId]], 201);
+            }
+            if (preg_match('~^/api/ai/v1/pages/([a-zA-Z0-9-]+)/$~D', $path, $match)) {
+                $page = $site['pages'][$match[1]] ?? throw new \OutOfBoundsException('Page not found.');
+                if (isset($page['trashedAt']) || !in_array($page['kind'], ['page','article'], true)) throw new \OutOfBoundsException('Page not found.');
+                if ($method === 'GET') {
+                    $base = PageBuilder::load($page, $site);
+                    \jsonOut(['page'=>$page, 'document'=>$base['document'], 'sources'=>PageBuilder::sources($base['sources'], $site)]);
+                }
+                $input = self::input();
+                self::only($input, ['version','fields','document','publish']);
+                if (!is_int($input['version'] ?? null) || !is_array($input['fields'] ?? null) || !is_bool($input['publish'] ?? null)) throw new \InvalidArgumentException('Provide version, fields and publish.');
+                self::only($input['fields'], ['title','seoTitle','description','category','featuredImage','featuredAlt','path','fields']);
+                $values = array_replace(array_intersect_key($page, array_flip(['title','seoTitle','description','content','category','featuredImage','featuredAlt','path'])), $input['fields']);
+                if (array_key_exists('document', $input)) {
+                    if (!is_array($input['document'])) throw new \InvalidArgumentException('Invalid page document.');
+                    $values['builderDocument'] = $input['document'];
+                }
+                $this->audit($id, $method, $path);
+                $release = $this->store->updatePage($match[1], $input['version'], $values, $input['publish'], 'owner');
+                \jsonOut(['page'=>$this->store->workspace()['pages'][$match[1]], 'published'=>$input['publish'], 'release'=>$release]);
+            }
+            if ($method === 'GET' && $path === '/api/ai/v1/library/') \jsonOut(['version'=>$site['builderLibraryVersion']??1, 'library'=>PageBuilder::library($site), 'default'=>$site['builderArticleTemplate']??null]);
+            if ($method === 'POST' && $path === '/api/ai/v1/library/') {
+                $input = self::input();
+                self::only($input, ['version','operation','id','name','kind','document','pageId','publish']);
+                if (!is_int($input['version'] ?? null)) throw new \InvalidArgumentException('Provide the library version.');
+                $this->audit($id, $method, $path);
+                \jsonOut($this->store->updateBuilderLibrary($input, 'owner'));
+            }
+            \jsonOut(['error'=>'Unknown endpoint.'], 404);
+        } catch (\DomainException $error) {
+            header('WWW-Authenticate: Bearer');
+            \jsonOut(['error'=>$error->getMessage()], 401);
+        } catch (\OverflowException $error) {
+            header('Retry-After: 60');
+            \jsonOut(['error'=>$error->getMessage()], 429);
+        } catch (Conflict $error) {
+            \jsonOut(['error'=>$error->getMessage()], 409);
+        } catch (\InvalidArgumentException $error) {
+            \jsonOut(['error'=>$error->getMessage()], 422);
+        } catch (\OutOfBoundsException $error) {
+            \jsonOut(['error'=>$error->getMessage()], 404);
+        }
+    }
+}

@@ -14,7 +14,7 @@ final class SecureBackup
             if(!is_dir($dir)||is_link($dir))return;$base=realpath($dir);
             foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base,\FilesystemIterator::SKIP_DOTS)) as $file){if(!$file->isFile()||$file->isLink())continue;$path=$file->getRealPath();if(!$path||!str_starts_with($path,$base.DIRECTORY_SEPARATOR))continue;$name=$prefix.'/'.str_replace('\\','/',substr($path,strlen($base)+1));$files[$name]=$path;}
         };
-        foreach(['session-settings.json','workspace.json','site-package.json','account.json','team.json','profiles.json','preview-key','security.json','security-key','media.json','media-routes.json','support.json','views.json','release-retention.json','current'] as $name)if(is_file($store->root.'/'.$name)&&!is_link($store->root.'/'.$name))$files['data/'.$name]=$store->root.'/'.$name;
+        foreach(['session-settings.json','workspace.json','site-package.json','account.json','team.json','profiles.json','preview-key','security.json','security-key','ai-api.json','ai-audit.log','installed','media.json','media-routes.json','support.json','views.json','release-retention.json','current'] as $name)if(is_file($store->root.'/'.$name)&&!is_link($store->root.'/'.$name))$files['data/'.$name]=$store->root.'/'.$name;
         foreach(['public-audio','uploads','legacy-files','icons','avatars','media','editor-history'] as $dir)$add($store->root.'/'.$dir,'data/'.$dir);
         $release=$store->current();$add($store->root.'/releases/'.$release,'data/releases/'.$release);
         $theme=getenv('CARE_THEME_MEDIA_ROOT');if($theme)$add($theme,'public/theme');

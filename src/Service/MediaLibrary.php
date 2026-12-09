@@ -2,8 +2,6 @@
 
 namespace App\Service;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-
 final class MediaLibrary
 {
     private const FOLDERS = ['optimized-images', 'demo-media', 'assets/starters', 'uploads/library', 'uploads/editor', 'uploads/variants'];
@@ -18,7 +16,7 @@ final class MediaLibrary
     ];
     public const PRIVATE_PREFIX = '/media-files/';
 
-    public function __construct(#[Autowire('%kernel.project_dir%')] private string $root) {}
+    public function __construct(private string $root) {}
 
     public static function isPrivateFilename(string $name): bool
     {

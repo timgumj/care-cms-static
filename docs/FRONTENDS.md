@@ -26,3 +26,17 @@ A read-only JSON API lets any frontend (a JavaScript framework, plain JS or an A
 - **Rate limit:** 120 requests per minute per IP on `/api/v1/` (429 with `Retry-After`). The older `/api/content/` is limited to 300 per minute; it serves the same content as the published site, and drafts need signed links.
 - **Guardrails:** the API cannot write; frontends may only show declared fields and must not hard-code editable content or call `/manage/`.
 - **AI tools:** the Connect page generates ready-to-paste instructions built from the live schema ("Copy AI instructions"), and a **Check frontend** form scans an uploaded source ZIP for `/manage/` calls, write requests, unknown endpoints, hard-coded keys and unknown fields. It does not detect hard-coded text.
+
+## AI editing API
+
+The AI editing API is separate from the read-only frontend API. An administrator creates and revokes editing keys under **Connect frontend**. Each key allows direct creation and publication without an approval step. Give it only to trusted tools, keep it out of browser code and public files, and revoke it if compromised. Browser-origin requests are rejected; the tool must be able to make server-side HTTP requests.
+
+Send `Authorization: Bearer <AI editing key>` over HTTPS. `GET /api/ai/v1/` returns the operations, examples and builder catalog. The supported operations are:
+
+- `GET /api/ai/v1/pages/`: list editable pages and articles, including drafts.
+- `POST /api/ai/v1/pages/`: create a draft with JSON `title`, optional `slug`, `locale` (`en-AT` or `de-AT`) and `kind` (`page` or `article`).
+- `GET /api/ai/v1/pages/{id}/`: read the current page, builder document and original sources.
+- `POST /api/ai/v1/pages/{id}/`: send JSON `version`, `fields`, optional `document` and boolean `publish`. The fields may include `title`, `seoTitle`, `description`, `path`, `category`, `featuredImage`, `featuredAlt` and article custom `fields`. `publish: true` publishes immediately. A stale version returns 409: reread the page instead of overwriting newer edits.
+- `GET /api/ai/v1/library/` and `POST /api/ai/v1/library/`: read and save builder patterns and shared blog templates, or assign a published template as the default. Send the current library `version`; the operation examples are in the API root.
+
+Builder documents are validated using the same rules as the dashboard. Existing source references must come from the page or library; images must already be in the media library. This API does not upload media, manage menus, create categories or custom-field definitions, or deploy arbitrary frontend code. Writes are recorded in the private AI audit log; page revisions and published releases use the existing CMS history. Maintain separate backups.
