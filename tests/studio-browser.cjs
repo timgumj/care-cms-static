@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {execFileSync,spawn}=require('node:child_process'),{chromium}=require('playwright');
+const {expect}=require('playwright/test');
 const root=path.resolve(__dirname,'..'),work=fs.mkdtempSync(path.join(os.tmpdir(),'care-studio-')),data=path.join(work,'data'),php=process.env.PHP_BINARY||'php',origin='http://127.0.0.1:8064';
 const username='studio-'+crypto.randomBytes(4).toString('hex'),password=crypto.randomBytes(20).toString('hex');
 execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--origin='+origin,'--starter=vita'],{cwd:root,input:password+'\n'});
@@ -24,17 +25,17 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
   return expected;
  }
  const definitions=JSON.parse(fs.readFileSync(path.join(root,'resources/editor/text-definitions.json'),'utf8'));
- assert.equal(await page.getByLabel('mobile text size',{exact:true}).getAttribute('max'),String(definitions.styleFields.sizes.max));
- assert.equal(await page.getByLabel('Text font family',{exact:true}).locator('option').count(),definitions.styleFields.family.options.length);
- assert.equal(await page.getByLabel('Text type',{exact:true}).locator('option').count(),definitions.types.heading.tags.length+definitions.types.paragraph.tags.length);
+ await expect.poll(async()=>await page.getByLabel('mobile text size',{exact:true}).getAttribute('max')).toBe(String(definitions.styleFields.sizes.max));
+ await expect.poll(async()=>await page.getByLabel('Text font family',{exact:true}).locator('option').count()).toBe(definitions.styleFields.family.options.length);
+ await expect.poll(async()=>await page.getByLabel('Text type',{exact:true}).locator('option').count()).toBe(definitions.types.heading.tags.length+definitions.types.paragraph.tags.length);
  const state=(await (await page.request.get(origin+'/manage/visual-pilot/state/')).json());
  assert.equal((await page.request.post(origin+'/manage/visual-pilot/save/',{data:{document:state.document,revision:state.document.revision}})).status(),403,'CSRF required');
  const inlineHeading=canvas.locator('[data-section-id="hero-home"] h1 .text-hit');
  await inlineHeading.fill('Direct editing works.');
  await inlineHeading.evaluate(el=>{const r=document.createRange();r.setStart(el.firstChild,5);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);});
  await page.keyboard.type('X');await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();await page.keyboard.type('Y');
- assert.equal(await inlineHeading.textContent(),'DirecXYt editing works.','autosave preserves caret position');
- assert.equal(await inlineHeading.evaluate(el=>el.ownerDocument.activeElement===el),true,'canvas typing keeps focus');
+ await expect.poll(async()=>await inlineHeading.textContent(),{message:'autosave preserves caret position'}).toBe('DirecXYt editing works.');
+ await expect.poll(async()=>await inlineHeading.evaluate(el=>el.ownerDocument.activeElement===el),{message:'canvas typing keeps focus'}).toBe(true);
  await page.waitForFunction(()=>document.querySelector('[aria-label="Text content"]')?.value==='DirecXYt editing works.');
  await inlineHeading.press('Control+Enter');await page.getByRole('button',{name:'Undo',exact:true}).click();
  await inlineHeading.filter({hasText:'Care that starts with you.'}).waitFor();
@@ -42,7 +43,7 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await inlineHeading.fill('This edit will be cancelled.');await inlineHeading.press('Escape');await inlineHeading.filter({hasText:'DirecXYt editing works.'}).waitFor();
  await inlineHeading.fill('');
  await inlineHeading.evaluate(el=>{const data=new DataTransfer();data.setData('text/plain','Pasted <b>plain text</b>');data.setData('text/html','<img src=x onerror=alert(1)><b>Pasted rich text</b>');el.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data}));});
- assert.equal(await inlineHeading.textContent(),'Pasted <b>plain text</b>');assert.equal(await inlineHeading.locator('img,b,strong').count(),0,'paste contains no executable markup');
+ await expect.poll(async()=>await inlineHeading.textContent()).toBe('Pasted <b>plain text</b>');await expect.poll(async()=>await inlineHeading.locator('img,b,strong').count(),{message:'paste contains no executable markup'}).toBe(0);
  await inlineHeading.press('Control+Enter');
  console.log('Direct inline typing, caret preservation, synced inspector, undo/redo, cancel and plain-text paste passed');
  await selectText(canvas.locator('.section-copy h1 .text-hit'));await page.getByLabel('Text content',{exact:true}).fill('A clearer way to care.');
@@ -52,7 +53,7 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  const originalParagraph=await selectText(paragraph);
  await page.getByRole('button',{name:'Duplicate text element',exact:true}).click();
  await page.getByLabel('Text content',{exact:true}).fill('An independent supporting paragraph.');
- assert.equal(await canvas.locator('[data-section-id="hero-home"] [data-text-element="description"] .text-hit').textContent(),originalParagraph);
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] [data-text-element="description"] .text-hit').textContent()).toBe(originalParagraph);
  await page.getByRole('button',{name:'Remove text element',exact:true}).click();
  await selectText(canvas.locator('[data-section-id="hero-home"] [data-text-element="heading"] .text-hit'));
  await page.getByRole('button',{name:'Duplicate text element',exact:true}).click();
@@ -66,27 +67,27 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  for(const [device,size] of [['Desktop',48],['Tablet',36],['Mobile',26]]){
   await page.getByRole('button',{name:device,exact:true}).click();
   await page.waitForTimeout(150);
-  assert.equal(await customText.evaluate(n=>getComputedStyle(n).fontSize),size+'px');
+  await expect.poll(async()=>await customText.evaluate(n=>getComputedStyle(n).fontSize)).toBe(size+'px');
  }
- assert.equal(await customText.evaluate(n=>getComputedStyle(n).fontWeight),'700');
+ await expect.poll(async()=>await customText.evaluate(n=>getComputedStyle(n).fontWeight)).toBe('700');
  assert.ok((await customText.evaluate(n=>getComputedStyle(n).fontFamily)).includes('Georgia'));
  await page.getByRole('button',{name:'＋ Heading',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('Temporary heading');await page.getByRole('button',{name:'Remove text element',exact:true}).click();
  await page.getByRole('button',{name:'＋ Paragraph',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('Temporary paragraph');await page.getByRole('button',{name:'Remove text element',exact:true}).click();
  await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();
  await page.reload();await page.getByLabel('Text content',{exact:true}).waitFor();
- assert.equal(await canvas.locator('[data-section-id="hero-home"] h3 .text-hit').textContent(),'Your care, your pace.');
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] h3 .text-hit').textContent()).toBe('Your care, your pace.');
  await page.getByRole('button',{name:'Desktop',exact:true}).click();
 
  // Real drag/drop: reorder sections, transfer text, and insert a fresh pattern.
  const heroLayer=page.locator('.layers>button').filter({hasText:'Hero'}),splitLayer=page.locator('.layers>button').filter({hasText:'Image & text'});
- await heroLayer.dragTo(splitLayer);assert.equal(await canvas.locator('[data-section-id]').first().getAttribute('data-section-id'),'split-home');
- await heroLayer.dragTo(splitLayer);assert.equal(await canvas.locator('[data-section-id]').first().getAttribute('data-section-id'),'hero-home');
+ await heroLayer.dragTo(splitLayer);await expect.poll(async()=>await canvas.locator('[data-section-id]').first().getAttribute('data-section-id')).toBe('split-home');
+ await heroLayer.dragTo(splitLayer);await expect.poll(async()=>await canvas.locator('[data-section-id]').first().getAttribute('data-section-id')).toBe('hero-home');
  await heroLayer.click();await page.getByRole('button',{name:'＋ Paragraph',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('Draggable paragraph.');
  await page.locator('.text-element-list button').filter({hasText:'Draggable paragraph.'}).dragTo(splitLayer);
- assert.equal(await canvas.locator('[data-section-id="split-home"] .text-hit').filter({hasText:'Draggable paragraph.'}).count(),1);
+ await expect.poll(async()=>await canvas.locator('[data-section-id="split-home"] .text-hit').filter({hasText:'Draggable paragraph.'}).count()).toBe(1);
  await page.getByRole('button',{name:'Remove text element',exact:true}).click();
  await page.locator('.drag-patterns summary').click();await page.locator('.drag-patterns button').filter({hasText:'Image & text'}).dragTo(heroLayer);
- assert.equal(await canvas.locator('[data-section-id]').count(),4);await page.getByRole('button',{name:'Remove section',exact:true}).click();
+ await expect.poll(async()=>await canvas.locator('[data-section-id]').count()).toBe(4);await page.getByRole('button',{name:'Remove section',exact:true}).click();
  await heroLayer.click();await page.getByRole('button',{name:'＋ Paragraph',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('Canvas drag text.');
  const dragHandle=canvas.getByRole('button',{name:'Drag text element',exact:true});
  async function hoverTextGap(target,edge='before'){
@@ -101,17 +102,17 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await page.screenshot({path:path.join(work,'drag-insertion-before-heading.png')});
  await page.mouse.up();
  await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').first().filter({hasText:'Canvas drag text.'}).waitFor();
- assert.equal(await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').first().locator('.text-hit').textContent(),'Canvas drag text.');
- assert.equal(await canvas.locator('[data-text-drop-index]').count(),0,'insertion guides disappear after drop');
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').first().locator('.text-hit').textContent()).toBe('Canvas drag text.');
+ await expect.poll(async()=>await canvas.locator('[data-text-drop-index]').count(),{message:'insertion guides disappear after drop'}).toBe(0);
  await hoverTextGap(canvas.locator('[data-section-id="hero-home"] .button-module'),'after');
  await canvas.locator('[data-section-id="hero-home"] [data-text-drop-before="@end"].active').waitFor();await page.mouse.up();
  await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').last().filter({hasText:'Canvas drag text.'}).waitFor();
- assert.equal(await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').last().locator('.text-hit').textContent(),'Canvas drag text.');
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').last().locator('.text-hit').textContent()).toBe('Canvas drag text.');
  await hoverTextGap(canvas.locator('[data-section-id="hero-home"] [data-text-element="heading"]'));
  await canvas.locator('[data-section-id="hero-home"] [data-text-drop-before="heading"].active').waitFor();await page.keyboard.press('Escape');await page.mouse.up();
- assert.equal(await canvas.locator('[data-text-drop-index]').count(),0,'cancelled drag removes guides');
+ await expect.poll(async()=>await canvas.locator('[data-text-drop-index]').count(),{message:'cancelled drag removes guides'}).toBe(0);
  await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').last().filter({hasText:'Canvas drag text.'}).waitFor();
- assert.equal(await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').last().locator('.text-hit').textContent(),'Canvas drag text.');
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').last().locator('.text-hit').textContent()).toBe('Canvas drag text.');
  console.log('Visible insertion guides before H1, after last text, and drag cancellation passed');
  await page.getByRole('button',{name:'Remove text element',exact:true}).click();
  await canvas.locator('[data-section-id="hero-home"] h3 .text-hit').click();
@@ -125,7 +126,7 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await page.getByLabel('text desktop padding left',{exact:true}).fill('11');await page.getByLabel('text width',{exact:true}).fill('80');await page.getByLabel('text position',{exact:true}).selectOption('end');
  for(const [device,value] of [['Desktop',18],['Tablet',12],['Mobile',6]]){
   await page.getByRole('button',{name:device,exact:true}).click();await page.waitForTimeout(100);
-  assert.equal(await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').filter({has:canvas.locator('h3')}).evaluate(n=>getComputedStyle(n).marginTop),value+'px');
+  await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] .section-copy .text-element[data-module-kind="text"]').filter({has:canvas.locator('h3')}).evaluate(n=>getComputedStyle(n).marginTop)).toBe(value+'px');
  }
  await page.getByRole('button',{name:'Desktop',exact:true}).click();
  await page.getByLabel('Spacing target',{exact:true}).selectOption('section');await page.getByLabel('section desktop padding top',{exact:true}).fill('90');
@@ -134,26 +135,26 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await page.getByRole('button',{name:'Desktop',exact:true}).click();await page.getByLabel('grid gap',{exact:true}).fill('36');
  await page.getByLabel('Spacing target',{exact:true}).selectOption('content');await page.getByLabel('content desktop padding left',{exact:true}).fill('14');
  await page.getByLabel('Spacing target',{exact:true}).selectOption('image');await page.getByLabel('image width',{exact:true}).fill('80');await page.getByLabel('image position',{exact:true}).selectOption('center');
- await page.getByRole('button',{name:'Mobile',exact:true}).click();await page.getByLabel('image mobile padding top',{exact:true}).fill('20');await page.getByRole('button',{name:'Reset mobile spacing & appearance',exact:true}).click();assert.equal(await page.getByLabel('image mobile padding top',{exact:true}).inputValue(),'');
+ await page.getByRole('button',{name:'Mobile',exact:true}).click();await page.getByLabel('image mobile padding top',{exact:true}).fill('20');await page.getByRole('button',{name:'Reset mobile spacing & appearance',exact:true}).click();await expect.poll(async()=>await page.getByLabel('image mobile padding top',{exact:true}).inputValue()).toBe('');
  await page.locator('.box-controls summary').click();await page.getByLabel('image visibility',{exact:true}).selectOption('hidden');
  await page.getByRole('button',{name:'Desktop',exact:true}).click();await page.getByLabel('image Corner radius',{exact:true}).fill('12');
- assert.equal(await canvas.locator('[data-section-id="hero-home"] .image-module').evaluate(n=>getComputedStyle(n).display),'block');
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] .image-module').evaluate(n=>getComputedStyle(n).display)).toBe('block');
 
  await page.getByLabel('Spacing target',{exact:true}).selectOption('button');await page.getByLabel('button desktop margin top',{exact:true}).fill('20');await page.getByLabel('button desktop padding left',{exact:true}).fill('26');
  await page.getByLabel('Spacing target',{exact:true}).selectOption('text');await page.screenshot({path:path.join(work,'spacing-panel.png')});await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();
  await page.reload();await page.getByLabel('Text content',{exact:true}).waitFor();
- assert.equal(await canvas.locator('[data-section-id="hero-home"]').evaluate(n=>getComputedStyle(n).paddingTop),'90px');
- assert.equal(await canvas.locator('[data-section-id="hero-home"] .button-module').evaluate(n=>getComputedStyle(n).paddingLeft),'26px');
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"]').evaluate(n=>getComputedStyle(n).paddingTop)).toBe('90px');
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] .button-module').evaluate(n=>getComputedStyle(n).paddingLeft)).toBe('26px');
  console.log('Drag/drop, responsive margins, padding, widths and per-module settings passed');
  console.log('Independent text elements and responsive typography passed');
- console.log('Draft saved');assert.equal(await canvas.locator('.section-copy h1').textContent(),'A clearer way to care.');assert.equal((await page.request.get(origin+'/pilot-site/')).status(),404,'draft is not public');
+ console.log('Draft saved');await expect.poll(async()=>await canvas.locator('.section-copy h1').textContent()).toBe('A clearer way to care.');assert.equal((await page.request.get(origin+'/pilot-site/')).status(),404,'draft is not public');
  await page.getByRole('button',{name:'Layout',exact:true}).click();await page.getByLabel('Image position',{exact:true}).selectOption('left');await page.getByLabel('Column balance',{exact:true}).selectOption('wide-text');
- assert.equal(await canvas.locator('[data-section-id="hero-home"] .section-grid').evaluate(n=>n.classList.contains('image-left')),true);
+ await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] .section-grid').evaluate(n=>n.classList.contains('image-left'))).toBe(true);
  await page.getByRole('button',{name:'Style',exact:true}).click();await page.getByLabel('Entrance animation').selectOption('rise');
  await page.getByRole('button',{name:'Global design',exact:true}).click();await page.getByLabel('Primary colour',{exact:true}).fill('#653f4d');await page.getByLabel('Global section spacing').selectOption('spacious');
  await page.getByRole('button',{name:'Header & footer',exact:true}).click();await page.getByLabel('Website name').fill('VITA Studio');await page.getByLabel('Footer message').fill('One shared footer, two consistent pages.');
  await page.getByRole('button',{name:'Page builder',exact:true}).click();await page.getByRole('button',{name:'Move section down'}).click();
- await canvas.locator('main > section:first-child[data-section-id="split-home"]').waitFor();assert.equal(await canvas.locator('[data-section-id]').first().getAttribute('data-section-id'),'split-home');
+ await canvas.locator('main > section:first-child[data-section-id="split-home"]').waitFor();await expect.poll(async()=>await canvas.locator('[data-section-id]').first().getAttribute('data-section-id')).toBe('split-home');
  await page.getByRole('button',{name:'＋ Add section',exact:true}).click();await page.locator('.pattern-grid button').filter({hasText:'Image & text'}).click();
  await page.getByRole('button',{name:'Remove section',exact:true}).click();
  await page.locator('.layers>button').filter({hasText:'Slider'}).click();await page.getByRole('button',{name:'＋ Add slide',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('A new slide from Care.');
@@ -167,16 +168,16 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  const file=JSON.parse(fs.readFileSync(path.join(data,'visual-pilot/draft.json'),'utf8'));
  const stale=await page.request.post(origin+'/manage/visual-pilot/save/',{headers:{'X-CSRF-Token':state.token},data:{document:state.document,revision:state.document.revision}});assert.equal(stale.status(),409,'stale draft rejected');
  const signed=await fetch('http://127.0.0.1:8065/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(file)});assert.equal(signed.status,403,'renderer rejects unsigned requests');
- const site=await context.newPage();site.on('pageerror',e=>errors.push(e.message));await site.goto(origin+'/pilot-site/',{waitUntil:'networkidle'});assert.equal(await site.locator('h1').textContent(),'A clearer way to care.');assert.equal(await site.locator('.site-brand').innerText(),'VITA Studio\nYour health. Our care.');
- assert.equal(await site.locator('.care-website').evaluate(n=>getComputedStyle(n).getPropertyValue('--site-primary').trim()),'#653f4d');
- assert.equal(await site.locator('[data-section-id="hero-home"] h3').evaluate(n=>getComputedStyle(n).fontSize),'48px');assert.equal(await site.locator('[data-section-id="hero-home"]').evaluate(n=>getComputedStyle(n).paddingTop),'90px');assert.equal(await site.locator('[data-section-id="hero-home"] .section-grid').evaluate(n=>getComputedStyle(n).gap),'36px');
- const first=await site.locator('[data-slide-count]').textContent();await site.getByRole('button',{name:'Next slide'}).click();assert.notEqual(await site.locator('[data-slide-count]').textContent(),first,'published Svelte slider works');
+ const site=await context.newPage();site.on('pageerror',e=>errors.push(e.message));await site.goto(origin+'/pilot-site/',{waitUntil:'networkidle'});await expect.poll(async()=>await site.locator('h1').textContent()).toBe('A clearer way to care.');await expect.poll(async()=>await site.locator('.site-brand').innerText()).toBe('VITA Studio\nYour health. Our care.');
+ await expect.poll(async()=>await site.locator('.care-website').evaluate(n=>getComputedStyle(n).getPropertyValue('--site-primary').trim())).toBe('#653f4d');
+ await expect.poll(async()=>await site.locator('[data-section-id="hero-home"] h3').evaluate(n=>getComputedStyle(n).fontSize)).toBe('48px');await expect.poll(async()=>await site.locator('[data-section-id="hero-home"]').evaluate(n=>getComputedStyle(n).paddingTop)).toBe('90px');await expect.poll(async()=>await site.locator('[data-section-id="hero-home"] .section-grid').evaluate(n=>getComputedStyle(n).gap)).toBe('36px');
+ const first=await site.locator('[data-slide-count]').textContent();await site.getByRole('button',{name:'Next slide'}).click();await expect.poll(async()=>await site.locator('[data-slide-count]').textContent(),{message:'published Svelte slider works'}).not.toBe(first);
  await site.screenshot({path:path.join(work,'published-desktop.png'),fullPage:true});await site.goto(origin+'/pilot-site/about/');assert.ok((await site.locator('.site-footer').textContent()).includes('One shared footer, two consistent pages.'));
- assert.ok((await site.locator('.site-brand').textContent()).includes('VITA Studio'));await site.setViewportSize({width:390,height:900});await site.goto(origin+'/pilot-site/');assert.equal(await site.locator('[data-section-id="hero-home"] h3').evaluate(n=>getComputedStyle(n).fontSize),'26px');assert.equal(await site.locator('[data-section-id="hero-home"]').evaluate(n=>getComputedStyle(n).paddingTop),'24px');assert.equal(await site.locator('[data-section-id="hero-home"] .section-grid').evaluate(n=>getComputedStyle(n).gap),'12px');assert.equal(await site.locator('[data-section-id="hero-home"] .image-module').evaluate(n=>getComputedStyle(n).display),'none');assert.ok(await site.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await site.screenshot({path:path.join(work,'published-mobile.png'),fullPage:true});
+ assert.ok((await site.locator('.site-brand').textContent()).includes('VITA Studio'));await site.setViewportSize({width:390,height:900});await site.goto(origin+'/pilot-site/');await expect.poll(async()=>await site.locator('[data-section-id="hero-home"] h3').evaluate(n=>getComputedStyle(n).fontSize)).toBe('26px');await expect.poll(async()=>await site.locator('[data-section-id="hero-home"]').evaluate(n=>getComputedStyle(n).paddingTop)).toBe('24px');await expect.poll(async()=>await site.locator('[data-section-id="hero-home"] .section-grid').evaluate(n=>getComputedStyle(n).gap)).toBe('12px');await expect.poll(async()=>await site.locator('[data-section-id="hero-home"] .image-module').evaluate(n=>getComputedStyle(n).display)).toBe('none');assert.ok(await site.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await site.screenshot({path:path.join(work,'published-mobile.png'),fullPage:true});
  const publishedBody=await (await page.request.get(origin+'/pilot-site/')).text();
  await page.getByLabel('Text content',{exact:true}).fill('Unpublished draft stays private.');await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();assert.equal(await (await page.request.get(origin+'/pilot-site/')).text(),publishedBody);
  children[1].kill();await page.getByRole('button',{name:'Publish',exact:true}).click();await page.locator('.studio-error').waitFor();assert.equal(await (await page.request.get(origin+'/pilot-site/')).text(),publishedBody,'failed publish retains last release');
  await page.setViewportSize({width:390,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(work,'studio-mobile.png'),fullPage:true});
- const editor=await browser.newContext(),editorPage=await editor.newPage();await editorPage.goto(origin+'/manage/login/');await editorPage.locator('[name=username]').fill('editor@example.invalid');await editorPage.locator('[name=password]').fill(editorPassword);await editorPage.locator('button[type=submit]').click();await editorPage.waitForURL('**/manage/');assert.equal((await editorPage.goto(origin+'/manage/visual-pilot/')).status(),403,'experimental designer workspace is restricted');await editorPage.goto(origin+'/manage/edit/vita-en-home/');await editorPage.locator('[data-connected-editor]').waitFor();assert.equal(await editorPage.getByRole('link',{name:'Designer tools',exact:true}).count(),0);await editor.close();
+ const editor=await browser.newContext(),editorPage=await editor.newPage();await editorPage.goto(origin+'/manage/login/');await editorPage.locator('[name=username]').fill('editor@example.invalid');await editorPage.locator('[name=password]').fill(editorPassword);await editorPage.locator('button[type=submit]').click();await editorPage.waitForURL('**/manage/');assert.equal((await editorPage.goto(origin+'/manage/visual-pilot/')).status(),403,'experimental designer workspace is restricted');await editorPage.goto(origin+'/manage/edit/vita-en-home/');await editorPage.locator('[data-connected-editor]').waitFor();await expect.poll(async()=>await editorPage.getByRole('link',{name:'Designer tools',exact:true}).count()).toBe(0);await editor.close();
  assert.deepEqual(errors,[]);console.log('PASS: Svelte preview, text/image editing, columns, section movement, patterns, slides, global styles/chrome, mobile layouts, authenticated static publishing, CSRF, conflict checks and failed-publish recovery.');
 }catch(error){if(page){console.error('At',page.url());await page.screenshot({path:path.join(work,'failure.png'),fullPage:true});}console.error(fs.readFileSync(path.join(work,'services.log'),'utf8').slice(-2000));throw error;}finally{if(process.env.CARE_TEST_OUTPUT){fs.mkdirSync(process.env.CARE_TEST_OUTPUT,{recursive:true});for(const name of fs.readdirSync(work))if(/\.(png|log)$/.test(name))fs.copyFileSync(path.join(work,name),path.join(process.env.CARE_TEST_OUTPUT,name));}await browser?.close();children.forEach(child=>child.kill());}})().catch(error=>{console.error(error.stack);process.exitCode=1;});

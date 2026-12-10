@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {execFileSync,spawn}=require('node:child_process'),{chromium}=require('playwright');
+const {expect}=require('playwright/test');
 const root=path.resolve(__dirname,'..'),work=fs.mkdtempSync(path.join(os.tmpdir(),'care-studio-')),data=path.join(work,'data'),php=process.env.PHP_BINARY||'php',origin='http://127.0.0.1:8064';
 const username='studio-'+crypto.randomBytes(4).toString('hex'),password=crypto.randomBytes(20).toString('hex');
 execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--origin='+origin,'--starter=vita'],{cwd:root,input:password+'\n'});
@@ -27,29 +28,30 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
   await target.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'}));const dest=await target.boundingBox();await page.mouse.move(dest.x+Math.min(15,dest.width/2),dest.y+3,{steps:24});await page.mouse.move(dest.x+Math.min(15,dest.width/2)+1,dest.y+4);await page.screenshot({path:path.join(work,'module-drop-guide.png')});await page.mouse.up();
  }
 
- assert.equal(await hero.locator('.image-hit').getAttribute('draggable'),'false');
+ await expect(hero.locator('.image-hit')).toHaveAttribute('draggable','false');
  await page.locator('.layers>button').filter({hasText:'Hero'}).click();
  const originalHref=await hero.locator('.site-button').getAttribute('href');
 
  await hero.locator('.site-button .text-hit').click();await dragModule(canvas.getByRole('button',{name:'Drag button element',exact:true}),hero.locator('.section-media .image-module'));
  await hero.locator('.section-media .button-module').waitFor();
- assert.equal(await hero.locator('.section-media .site-button').getAttribute('href'),originalHref);
- assert.equal(await hero.locator('.section-media .button-module').evaluate(n=>getComputedStyle(n).paddingLeft),'26px');
+ await expect(hero.locator('.section-media .site-button')).toHaveAttribute('href',originalHref);
+ await expect(hero.locator('.section-media .button-module')).toHaveCSS('padding-left','26px');
  await hero.locator('.site-button .text-hit').fill('Book your visit');await hero.locator('.site-button .text-hit').press('Control+Enter');
  await page.getByRole('button',{name:'Duplicate module',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('Extra action');
  await dragModule(canvas.getByRole('button',{name:'Drag button element',exact:true}),split.locator('h2 .text-hit').first());
- await split.locator('.site-button').filter({hasText:'Extra action'}).waitFor();assert.equal(await split.locator('.site-button').filter({hasText:'Extra action'}).getAttribute('href'),originalHref);
+ await expect(split.locator('.site-button').filter({hasText:'Extra action'})).toHaveAttribute('href',originalHref);
  await page.getByRole('button',{name:'Remove module',exact:true}).click();await split.locator('.site-button').filter({hasText:'Extra action'}).waitFor({state:'detached'});
  await page.locator('.layers>button').filter({hasText:'Hero'}).click();await page.getByRole('button',{name:'＋ Image',exact:true}).click();
  await library.locator('.media-tile[data-source="/assets/starters/team.webp"]').click();await library.locator('[data-media-select]').click();await page.locator('.media-dialog').waitFor({state:'hidden'});
- await hero.locator('.image-module').nth(1).waitFor();assert.equal(await hero.locator('.image-module').count(),2);await page.getByRole('button',{name:'Remove module',exact:true}).click();assert.equal(await hero.locator('.image-module').count(),1);
- await page.getByRole('button',{name:'＋ Button',exact:true}).click();await hero.locator('.button-module').nth(1).waitFor();assert.equal(await hero.locator('.button-module').count(),2);await page.getByRole('button',{name:'Remove module',exact:true}).click();
+ await expect(hero.locator('.image-module')).toHaveCount(2);await page.getByRole('button',{name:'Remove module',exact:true}).click();await expect(hero.locator('.image-module')).toHaveCount(1);
+ await expect(hero.locator('.image-module img')).toHaveAttribute('src',heroSrc);
+ await page.getByRole('button',{name:'＋ Button',exact:true}).click();await expect(hero.locator('.button-module')).toHaveCount(2);await page.getByRole('button',{name:'Remove module',exact:true}).click();await expect(hero.locator('.button-module')).toHaveCount(1);
  await hero.locator('h1 .text-hit').click();await dragModule(canvas.getByRole('button',{name:'Drag text element',exact:true}),hero.locator('.section-media .image-module'));
  await hero.locator('.section-media h1').waitFor();await page.getByRole('button',{name:'Undo',exact:true}).click();await hero.locator('.section-copy h1').waitFor();
  await page.locator('.layers>button').filter({hasText:'Hero'}).click();await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();
- await page.reload();await page.getByLabel('Text content',{exact:true}).waitFor();await hero.locator('.section-media .button-module').waitFor();assert.equal(await hero.locator('.section-media .button-module').count(),1);assert.equal(await hero.locator('.section-copy .button-module').count(),0);
+ await page.reload();await page.getByLabel('Text content',{exact:true}).waitFor();await expect(hero.locator('.section-media .button-module')).toHaveCount(1);await expect(hero.locator('.section-copy .button-module')).toHaveCount(0);
  console.log('Independent button drag across columns and sections, link/style preservation, inline caption, add/duplicate/remove, undo/redo and reload passed');
  await page.getByRole('button',{name:'Publish',exact:true}).click();await page.locator('[data-studio-status]').filter({hasText:'Published ·'}).waitFor({timeout:30000});
- const publicPage=await context.newPage();await publicPage.goto(origin+'/pilot-site/',{waitUntil:'networkidle'});assert.equal(await publicPage.locator('[data-section-id="hero-home"] .section-media .site-button').textContent(),'Book your visit↗');assert.equal(await publicPage.locator('[contenteditable]').count(),0);assert.equal(await publicPage.locator('[data-section-id="hero-home"] .image-module').count(),1);
+ const publicPage=await context.newPage();await publicPage.goto(origin+'/pilot-site/',{waitUntil:'networkidle'});await expect(publicPage.locator('[data-section-id="hero-home"] .section-media .site-button')).toHaveText('Book your visit↗');await expect(publicPage.locator('[contenteditable]')).toHaveCount(0);await expect(publicPage.locator('[data-section-id="hero-home"] .image-module')).toHaveCount(1);
  assert.deepEqual(errors,[]);console.log('PASS: independent modules publish with their saved placement, without editor controls.');
 }catch(error){if(page){console.error('At',page.url());await page.screenshot({path:path.join(work,'failure.png'),fullPage:true});}console.error(fs.readFileSync(path.join(work,'services.log'),'utf8').slice(-2000));throw error;}finally{if(process.env.CARE_TEST_OUTPUT){fs.mkdirSync(process.env.CARE_TEST_OUTPUT,{recursive:true});for(const name of fs.readdirSync(work))if(/\.(png|log)$/.test(name))fs.copyFileSync(path.join(work,name),path.join(process.env.CARE_TEST_OUTPUT,name));}await browser?.close();children.forEach(child=>child.kill());}})().catch(error=>{console.error(error.stack);process.exitCode=1;});
