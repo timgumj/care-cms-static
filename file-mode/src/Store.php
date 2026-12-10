@@ -228,7 +228,9 @@ final class Store
                 if (!isset(SiteOptions::defaults($site)['categories'][$category])) throw new \InvalidArgumentException('Choose an existing article category.');
                 $page['category'] = $category;
             }
-            if ($page['kind']==='article' && array_key_exists('fields',$input)) $page['fields'] = Fields::clean($site,$page['category']??SiteOptions::defaults($site)['default_category'],$input['fields'],$page['fields']??[]);
+            if ($page['kind']==='article' && ($publish || array_key_exists('fields',$input))) {
+                $page['fields'] = Fields::clean($site,$page['category']??SiteOptions::defaults($site)['default_category'],array_key_exists('fields',$input)?$input['fields']:[],$page['fields']??[],$publish);
+            }
             EditorAccess::assertPage($previous,$page,$caps,$publish);
             Workspace::assertPage($previous,$page,Workspace::rules($this->accounts()[$author]));
             $page['version']++;
@@ -520,7 +522,10 @@ final class Store
             $page = $this->workspace()['pages'][$id]??null;
             if (!$page || isset($page['trashedAt']) || in_array($page['path'],['/','/en/'],true)) throw new \InvalidArgumentException('This publication cannot be changed here.');
             $live = $this->published();
-            if ($published && !isset($live['pages'][$id])) $live['pages'][$id]=$page;
+            if ($published && !isset($live['pages'][$id])) {
+                if ($page['kind']==='article') $page['fields']=Fields::clean($this->workspace(),$page['category']??SiteOptions::defaults($this->workspace())['default_category'],[],$page['fields']??[]);
+                $live['pages'][$id]=$page;
+            }
             elseif (!$published) unset($live['pages'][$id]);
             $this->activate($this->build($live));
         });
@@ -1022,10 +1027,11 @@ final class Store
             for ($number = 2; $number <= $last; $number++) {
                 $path = Renderer::archiveNumberPath($page['locale'],$number);
                 if (isset($paths[$path])) continue;
-                $page['path'] = $path;
-                $page['archiveNumber'] = $number;
-                $page['translationKey'] = null;
-                $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($page,$site));
+                $copy = $page;
+                $copy['path'] = $path;
+                $copy['archiveNumber'] = $number;
+                $copy['translationKey'] = null;
+                $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($copy,$site));
             }
             foreach (array_keys(SiteOptions::defaults($site)['categories']) as $slug) {
                 $path = Renderer::archivePath($page['locale']).'category/'.$slug.'/';
@@ -1035,6 +1041,7 @@ final class Store
                 $copy = $page;
                 $copy['path'] = $path;
                 $copy['archiveCategory'] = $slug;
+                $copy['archiveNumber'] = 1;
                 $copy['translationKey'] = null;
                 $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($copy,$site));
             }

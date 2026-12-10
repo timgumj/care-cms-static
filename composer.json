@@ -45,7 +45,9 @@
       "@php tests/text-definitions.php",
       "@php tests/page-builder.php",
       "@php tests/workspace.php",
-      "@php tests/care-options.php"
+      "@php tests/care-options.php",
+      "@php tests/categories-fields.php",
+      "@php tests/ai-api.php"
     ],
     "check:distribution": "@php tools/check-distribution.php"
   }

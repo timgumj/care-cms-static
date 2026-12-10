@@ -11,6 +11,11 @@ fclose($pipes[0]); $output = stream_get_contents($pipes[1]).stream_get_contents(
 if (proc_close($process) !== 0) throw new RuntimeException($output);
 $zip = new ZipArchive();
 if ($zip->open($zipPath) !== true || !$zip->extractTo($package)) throw new RuntimeException('Cannot extract installer fixture.');
+foreach (['Store.php','Fields.php','Categories.php'] as $source) {
+    expect($zip->getFromName('app/file-mode/src/'.$source) === file_get_contents($root.'/file-mode/src/'.$source), 'installer includes current '.$source.' fixes');
+}
+expect($zip->getFromName('public/assets/page-editor.js') === file_get_contents($root.'/public/assets/page-editor.js'), 'installer includes the current editor drop-area fix');
+expect($zip->getFromName('app/vendor/spomky-labs/otphp/src/OTP.php') === file_get_contents($root.'/vendor/spomky-labs/otphp/src/OTP.php'), 'installer includes the current OTP dependency');
 $zip->close();
 expect(!is_file($package.'/data/account.json') && !is_file($package.'/data/installed'), 'installer contains no installation credentials');
 $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);

@@ -8,6 +8,8 @@ The reusable installer ZIP contains no administrator credentials or client conte
 php file-mode/bin/build-installer.php --output=care-cms-installer.zip
 ```
 
+Before distributing a rebuilt ZIP, run `composer test` and `php tests/installer.php` after building the assets. The installer check verifies that the package contains the current category, field-validation and publishing code, then installs both clean and VITA sites and checks sign-in and the visual builder. GitHub Actions also runs this check after building the editor.
+
 In the hosting File Manager, upload and extract the ZIP into a new directory. Point the domain document root to its `public/` folder, enable HTTPS, and make `data/` writable by PHP. Keep `app/` and `data/` outside **every** publicly accessible document root. Remove the uploaded ZIP from the server after extraction.
 
 Open the domain in a browser. The installer checks PHP and its extensions and creates a one-time code in `data/installation-code.txt`; retrieve this code using File Manager. Enter it along with the site name, administrator email and password, and choose a clean site or VITA. The code expires after 24 hours and is replaced after 10 wrong attempts; reload the page and read the new code. The installer refuses nonempty data folders and locks itself after installation. If installation is interrupted, do not overwrite existing data: inspect the private folder and server error log before retrying.

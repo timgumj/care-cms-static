@@ -176,6 +176,12 @@ final class Categories
         $default = SiteOptions::defaults($site)['default_category'];
         $slugs = array_values(array_filter(array_unique($slugs), static fn(string $slug): bool => isset($names[$slug])));
         if (in_array($default, $slugs, true)) throw new \InvalidArgumentException('The default category cannot be deleted.');
+        // Check the whole selection before changing anything, including bulk deletion.
+        foreach (Fields::all($site) as $field) {
+            if ($field['categories'] && !array_diff($field['categories'], $slugs)) {
+                throw new \InvalidArgumentException('Reassign or remove the '.$field['label'].' field before deleting its last category.');
+            }
+        }
         foreach ($slugs as $slug) {
             $parent = (string) ($meta[$slug]['parent'] ?? '');
             foreach ($meta as $key=>$entry) if (($entry['parent'] ?? '') === $slug) $meta[$key]['parent'] = $parent;

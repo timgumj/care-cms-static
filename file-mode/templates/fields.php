@@ -24,7 +24,7 @@ require __DIR__.'/chrome.php';
       <label><?= $t('Short help text','Kurzer Hilfetext') ?><input name="help" maxlength="200" value="<?= View::escape($value('help')) ?>"></label>
       <fieldset class="file-field-categories"><legend><?= $t('Show for categories','Anzeigen für Kategorien') ?></legend>
         <?php foreach ($categories as $slug=>$name): ?><label class="file-field-check"><input type="checkbox" name="categories[]" value="<?= View::escape($slug) ?>" <?= in_array($slug,$current['categories']??[],true)?'checked':'' ?>> <?= View::escape($name) ?></label><?php endforeach ?>
-        <p><?= $t('Leave all unticked to show the field for every article. Sub categories inherit their parent.','Nichts auswählen, um das Feld für alle Artikel anzuzeigen. Unterkategorien erben vom Elternteil.') ?></p></fieldset>
+        <p><?= $t('Leave all unticked to show the field for every article. Sub categories inherit their parent. Reassign or remove this field before deleting its last category.','Nichts auswählen, um das Feld für alle Artikel anzuzeigen. Unterkategorien erben vom Elternteil. Vor dem Löschen der letzten zugewiesenen Kategorie dieses Feld neu zuordnen oder entfernen.') ?></p></fieldset>
       <label class="file-field-check"><input type="checkbox" name="required" value="1" <?= !empty($current['required'])?'checked':'' ?>> <?= $t('Required','Pflichtfeld') ?></label>
       <button class="cms-solid-button"><?= $current?$t('Update field','Feld aktualisieren'):$t('Add field','Feld hinzufügen') ?></button>
       <?php if ($current): ?> <a href="/manage/fields/"><?= $t('Cancel','Abbrechen') ?></a><?php endif ?>

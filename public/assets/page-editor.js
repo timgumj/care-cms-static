@@ -498,6 +498,10 @@
         editor.on('load',()=>{
           editor.setComponents(source.value || (newArticle ? '<div class="entry-content"><p class="care-start-writing">&nbsp;</p></div>' : !field.dataset.layoutType?'<div class="entry-content"></div>':'<main id="main"><section class="pm-builder-section"><h1>'+contentText('Neue Seite')+'</h1><p>'+contentText('Text hier bearbeiten.')+'</p></section></main>'));
           editor.addStyle(builderCss);
+          // Keep an empty page reachable by pointer-based pattern drops.
+          const dropStyle=editor.Canvas.getDocument().createElement('style');
+          dropStyle.textContent='body.pm-canvas main:empty,body.pm-canvas .entry-content:empty{min-height:240px}';
+          editor.Canvas.getDocument().head.appendChild(dropStyle);
           if(canvasAssets.css){const style=editor.Canvas.getDocument().createElement('style');style.textContent=canvasAssets.css;editor.Canvas.getDocument().head.appendChild(style);}
           const body=editor.Canvas.getBody();body.className=canvasAssets.bodyClass??field.dataset.bodyClass??'';body.classList.add('pm-canvas');editor.Canvas.getDocument().documentElement.lang=field.dataset.contentLocale||'de-AT';body.addEventListener('submit',e=>e.preventDefault());
           body.addEventListener('click',event=>{

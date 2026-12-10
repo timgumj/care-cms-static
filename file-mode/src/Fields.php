@@ -70,19 +70,20 @@ final class Fields
         foreach ($site['customFields'] ?? [] as $i=>$field) {
             $list = [];
             foreach ($field['categories'] ?? [] as $slug) if ($slug !== $from) $list[] = $slug; elseif ($to !== null) $list[] = $to;
+            if ($field['categories'] && !$list) throw new \InvalidArgumentException('Reassign or remove the '.$field['label'].' field before deleting its last category.');
             $site['customFields'][$i]['categories'] = array_values(array_unique($list));
         }
     }
 
     /** Validate submitted values for an article. Values of fields outside the category's set are kept untouched. */
-    public static function clean(array $site, string $category, mixed $input, array $existing): array
+    public static function clean(array $site, string $category, mixed $input, array $existing, bool $require = true): array
     {
         if (!is_array($input)) throw new \InvalidArgumentException('Invalid custom fields.');
         $values = $existing;
         foreach (self::applicable($site, $category) as $field) {
             $key = $field['key'];
-            if (!array_key_exists($key, $input)) continue;
-            $raw = $input[$key];
+            if (!array_key_exists($key, $input) && !array_key_exists($key, $existing) && (!$require || !$field['required'])) continue;
+            $raw = array_key_exists($key, $input) ? $input[$key] : ($existing[$key] ?? '');
             if (!is_string($raw) && !is_int($raw) && !is_float($raw) && !is_bool($raw)) throw new \InvalidArgumentException('Check the '.$field['label'].' field.');
             $value = is_bool($raw) ? ($raw ? '1' : '') : trim((string) $raw);
             if (!mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")) throw new \InvalidArgumentException('Check the '.$field['label'].' field.');
@@ -98,7 +99,7 @@ final class Fields
                 default => true,
             };
             if (!$ok) throw new \InvalidArgumentException('Check the '.$field['label'].' field.');
-            if ($field['required'] && $value === '') throw new \InvalidArgumentException($field['label'].' is required.');
+            if ($require && $field['required'] && $value === '') throw new \InvalidArgumentException($field['label'].' is required.');
             $values[$key] = $value;
         }
         return $values;

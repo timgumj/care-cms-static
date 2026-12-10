@@ -33,8 +33,9 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   await page.locator('button.submit').click();await page.waitForURL(/\/manage\/edit\/[a-f0-9]+\//);
   await page.locator('.gjs-frame').waitFor({state:'attached'});const canvas=page.frameLocator('.gjs-frame');await canvas.locator('main').waitFor();
   const pattern=page.locator('.gjs-block').filter({hasText:'Hero with image'});await pattern.waitFor();
+  await pattern.scrollIntoViewIfNeeded();
   // Real pointer movement across the iframe, not programmatic model insertion.
-  const box=await pattern.boundingBox(),target=await page.locator('.gjs-frame').boundingBox();
+  const box=await pattern.boundingBox(),target=await canvas.locator('main').boundingBox();
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(target.x+target.width/2,target.y+Math.min(target.height/2,220),{steps:20});await page.mouse.up();
   await canvas.locator('.care-module-hero').waitFor({timeout:15000});
   await canvas.locator('.care-module-hero h1').click();

@@ -69,6 +69,20 @@ try {
     expect($request($articlePath, 'POST', ['version'=>$article['version'],'fields'=>['title'=>'First article'],'document'=>$articleDoc,'publish'=>true], $key)[0] === 200, 'AI can publish an article');
     [$status, $body] = $request('/en/articles/first-article/');
     expect($status === 200 && str_contains($body, 'Article text'), 'published article uses the shared blog design');
+    $store->changeCategories(static function(array &$site):void {
+        \CareFile\Fields::save($site,null,'Location','','text','',[],true,'');
+    });
+    [$status,$body]=$request($articlePath,'GET',null,$key);
+    $article=json_decode($body,true,128,JSON_THROW_ON_ERROR)['page'];
+    $requiredSave=['version'=>$article['version'],'fields'=>['description'=>'Metadata update'],'publish'=>true];
+    expect($request($articlePath,'POST',$requiredSave,$key)[0]===422,'AI cannot publish with an omitted required field');
+    $requiredSave['publish']=false;
+    [$status,$body]=$request($articlePath,'POST',$requiredSave,$key);
+    expect($status===200,'AI can save an incomplete draft');
+    $article=json_decode($body,true,128,JSON_THROW_ON_ERROR)['page'];
+    $requiredSave['version']=$article['version'];$requiredSave['publish']=true;
+    $requiredSave['fields']['fields']=['location'=>'Vienna'];
+    expect($request($articlePath,'POST',$requiredSave,$key)[0]===200,'AI can publish after filling the required field');
     expect(is_file($store->root.'/ai-audit.log') && !str_contains(file_get_contents($store->root.'/ai-audit.log'), $key), 'AI writes are logged without the key');
     $ai->revokeKey(array_key_first($ai->keys()));
     expect($request('/api/ai/v1/', 'GET', null, $key)[0] === 401, 'revoked AI keys stop working');

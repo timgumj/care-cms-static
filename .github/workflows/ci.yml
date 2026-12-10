@@ -63,6 +63,7 @@ jobs:
       - run: npm test
       - run: npm run test:editing
       - run: npm run build:studio
+      - run: php tests/installer.php
       - run: php tests/workspace.php
       - run: php tests/studio.php
       - run: npm run test:studio
