@@ -16,6 +16,13 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await page.goto(origin+'/manage/login/');await page.locator('[name=username]').fill(username);await page.locator('[name=password]').fill(password);await page.locator('button[type=submit]').click();await page.waitForURL('**/manage/');
  assert.equal((await page.goto(origin+'/manage/visual-pilot/')).status(),200);console.log('Studio screen loaded');await page.locator('[aria-label="Text content"]').waitFor();
  const canvas=page.frameLocator('iframe[title="Editable website preview"]');
+ async function selectText(element){
+  const expected=await element.textContent();
+  await element.click();
+  // Preview selections arrive through postMessage; inputValue() does not retry.
+  await page.waitForFunction(value=>document.querySelector('[aria-label="Text content"]')?.value===value,expected);
+  return expected;
+ }
  const definitions=JSON.parse(fs.readFileSync(path.join(root,'resources/editor/text-definitions.json'),'utf8'));
  assert.equal(await page.getByLabel('mobile text size',{exact:true}).getAttribute('max'),String(definitions.styleFields.sizes.max));
  assert.equal(await page.getByLabel('Text font family',{exact:true}).locator('option').count(),definitions.styleFields.family.options.length);
@@ -38,16 +45,16 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  assert.equal(await inlineHeading.textContent(),'Pasted <b>plain text</b>');assert.equal(await inlineHeading.locator('img,b,strong').count(),0,'paste contains no executable markup');
  await inlineHeading.press('Control+Enter');
  console.log('Direct inline typing, caret preservation, synced inspector, undo/redo, cancel and plain-text paste passed');
- await canvas.locator('.section-copy h1 .text-hit').click();await page.getByLabel('Text content',{exact:true}).fill('A clearer way to care.');
+ await selectText(canvas.locator('.section-copy h1 .text-hit'));await page.getByLabel('Text content',{exact:true}).fill('A clearer way to care.');
  await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();
  // Independent text editing must survive preview, reload and publication.
- await canvas.locator('[data-section-id="hero-home"] [data-text-element="description"] .text-hit').click();
- const originalParagraph=await page.getByLabel('Text content',{exact:true}).inputValue();
+ const paragraph=canvas.locator('[data-section-id="hero-home"] [data-text-element="description"] .text-hit');
+ const originalParagraph=await selectText(paragraph);
  await page.getByRole('button',{name:'Duplicate text element',exact:true}).click();
  await page.getByLabel('Text content',{exact:true}).fill('An independent supporting paragraph.');
  assert.equal(await canvas.locator('[data-section-id="hero-home"] [data-text-element="description"] .text-hit').textContent(),originalParagraph);
  await page.getByRole('button',{name:'Remove text element',exact:true}).click();
- await canvas.locator('[data-section-id="hero-home"] [data-text-element="heading"] .text-hit').click();
+ await selectText(canvas.locator('[data-section-id="hero-home"] [data-text-element="heading"] .text-hit'));
  await page.getByRole('button',{name:'Duplicate text element',exact:true}).click();
  await page.getByLabel('Text content',{exact:true}).fill('Your care, your pace.');
  await page.getByLabel('Text type',{exact:true}).selectOption('h3');
