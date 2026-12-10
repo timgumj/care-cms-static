@@ -1,7 +1,7 @@
 name: Care CMS checks
 on:
   push:
-    branches: [main]
+    branches: [main, diagnostic-skip-vita-module-test]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -66,7 +66,7 @@ jobs:
       - run: php tests/installer.php
       - run: php tests/workspace.php
       - run: php tests/studio.php
-      - run: npm run test:studio
+      - run: node tests/studio-browser.cjs
       - run: npm run test:page-builder
       - run: npm run test:builder-parity
       - run: npm run test:editor-interface
