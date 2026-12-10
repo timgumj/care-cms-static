@@ -6,5 +6,5 @@ async function clickEditor(page,name){
  await page.getByRole('button',{name,exact:true}).click();
 }
 async function openModules(page){if(!await page.locator('.module-buttons').isVisible())await page.getByRole('button',{name:'Add modules',exact:true}).click();}
-async function duplicateSelected(canvas){await canvas.locator('[data-care-builder-selected]').first().hover();await canvas.getByRole('button',{name:'More module actions',exact:true}).click();await canvas.getByRole('menuitem',{name:'Duplicate module',exact:true}).click();}
+async function duplicateSelected(canvas){await canvas.locator('[data-care-builder-selected]').first().hover();await canvas.getByRole('button',{name:'Duplicate module',exact:true}).click();}
 module.exports={clickEditor,openModules,duplicateSelected};

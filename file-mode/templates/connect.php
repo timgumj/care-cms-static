@@ -6,7 +6,7 @@ $base = $origin !== '' ? $origin : '';
 require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
 ?>
-<main class="file-workspace-content"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
+<main class="file-workspace-content care-connect-screen"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
 <?php if ($error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>
 <?php if ($status==='saved'): ?><p class="notice" role="status"><?= $t('Changes saved.','Änderungen gespeichert.') ?></p><?php endif ?>
 

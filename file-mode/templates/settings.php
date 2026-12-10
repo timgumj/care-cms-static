@@ -7,7 +7,7 @@ $screenTitle = $t('Settings','Einstellungen').' · '.$tabs[$section];
 require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
 ?>
-<main class="file-workspace-content"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
+<main class="file-workspace-content care-settings-screen"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
 <nav class="file-row-actions" aria-label="<?= $t('Settings sections','Einstellungsbereiche') ?>"><?php foreach ($tabs as $key=>$label): ?><a href="/manage/settings/<?= $key ?>/" <?= $key===$section?'aria-current="page"':'' ?>><?= $label ?></a><?php endforeach ?></nav>
 <?php if ($status==='saved'): ?><p class="notice" role="status"><?= $t('Settings published.','Einstellungen veröffentlicht.') ?></p><?php endif ?>
 <?php if ($error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>

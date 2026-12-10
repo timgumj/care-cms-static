@@ -7,6 +7,18 @@ final class Assets
 {
     private static array $versions=[];
 
+    /** Vite can extract shared component styles into imported chunks. */
+    public static function studioCss(array $manifest, string $entry): array
+    {
+        $seen=[];$styles=[];
+        $visit=static function(string $key) use (&$visit,&$seen,&$styles,$manifest):void {
+            if(isset($seen[$key]))return;$seen[$key]=true;
+            foreach($manifest[$key]['imports']??[] as $import)$visit($import);
+            foreach($manifest[$key]['css']??[] as $css)$styles[$css]=true;
+        };
+        $visit($entry);return array_keys($styles);
+    }
+
     public static function siteVersion(array $site): string
     {
         $urls=['/assets/site-runtime.js'];$seen=[];

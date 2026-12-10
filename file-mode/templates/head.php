@@ -60,4 +60,5 @@ if ($view === 'media' && !empty($picker)) $bodyClass .= ' file-media-picker';
 <?php if(isset($editingPermissions)&&!$editingPermissions['design']):?><style><?=($editingPermissions['posts']??false)?'.care-content-access a[href="/manage/new/"],.care-content-access a[href^="/manage/new/?kind=page"],':'.care-content-access a[href^="/manage/new/"],'?>.care-content-access form[action^="/manage/content/"],.care-content-access a[href^="/manage/quick-edit/"],.care-content-access a[href="/manage/trash/"]{display:none!important}</style><?php endif?>
 </head>
 <body class="<?= $bodyClass ?>">
+<script src="<?= View::escape(\CareFile\Assets::url('/assets/cms-start.js')) ?>"></script>
 

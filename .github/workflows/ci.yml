@@ -70,6 +70,7 @@ jobs:
       - run: npm run test:page-builder
       - run: npm run test:builder-parity
       - run: npm run test:editor-interface
+      - run: npm run test:editor-usability
       - run: npm run test:all-pages
       - run: npm run test:workspace
       - run: npm run test:care-options

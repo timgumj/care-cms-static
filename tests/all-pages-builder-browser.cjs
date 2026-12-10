@@ -21,7 +21,7 @@ const server=spawn(php,['-S','127.0.0.1:8076','-t','public','public/index.php'],
  for(const id of ids){
   console.log('Checking shared editor:',id);
   for(const mode of ['','?mode=content','?mode=design']){const res=await page.request.get(origin+'/manage/edit/'+id+'/'+mode,{maxRedirects:0});assert.equal(res.status(),303,id+mode+' must use the shared editor');assert.equal(res.headers().location,'/manage/builder/'+id+'/');}
-  await page.goto(origin+'/manage/edit/'+id+'/?mode=design');await page.getByRole('button',{name:'Exit to dashboard',exact:true}).waitFor();await page.locator('iframe.canvas-ready').waitFor();await canvas.locator('[data-care-builder-text]').first().hover();await canvas.locator('[data-builder-tool=drag]').waitFor();await canvas.getByRole('button',{name:'More module actions',exact:true}).click();assert.ok(await canvas.getByRole('menuitem',{name:'Duplicate module',exact:true}).isVisible(),id+' has contextual duplicate controls');
+  await page.goto(origin+'/manage/edit/'+id+'/?mode=design');await page.getByRole('button',{name:'Exit to dashboard',exact:true}).waitFor();await page.locator('iframe.canvas-ready').waitFor();await canvas.locator('[data-care-builder-text]').first().hover();await canvas.locator('[data-builder-tool=drag]').waitFor();assert.ok(await canvas.getByRole('button',{name:'Duplicate module',exact:true}).isVisible(),id+' has contextual duplicate controls');
   if(id==='vita-en-about')await page.screenshot({path:path.join(work,'existing-about-unified-editor.png'),fullPage:true});
   await clickEditor(page,'Exit to dashboard');await page.waitForURL('**/manage/');
  }

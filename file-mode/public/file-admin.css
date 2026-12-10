@@ -105,16 +105,17 @@ body.file-workspace .file-list-search{padding-top:26px}
 body.file-workspace .file-content-datagrid th.file-check-col,
 body.file-workspace .file-content-datagrid td { vertical-align: middle; }
 body.file-workspace .file-content-datagrid .care-content-title { position: relative; }
-body.file-workspace .file-content-datagrid tbody tr:hover .care-content-title,
-body.file-workspace .file-content-datagrid .care-content-title:focus-within { transform: translateY(-10px); }
-body.file-workspace .file-content-datagrid .care-content-actions { position: absolute; top: calc(100% - 2px); left: 0; margin-top: 0; }
+body.file-workspace .file-content-datagrid .care-content-title { min-height:38px; transform:none; }
+body.file-workspace .file-content-datagrid .care-content-actions { position:static; margin-top:6px; min-height:18px; align-items:center; }
 body.file-workspace .file-content-datagrid td.file-check-col { width: 1%; min-width: 0; white-space: nowrap; }
 .file-content-datagrid th a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
 .file-content-datagrid td { height: 68px; padding: 9px 14px; }
 .file-content-datagrid tbody tr:nth-child(even) { background: #f7f7f7; }
 .file-content-datagrid .care-content-actions { align-items: center; white-space: nowrap; }
-.file-content-datagrid .care-content-actions form { border-inline-start: 1px solid #aaa; }
-.file-content-datagrid .care-content-actions button { background: none; color: #333; border: 0; padding: 0 8px; cursor: pointer; font: inherit; }
+.file-content-datagrid .care-content-actions form { border-inline-start:1px solid #aaa; display:inline-flex; align-items:center; margin:0; padding:0; background:none; font:inherit; }
+.file-content-datagrid .care-content-actions :is(a,button) { display:inline-flex; align-items:center; line-height:18px; min-height:0; margin:0; padding:0 8px; vertical-align:middle; font:inherit; }
+.file-content-datagrid .care-content-actions a:first-child { padding-inline-start:0; }
+.file-content-datagrid .care-content-actions button { background:none; color:#333; border:0; cursor:pointer; }
 .file-content-datagrid .care-content-actions button:hover { text-decoration: underline; }
 .file-publish-switch { display: inline-flex; padding: 2px; cursor: pointer; background: #fff; border: 1px solid #111; width: 33px; height: 18px; }
 .file-publish-switch::after { content: ''; display: block; height: 12px; width: 12px; background: #111; }
@@ -735,3 +736,26 @@ body.file-workspace .file-field-check{display:flex;gap:8px;align-items:center;fo
 body.file-workspace .file-inquiry-new td:first-child{font-weight:600}
 body.file-workspace .file-content-datagrid td form{display:inline-block;margin:0 8px 4px 0}
 body.file-workspace .file-content-datagrid td form button{background:none;border:0;padding:4px 0;font-size:14px;text-decoration:underline;cursor:pointer;color:inherit}
+body.file-workspace .file-content-datagrid td .care-content-actions form{display:inline-flex;align-items:center;margin:0;padding:0;line-height:18px}
+body.file-workspace .file-content-datagrid td .care-content-actions :is(a,button){box-sizing:border-box;display:inline-flex;align-items:center;margin:0;padding:0 8px;font:inherit;line-height:18px;height:18px;min-height:0}
+body.file-workspace .file-content-datagrid td .care-content-actions a:first-child{padding-left:0}
+/* Keep titles, selection boxes and publication switches centred before hover. */
+body.file-workspace .file-content-datagrid .care-content-title{min-height:0}
+body.file-workspace .file-content-datagrid .care-content-actions{position:absolute;top:100%;left:0;margin-top:3px;min-height:18px}
+body.file-workspace .file-content-datagrid td.file-check-col input{display:block;margin:0}
+body.file-workspace .file-content-datagrid td.file-publication-col form{display:flex;align-items:center;margin:0;padding:0;min-height:20px}
+body.file-workspace .file-content-datagrid td.file-publication-col button.file-publish-switch{display:inline-flex;align-items:center;box-sizing:border-box;width:33px;min-width:33px;height:18px;min-height:18px;margin:0;padding:2px;border:1px solid #111;background:#fff;opacity:1;color:#111;line-height:1}
+body.file-workspace .file-content-datagrid td.file-publication-col button.file-publish-switch[aria-checked=true]{background:#111}
+body.file-workspace .care-design-screen .cms-settings,body.file-workspace .care-connect-screen .cms-settings{width:100%;max-width:none}
+body.file-workspace .care-design-form{width:100%;max-width:none;grid-template-columns:1fr}
+.care-design-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start;grid-column:1/-1}
+.care-design-card{min-width:0;border:1px solid #d5d9d1;background:#fff;padding:20px;box-sizing:border-box;display:grid;gap:14px}
+.care-design-card h2,.care-design-card p{margin:0}.care-design-card p{font-size:13px;line-height:1.6;color:#555}
+.care-design-card label{display:grid;gap:7px;min-width:0;font-size:13px}
+.care-design-card :is(input,select){box-sizing:border-box;max-width:100%;min-width:0}
+.care-design-card details{border-top:1px solid #ddd;padding-top:14px}.care-design-card summary{cursor:pointer;font-size:13px;font-weight:600;line-height:1.5}
+.care-design-card table{table-layout:fixed;margin-top:12px}.care-design-card th,.care-design-card td{padding:5px;font-size:12px}.care-design-card th:first-child{width:32px}.care-design-card td input{padding:6px;min-height:36px;font-size:13px}
+.care-connect-screen .cms-settings-panel>textarea{box-sizing:border-box;display:block;width:100%;max-width:100%;min-height:180px;padding:14px;border:1px solid #bbb;background:#fff;color:#111;font:13px/1.6 ui-monospace,Consolas,monospace;resize:vertical}
+body.file-workspace .care-settings-screen a,body.file-workspace .care-settings-screen a:visited{color:#111;text-decoration:underline;text-decoration-color:#111;text-underline-offset:3px}
+@media(max-width:1199px){.care-design-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.care-design-grid{grid-template-columns:1fr}.care-design-card{padding:16px}}

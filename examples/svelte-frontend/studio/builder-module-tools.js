@@ -13,6 +13,8 @@ export function installModuleTools(doc,options){
   const row=doc.createElement('div');row.dataset.builderPrimaryTools='';row.style.cssText='display:flex;align-items:center;gap:3px;';bar.append(row);
   menu=doc.createElement('div');menu.dataset.builderMoreMenu='';menu.role='menu';menu.hidden=true;menu.style.cssText='position:absolute;left:0;top:calc(100% + 3px);min-width:170px;padding:5px;background:#fff;border:1px solid #111;box-shadow:0 4px 12px #0003;';bar.append(menu);
   function button(parent,cmd,text,title){const b=doc.createElement('button');b.type='button';b.textContent=text;b.title=title;b.dataset.builderTool=cmd;b.setAttribute('aria-label',title);b.style.cssText='box-sizing:border-box;border:1px solid #111;color:#111;background:#E2F755;padding:3px;cursor:pointer;line-height:1.2;';
+   const icons={drag:'<circle cx="8" cy="5" r="1"/><circle cx="16" cy="5" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="8" cy="19" r="1"/><circle cx="16" cy="19" r="1"/>',select:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',duplicate:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
+   if(parent===row&&icons[cmd]){b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[cmd]+'</svg>';b.style.cssText+='display:grid;place-items:center;border-color:transparent;border-radius:4px;padding:5px;';}
    b.addEventListener('mousedown',e=>{e.stopPropagation();if(cmd!=='drag')e.preventDefault();});
    if(parent===menu){b.role='menuitem';b.style.cssText+='display:block;width:100%;text-align:left;background:#fff;padding:7px;';}
    if(cmd==='drag'){b.draggable=true;b.style.cursor='grab';b.addEventListener('dragstart',e=>{opened=false;menu.hidden=true;options.start(e,{kind:'move',id:node.id});});b.addEventListener('dragend',options.end);}
@@ -22,8 +24,8 @@ export function installModuleTools(doc,options){
   if(arranging&&!locked&&!image)button(row,'drag','⠿',options.t('Drag module','Modul ziehen'));
   button(row,'select','⚙',options.t('Module settings','Moduleinstellungen'));
   if(image&&options.permissions().images)button(row,'image','✎',options.t('Replace image','Bild ersetzen'));
+  if((options.canModules?.()??arranging)&&!locked)button(row,'duplicate',options.t('Duplicate','Duplizieren'),options.t('Duplicate module','Modul duplizieren'));
   const more=button(row,'more','⋯',options.t('More module actions','Weitere Modulaktionen'));more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');
-  if((options.canModules?.()??arranging)&&!locked)button(menu,'duplicate',options.t('Duplicate','Duplizieren'),options.t('Duplicate module','Modul duplizieren'));
   if(arranging&&!locked){button(menu,'up',options.t('Move up','Nach oben'),options.t('Move module up','Modul nach oben'));button(menu,'down',options.t('Move down','Nach unten'),options.t('Move module down','Modul nach unten'));}
   if(options.permissions().design&&!locked)button(menu,'spacing',options.t('Spacing','Abstände'),options.t('Module spacing','Modulabstände'));
   if((options.canModules?.()??arranging)&&!locked)button(menu,'remove',options.t('Remove','Entfernen'),options.t('Remove module','Modul entfernen'));
@@ -36,9 +38,11 @@ export function installModuleTools(doc,options){
   if(!bar||bar.dataset.builderModuleTools!==hovered)build(node);
   const unit=1/(options.scale?.()||1);for(const b of bar.querySelectorAll('button')){b.style.fontSize=13*unit+'px';if(b.parentElement.dataset.builderPrimaryTools!==undefined){b.style.minWidth=26*unit+'px';b.style.minHeight=26*unit+'px';}}
   const width=bar.getBoundingClientRect().width,height=bar.getBoundingClientRect().height;
-  Object.assign(bar.style,{left:Math.max(3,Math.min(r.right-width-3*unit,doc.defaultView.innerWidth-width-3))+'px',top:Math.max(3,r.top+2*unit)+'px'});
+  const gap=6*unit,above=r.top-height-gap,below=r.bottom+gap;
+  const top=above>=3?above:below+height<=doc.defaultView.innerHeight-3?below:3;
+  Object.assign(bar.style,{left:Math.max(3,Math.min(r.right-width-3*unit,doc.defaultView.innerWidth-width-3))+'px',top:top+'px'});
  }
- const over=e=>{if(options.payload()||root.contains(e.target))return;if(bar){const br=bar.getBoundingClientRect();const el=doc.querySelector('[data-care-builder-node="'+hovered+'"]'),nr=el?.getBoundingClientRect();if(nr&&e.clientX>=br.left&&e.clientX<=br.right&&e.clientY>=br.bottom&&e.clientY<=nr.top+3)return;}const record=resolve(e.target);if(!record||record.node.tag==='main'){deferHide();return;}clearTimeout(hideTimer);if(hovered!==record.node.id){hovered=record.node.id;opened=false;bar=null;}refresh();if(!opened)options.idle?.();};
+ const over=e=>{if(options.payload()||root.contains(e.target))return;if(bar){const br=bar.getBoundingClientRect();const el=doc.querySelector('[data-care-builder-node="'+hovered+'"]'),nr=el?.getBoundingClientRect();if(nr&&e.clientX>=br.left&&e.clientX<=br.right&&((e.clientY>=br.bottom&&e.clientY<=nr.top+3)||(e.clientY>=nr.bottom-3&&e.clientY<=br.top)))return;}const record=resolve(e.target);if(!record||record.node.tag==='main'){deferHide();return;}clearTimeout(hideTimer);if(hovered!==record.node.id){hovered=record.node.id;opened=false;bar=null;}refresh();if(!opened)options.idle?.();};
  const down=e=>{if(!root.contains(e.target)&&opened){opened=false;if(menu)menu.hidden=true;}};
  const leave=()=>deferHide();doc.addEventListener('pointermove',over);doc.addEventListener('focusin',over);doc.addEventListener('pointerdown',down);doc.addEventListener('pointerleave',leave);
  // A pointer left over the toolbar must not freeze edits made in the inspector.

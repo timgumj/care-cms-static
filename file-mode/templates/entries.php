@@ -66,7 +66,7 @@ require __DIR__.'/chrome.php';
       <?php if ($editable&&!$protected): ?><form action="/manage/content/<?= $id ?>/trash/" method="post"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button><?= $t('Trash','Papierkorb') ?></button></form><?php endif ?>
     </nav></div></td>
     <td><a href="<?= $edit ?>"><?= View::escape($page['path']) ?></a></td>
-    <td><form method="post" action="/manage/publication/<?= $id ?>/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="kind" value="<?= $kind ?>">
+    <td class="file-publication-col"><form method="post" action="/manage/publication/<?= $id ?>/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="kind" value="<?= $kind ?>">
     <button type="submit" name="published" value="<?= $published?'0':'1' ?>" class="file-publish-switch" role="switch" aria-label="<?= $t('Published','Veröffentlicht') ?>" aria-checked="<?= $published?'true':'false' ?>" <?= $protected||!$editable||!$editingPermissions['design']?'disabled':'' ?>></button></form></td>
     <td><?= $page['locale']==='en-AT'?$t('English','Englisch'):$t('German','Deutsch') ?></td>
     <td><?= View::escape(\CareFile\SiteOptions::formatDate($site,$page['updatedAt'],true)) ?></td></tr>

@@ -62,3 +62,4 @@ expect(\CareFile\Categories::template($cat,'local')==='t2'&&\CareFile\Categories
 rejects(fn()=>\CareFile\Categories::save($cat,null,'Bad','','','','missing'),'category blog design must be an existing template');
 
 echo "Care Options and permalink checks passed.\n";
+expect(\CareFile\Assets::studioCss(['builder'=>['imports'=>['shared'],'css'=>['builder.css']],'shared'=>['imports'=>['builder'],'css'=>['shared.css','builder.css']]],'builder')===['shared.css','builder.css'],'editor CSS includes shared chunks once, even with an import cycle');
