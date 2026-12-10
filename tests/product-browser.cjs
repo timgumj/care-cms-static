@@ -36,7 +36,16 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   await pattern.scrollIntoViewIfNeeded();
   // Real pointer movement across the iframe, not programmatic model insertion.
   const box=await pattern.boundingBox(),target=await canvas.locator('main').boundingBox();
-  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(target.x+target.width/2,target.y+Math.min(target.height/2,220),{steps:20});await page.mouse.up();
+  assert.ok(target.height>=240,'empty pages expose a usable drop area');
+  const start={x:box.x+box.width/2,y:box.y+box.height/2},drop={x:target.x+target.width/2,y:target.y+Math.min(target.height/2,220)};
+  await page.mouse.move(start.x,start.y);await page.mouse.down();
+  await page.mouse.move(start.x-12,start.y,{steps:4});
+  await page.waitForFunction(()=>window.grapesjs.editors.some(editor=>editor.BlockManager.getDragBlock()));
+  await page.mouse.move(drop.x,drop.y,{steps:20});
+  // Let iframe drag handlers resolve the target before releasing the pointer.
+  await page.mouse.move(drop.x+2,drop.y+2,{steps:2});
+  await page.locator('.gjs-placeholder:visible').first().waitFor({state:'visible'});
+  await page.mouse.up();
   await canvas.locator('.care-module-hero').waitFor({timeout:15000});
   await canvas.locator('.care-module-hero h1').click();
   const pencil=page.locator('.pm-canvas-edit button[aria-label="Edit text"]');
