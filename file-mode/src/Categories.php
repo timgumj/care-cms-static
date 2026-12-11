@@ -17,6 +17,7 @@ final class Categories
     public static function tree(array $site): array
     {
         $names = SiteOptions::defaults($site)['categories'];
+        if(!Plugins::enabled($site,'events'))$names=array_filter($names,static fn($key)=>!str_starts_with($key,'event-'),ARRAY_FILTER_USE_KEY);
         $meta = $site['categoryMeta'] ?? [];
         $children = [];
         foreach ($names as $slug=>$name) {

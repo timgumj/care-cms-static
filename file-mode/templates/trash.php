@@ -19,11 +19,11 @@ require __DIR__.'/chrome.php';
 $bar = function(string $where) use ($t,$isAdmin): void { ?>
 <div class="file-bulk-bar" data-bulk-bar>
   <input type="checkbox" data-bulk-all aria-label="<?= $t('Select all','Alle auswählen') ?>">
-  <select name="bulk_<?= $where ?>" form="bulk-form" aria-label="<?= $t('Bulk actions','Sammelaktionen') ?>">
+  <span class="file-trash-bulk-select"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><select name="bulk_<?= $where ?>" form="bulk-form" aria-label="<?= $t('Bulk actions','Sammelaktionen') ?>">
     <option value=""><?= $t('Bulk actions','Sammelaktionen') ?></option>
     <option value="restore"><?= $t('Restore','Wiederherstellen') ?></option>
     <?php if ($isAdmin): ?><option value="purge"><?= $t('Delete permanently','Endgültig löschen') ?></option><?php endif ?>
-  </select>
+  </select></span>
   <button type="submit" form="bulk-form" name="apply" value="<?= $where ?>" class="file-bulk-apply"><?= $t('Apply','Anwenden') ?></button>
 </div>
 <?php };
@@ -33,16 +33,12 @@ if ($entries): ?>
 <?php foreach ($entries as $item): $action = '/manage/content/'.rawurlencode($item['id']).'/'; ?>
 <article class="file-trash-row">
   <input type="checkbox" name="ids[]" value="<?= View::escape($item['id']) ?>" form="bulk-form" data-bulk-row aria-label="<?= $t('Select','Auswählen') ?> <?= View::escape($item['title']) ?>">
-  <div><h2><?= View::escape($item['title']) ?></h2><p><?= View::escape($item['path']) ?></p></div>
-  <form method="post" action="<?= $action ?>restore/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button class="cms-outline-button"><?= $t('Restore','Wiederherstellen') ?></button></form>
-  <?php if(($_SESSION['userRole']??'')==='admin'): ?><details><summary><?= $t('Remove permanently','Endgültig entfernen') ?></summary>
-    <form method="post" action="<?= $action ?>purge/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
-      <p><?= $t('This removes the item from the editor. Existing archived backups may still contain it.','Der Inhalt wird aus dem Editor entfernt. Vorhandene Sicherungen können ihn weiterhin enthalten.') ?></p>
-      <label class="file-check"><input type="checkbox" name="confirmed" value="1" required><?= $t('Confirm removal','Entfernen bestätigen') ?></label>
-      <button class="submit"><?= $t('Remove permanently','Endgültig entfernen') ?></button>
-    </form>
-  </details><?php endif ?>
+  <div class="file-trash-info"><h2><?= View::escape($item['title']) ?></h2><p><?= View::escape($item['path']) ?></p><small><?= str_starts_with($item['category']??'','event-')?$t('Event','Veranstaltung'):($item['kind']==='article'?$t('Article','Artikel'):$t('Page','Seite')) ?></small></div>
+  <div class="file-trash-actions">
+    <form method="post" action="<?= $action ?>restore/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button type="submit" class="file-trash-action"><?= $t('Restore','Wiederherstellen') ?></button></form>
+    <?php if ($isAdmin): ?><form method="post" action="<?= $action ?>purge/" data-confirm="<?= View::escape($t('Permanently remove this item? This cannot be undone.','Diesen Inhalt endgültig entfernen? Das kann nicht rückgängig gemacht werden.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="confirmed" value="1"><button type="submit" class="file-trash-action file-trash-permanent"><?= $t('Remove permanently','Endgültig entfernen') ?></button></form><?php endif ?>
+  </div>
 </article>
 <?php endforeach ?>
-<?php if ($entries) $bar('bottom') ?></section><?php require __DIR__.'/footer.php'; ?></main></body></html>
-</section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>
+<?php if ($entries) $bar('bottom') ?>
+</section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>

@@ -7,6 +7,9 @@ require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
 ?>
 <main class="file-workspace-content care-connect-screen"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
+<section class="cms-settings-panel"><h2><?= $t('Choose how to connect','Verbindung auswählen') ?></h2>
+<p><?= $t('Want AI to build pages you can still edit visually? Use AI editing connection below. It works with VITA and the same modules as your page editor.','Soll die KI Seiten erstellen, die visuell bearbeitbar bleiben? Nutzen Sie die KI-Bearbeitungsverbindung unten. Sie funktioniert mit VITA und denselben Modulen wie Ihr Seiteneditor.') ?></p>
+<p><?= $t('Building a separate Svelte or other frontend? Use the read-only Content API. Its content can stay in Care CMS, but custom layouts need a developer adapter for visual editing. Connecting a key does not upload or replace your frontend.','Erstellen Sie ein separates Svelte- oder anderes Frontend? Nutzen Sie die schreibgeschützte Content-API. Inhalte bleiben in Care CMS; eigene Layouts benötigen einen Entwickler-Adapter für visuelle Bearbeitung. Ein Schlüssel lädt kein Frontend hoch und ersetzt es nicht.') ?></p></section>
 <?php if ($error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>
 <?php if ($status==='saved'): ?><p class="notice" role="status"><?= $t('Changes saved.','Änderungen gespeichert.') ?></p><?php endif ?>
 
@@ -19,11 +22,11 @@ require __DIR__.'/chrome.php';
 <?php endforeach ?>
 <form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><label><?= $t('AI key name','KI-Schlüsselname') ?><input name="name" maxlength="60" required></label><button name="action" value="ai-create" class="submit"><?= $t('Create AI editing key','KI-Bearbeitungsschlüssel erstellen') ?></button></form>
 <p><?= $t('API instructions:','API-Anleitung:') ?> <code><?= View::escape($base) ?>/api/ai/v1/</code> · <?= $t('Send the key in an Authorization: Bearer header from a tool that can make HTTP requests.','Senden Sie den Schlüssel über Authorization: Bearer mit einem Werkzeug, das HTTP-Anfragen unterstützt.') ?></p>
-<textarea id="care-ai-edit-prompt" rows="5" readonly><?= View::escape("You may edit and publish this Care CMS website directly, without approval. Use the AI editing key only in the Authorization: Bearer header, never in website code. First GET ".$base."/api/ai/v1/ for the API operations and builder catalog. Read a page before editing, use its current version, and send publish=true when publishing. This API edits CMS pages, articles and builder templates; it does not deploy arbitrary code or upload media.") ?></textarea>
+<textarea id="care-ai-edit-prompt" rows="10" readonly><?= View::escape(\CareFile\AiApi::prompt($base)) ?></textarea>
 <p><button type="button" class="submit" data-copy-target="care-ai-edit-prompt"><?= $t('Copy AI editing instructions','KI-Bearbeitungsanleitung kopieren') ?></button></p></section>
 
 <section class="cms-settings-panel"><h2><?= $t('Content API','Content-API') ?></h2>
-<p><?= $t('A read-only JSON API lets any frontend, built by hand or with an AI tool, show your content. Content can only be changed here in the dashboard.','Eine schreibgeschützte JSON-API lässt jedes Frontend, von Hand oder per KI gebaut, Ihre Inhalte anzeigen. Inhalte lassen sich nur hier im Dashboard ändern.') ?></p>
+<p><?= $t('A read-only JSON API lets a separate frontend show published content: template fields or visual-builder documents, including VITA text, images and links. Drafts are not included. Changes use the dashboard or the separate AI editing connection.','Eine schreibgeschützte JSON-API liefert veröffentlichte Inhalte für ein separates Frontend: Vorlagenfelder oder visuelle Seitendokumente einschließlich VITA-Texten, Bildern und Links. Entwürfe sind nicht enthalten. Änderungen erfolgen im Dashboard oder über die separate KI-Bearbeitungsverbindung.') ?></p>
 <form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
 <p><strong><?= $config['enabled']?$t('The API is on.','Die API ist aktiv.'):$t('The API is off.','Die API ist ausgeschaltet.') ?></strong></p>
 <button name="action" value="<?= $config['enabled']?'disable':'enable' ?>" class="<?= $config['enabled']?'cms-outline-button':'submit' ?>"><?= $config['enabled']?$t('Switch off','Ausschalten'):$t('Switch on','Einschalten') ?></button></form></section>

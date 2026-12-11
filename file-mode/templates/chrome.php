@@ -1,5 +1,6 @@
 <?php
 use CareFile\Renderer as View;
+$site??=careFileStore()->workspace();
 
 $active = $active ?? $view;
 $admin = ($_SESSION['userRole'] ?? '') === 'admin';
@@ -47,6 +48,9 @@ if(\CareFile\PageBuilder::enabled()&&($editingPermissions['design']||($editingPe
 $deniedNav=['care-options','booking','design','menus','integrations','connect','starter','accounts','settings','email','releases','cache'];
 if(!$admin){foreach($groups as &$navGroup)$navGroup[1]=array_values(array_filter($navGroup[1],static fn($item)=>!in_array($item[0],$deniedNav,true)));unset($navGroup);$groups=array_values(array_filter($groups,static fn($item)=>(bool)$item[1]));}
 if(\CareFile\VisualPilot::enabled()&&!\CareFile\PageBuilder::enabled()&&!in_array(false,$editingPermissions,true))array_splice($groups[0][1],1,0,[['visual-pilot',$t('Visual studio · Test','Visuelles Studio · Test'),'layers','/manage/visual-pilot/']]);
+foreach($groups as &$navGroup){$navGroup[1]=array_values(array_filter($navGroup[1],static fn($item)=>$item[0]!=='announcements'||\CareFile\Plugins::enabled($site,'announcements')));}unset($navGroup);
+if(\CareFile\Plugins::enabled($site,'events'))array_splice($groups[0][1],3,0,[['events',$t('Events','Veranstaltungen'),'nav-appointments','/manage/events/',[[$t('All events','Alle Veranstaltungen'),'/manage/events/'],[$t('Add event','Veranstaltung erstellen'),'/manage/events/new/']]]]);
+if($admin)$groups[3][1][]=['plugins',$t('Plugins','Plugins'),'nav-integrations','/manage/plugins/'];
 ?>
 <nav class="cms-toolbar" aria-label="<?= $t('Website administration','Website-Verwaltung') ?>">
   <div class="cms-toolbar-left">

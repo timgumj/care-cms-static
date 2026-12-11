@@ -4,6 +4,21 @@ Database-free editable websites. The PHP dashboard writes private JSON/files and
 
 This repository contains the shared CMS, a fictional demo and an optional SvelteKit frontend example. It does not contain a client website, installation accounts, password hashes, security keys, uploads or hosting credentials. The database edition and existing client installations remain separate.
 
+## For technical reviewers
+
+Start with the [review guide](docs/REVIEW_GUIDE.md) for a short path through the architecture, code and regression tests. Care CMS combines a shared visual editor, account-level permissions, private file storage and published releases, with optional Events and Announcements plugins. VITA provides fictional German/English pages for testing; no client content is required.
+
+```mermaid
+flowchart LR
+    Editor[Visual editor] --> Validation[Permissions and version checks]
+    Validation --> Drafts[Private file storage]
+    Drafts --> Publish[Published release]
+    Publish --> Website[Client website]
+    Publish --> API[Read-only content API]
+```
+
+This repository remains private for individually invited reviewers. Read [source access and licensing](docs/LICENSING.md) before sharing access: the existing MIT grant remains unchanged. Pull requests use the [review workflow](CONTRIBUTING.md); GitHub Actions checks code and installation behaviour without deploying client sites.
+
 ## Requirements
 
 - A maintained PHP 8.2–8.5 patch release. PHP 8.4 is the recommended test baseline. PHP 8.2 support must be reviewed before its security support ends.
@@ -68,3 +83,7 @@ See [product consolidation](docs/PRODUCT-CONSOLIDATION.md) for the combined capa
 This is an initial extracted edition under testing, not a claim of complete security or universal hosting compatibility. Central billing, subscription enforcement and signed remote CMS updates are separate future work. Existing navigation features are not evidence of a completed update service.
 
 Page editing now supports a complete-page content view with inline text and media replacement, with per-account text/image, link, designer, metadata, shared-content and publication permissions. See [Page editing access](docs/PAGE-EDITING-ACCESS.md).
+
+## Business plugins
+
+Events and Announcements are optional bundled plugins, selected during installation or later under **Plugins**. Deactivating them preserves their data. See [plugin setup and architecture](docs/PLUGINS.md). The shared editor includes the consolidated event controls, stable scrolling, frontend Dashboard navigation, and confirmed Trash/restore workflow.

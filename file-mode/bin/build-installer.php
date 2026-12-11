@@ -32,7 +32,7 @@ try {
             }
         }
     };
-    foreach (['vendor', 'src', 'resources', 'templates', 'translations', 'file-mode/src', 'file-mode/templates', 'file-mode/public', 'examples/blank', 'examples/vita'] as $directory) {
+    foreach (['plugins', 'vendor', 'src', 'resources', 'templates', 'translations', 'file-mode/src', 'file-mode/templates', 'file-mode/public', 'examples/blank', 'examples/vita'] as $directory) {
         $tree($root.'/'.$directory, 'app/'.$directory);
     }
     $tree($root.'/public/assets', 'app/public/assets');

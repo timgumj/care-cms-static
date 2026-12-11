@@ -14,9 +14,11 @@
     "test:builder-parity": "node tests/builder-drag.cjs && node tests/builder-parity-browser.cjs",
     "test:editor-interface": "node tests/editor-interface-browser.cjs",
     "test:editor-usability": "node tests/editor-usability-browser.cjs",
+    "test:ai-connection": "node tests/ai-editor-browser.cjs",
     "test:all-pages": "node tests/all-pages-builder-browser.cjs",
     "test:workspace": "node tests/workspace-browser.cjs",
-    "test:care-options": "node tests/care-options-browser.cjs"
+    "test:care-options": "node tests/care-options-browser.cjs",
+    "test:plugins": "node tests/plugins-browser.cjs"
   },
   "devDependencies": {
     "playwright": "1.63.0",

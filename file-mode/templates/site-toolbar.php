@@ -1,5 +1,5 @@
 <?php use CareFile\Renderer as View; ?>
-<nav class="cms-toolbar" aria-label="<?= $t('Website administration','Website-Verwaltung') ?>">
+<nav data-sveltekit-reload class="cms-toolbar" aria-label="<?= $t('Website administration','Website-Verwaltung') ?>">
   <div class="cms-toolbar-left">
     <div class="cms-toolbar-brand"><span class="cms-mark" aria-hidden="true">C</span><span>Care Studio</span></div>
     <a href="/manage/"><?= studioIcon('workspace') ?><span><?= $t('Dashboard','Übersicht') ?></span></a>

@@ -1,7 +1,7 @@
 <?php
 use CareFile\Renderer as View;
-$screenTitle = $kind==='article' ? $t('Articles','Artikel') : $t('Pages','Seiten');
-$active = $kind==='article' ? 'articles' : 'pages';
+$screenTitle = !empty($eventScreen)?$t('Events','Veranstaltungen'):($kind==='article' ? $t('Articles','Artikel') : $t('Pages','Seiten'));
+$active = !empty($eventScreen)?'events':($kind==='article' ? 'articles' : 'pages');
 $queryLink = static fn(array $changes):string=>'?'.View::escape(http_build_query(array_replace($listOptions,$changes)));
 $bulkBar = function (string $where) use ($t,$number,$last,$total,$queryLink,$editingPermissions): void {
   $page = static fn(int $n):string=>$queryLink(['page'=>$n]);
@@ -40,11 +40,11 @@ require __DIR__.'/chrome.php';
   <label><?= $t('Content language','Inhaltssprache') ?><select name="locale"><option value="">—</option><option value="en-AT" <?= $listOptions['locale']==='en-AT'?'selected':'' ?>>English</option><option value="de-AT" <?= $listOptions['locale']==='de-AT'?'selected':'' ?>>Deutsch</option></select></label>
   <label><?= $t('Published','Veröffentlicht') ?><select name="published"><option value="">—</option><option value="yes" <?= $listOptions['published']==='yes'?'selected':'' ?>><?= $t('Yes','Ja') ?></option><option value="no" <?= $listOptions['published']==='no'?'selected':'' ?>><?= $t('No','Nein') ?></option></select></label>
   <button class="cms-solid-button"><?= $t('Apply','Anwenden') ?></button></form></details>
-  <a class="cms-solid-button" href="<?= $kind==='article'?$newArticle:$newPage ?>"><?= $kind==='article'?$t('Add Article','Artikel hinzufügen'):$t('Add Page','Seite hinzufügen') ?></a></div></div>
+  <a class="cms-solid-button" href="<?= !empty($eventScreen)?'/manage/events/new/':($kind==='article'?$newArticle:$newPage) ?>"><?= !empty($eventScreen)?$t('Add event','Veranstaltung erstellen'):($kind==='article'?$t('Add Article','Artikel hinzufügen'):$t('Add Page','Seite hinzufügen')) ?></a></div></div>
   <?php if ($status==='saved'): ?><p class="notice" role="status"><?= $t('Changes saved.','Änderungen gespeichert.') ?></p><?php endif ?>
   <?php if ($status==='bulk'): ?><p class="notice" role="status"><?= (int)($_GET['count']??0) ?> <?= $t('items updated.','Einträge aktualisiert.') ?></p><?php endif ?>
   <?php if ($status==='bulk-none'): ?><p class="notice" role="status"><?= $t('Choose an action and select at least one item.','Aktion wählen und mindestens einen Eintrag auswählen.') ?></p><?php endif ?>
-  <form id="bulk-form" method="post" action="/manage/bulk/" data-bulk-form><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="kind" value="<?= $kind ?>"></form>
+  <form id="bulk-form" method="post" action="/manage/bulk/" data-bulk-form data-confirm-trash="<?= View::escape($t('Move the selected items to Trash? You can restore them later.','Ausgewählte Inhalte in den Papierkorb verschieben? Sie können später wiederhergestellt werden.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="kind" value="<?= $kind ?>"></form>
   <?php $bulkBar('top') ?>
   <div class="cms-table-scroll"><table class="cms-content-table file-content-datagrid"><thead><tr>
   <th scope="col" class="file-check-col"><input type="checkbox" data-bulk-all aria-label="<?= $t('Select all','Alle auswählen') ?>"></th>
@@ -63,7 +63,7 @@ require __DIR__.'/chrome.php';
       <?php if ($editable): ?><a href="/manage/quick-edit/<?= $id ?>/"><?= $t('Quick edit','Schnellbearbeitung') ?></a><?php endif ?>
       <a href="<?= $published?View::escape(($packageSite?\CareFile\SitePackage::frontend():'').$page['path']):'/manage/content-view/'.$id.'/' ?>" target="_blank" rel="noopener"><?= $published?$t('View','Ansehen'):$t('Preview','Vorschau') ?></a>
       <?php if ($admin): ?><a href="/manage/cache/"><?= $t('Clear site cache','Website-Cache leeren') ?></a><?php endif ?>
-      <?php if ($editable&&!$protected): ?><form action="/manage/content/<?= $id ?>/trash/" method="post"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button><?= $t('Trash','Papierkorb') ?></button></form><?php endif ?>
+      <?php if ($editable&&!$protected): ?><form action="/manage/content/<?= $id ?>/trash/" method="post" data-confirm="<?= View::escape($t('Move this item to Trash? You can restore it later.','Diesen Inhalt in den Papierkorb verschieben? Er kann später wiederhergestellt werden.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button><?= $t('Trash','Papierkorb') ?></button></form><?php endif ?>
     </nav></div></td>
     <td><a href="<?= $edit ?>"><?= View::escape($page['path']) ?></a></td>
     <td class="file-publication-col"><form method="post" action="/manage/publication/<?= $id ?>/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="kind" value="<?= $kind ?>">

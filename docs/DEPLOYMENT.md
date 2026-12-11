@@ -29,3 +29,5 @@ The command reads a newly chosen administrator password from standard input. The
 The resulting layout is `app/`, `data/`, `public/`. Set the domain's document root to `public/`; verify the hosting instructions inside the package. Preserve remote `data/` and private configuration when updating code. Never replace client content with the demo. No GitHub workflow in this repository uploads anything to hosting.
 
 GitHub Actions verifies new installation packaging in temporary storage. It does not yet implement a signed remote update channel, automatic rollout, customer subscriptions or production rollback orchestration. Those require separate design and tests.
+
+The installer includes the bundled Events and Announcements plugins and offers optional activation checkboxes. Keep both off for a basic content website, or activate them later under Plugins. Application updates must include the `app/plugins/` directory and preserve the installation’s `data/` and uploaded media. See [Plugins](PLUGINS.md).

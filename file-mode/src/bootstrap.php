@@ -10,6 +10,7 @@ require __DIR__.'/OriginalView.php';
 require __DIR__.'/FileMedia.php';
 require __DIR__.'/SitePackage.php';
 require __DIR__.'/SharedChrome.php';
+require __DIR__.'/SiteLayout.php';
 require __DIR__.'/Assets.php';
 require __DIR__.'/Sections.php';
 require __DIR__.'/EmbedPolicy.php';
@@ -49,3 +50,7 @@ require_once __DIR__.'/CareOptions.php';
 require_once __DIR__.'/ContentMap.php';
 
 require_once __DIR__.'/PageBuilder.php';
+
+require_once dirname(__DIR__,2).'/plugins/events/Plugin.php';
+require_once dirname(__DIR__,2).'/plugins/announcements/Plugin.php';
+require_once __DIR__.'/Plugins.php';

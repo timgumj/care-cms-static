@@ -14,12 +14,17 @@
       sync();
     } else if (event.target.matches('[data-bulk-row]')) sync();
   });
+  document.addEventListener('submit', (event) => {
+    const message = event.target.dataset.confirm;
+    if (message && !window.confirm(message)) event.preventDefault();
+  });
   const form = document.querySelector('[data-bulk-form]');
   if (!form) return;
   form.addEventListener('submit', (event) => {
     const apply = event.submitter && event.submitter.value;
     const action = apply && form.ownerDocument.querySelector(`[name="bulk_${apply}"]`)?.value;
     form.querySelectorAll('[data-bulk-confirmed]').forEach((input) => input.remove());
+    if (action === 'trash' && rows().some(box => box.checked) && !window.confirm(form.dataset.confirmTrash || 'Move the selected items to Trash? You can restore them later.')) { event.preventDefault(); return; }
     if (action === 'purge' || action === 'delete') {
       if (!window.confirm(form.dataset.confirmPurge || 'Permanently delete the selected items?')) { event.preventDefault(); return; }
       const input = document.createElement('input');

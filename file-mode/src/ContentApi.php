@@ -121,21 +121,21 @@ final class ContentApi
         if ($origin !== '' && !$allowed) \jsonOut(['error'=>'This origin is not allowed.'], 403);
         if ($api->authenticate() === null) { header('WWW-Authenticate: Bearer'); \jsonOut(['error'=>'Send a valid API key.'], 401); }
         if (!$store->ready()) \jsonOut(['error'=>'The site is not installed.'], 503);
-        $live = $store->published();
+        $live = Plugins::frontend($store->published());
         if ($path === '/api/v1/schema/') \jsonOut(self::schema($live));
         if ($path === '/api/v1/menus/') \jsonOut(['protocol'=>1,'menus'=>$live['menus']??new \stdClass(),'footerMenus'=>$live['footerMenus']??new \stdClass()]);
         if ($path === '/api/v1/pages/') {
             $requested = $_GET['path'] ?? null;
             if (is_string($requested)) {
                 foreach ($live['pages'] as $entry) {
-                    if ($entry['path'] !== $requested || isset($entry['trashedAt'])) continue;
-                    \jsonOut(['protocol'=>1,'entry'=>isset($entry['template']) ? SitePackage::publicEntry($entry, $live) : self::summary($entry)]);
+                    if ($entry['path'] !== $requested || isset($entry['trashedAt']) || !Plugins::visible($live,$entry)) continue;
+                    \jsonOut(['protocol'=>1,'entry'=>self::entry($entry, $live)]);
                 }
                 \jsonOut(['error'=>'Content not found.'], 404);
             }
             $locale = is_string($_GET['locale']??null) ? $_GET['locale'] : '';
             $kind = is_string($_GET['kind']??null) ? $_GET['kind'] : '';
-            $pages = array_values(array_map([self::class, 'summary'], array_filter($live['pages'], static fn(array $entry): bool => !isset($entry['trashedAt']) && ($locale === '' || $entry['locale'] === $locale) && ($kind === '' || $entry['kind'] === $kind))));
+            $pages = array_values(array_map([self::class, 'summary'], array_filter($live['pages'], static fn(array $entry): bool => !isset($entry['trashedAt']) && Plugins::visible($live,$entry) && ($locale === '' || $entry['locale'] === $locale) && ($kind === '' || $entry['kind'] === $kind))));
             \jsonOut(['protocol'=>1,'total'=>count($pages),'pages'=>array_slice($pages, 0, 500)]);
         }
         \jsonOut(['error'=>'Unknown endpoint.'], 404);
@@ -144,13 +144,43 @@ final class ContentApi
     private static function summary(array $entry): array
     {
         $out = ['id'=>$entry['id'],'path'=>$entry['path'],'title'=>$entry['title'],'description'=>$entry['description']??'','locale'=>$entry['locale'],'kind'=>$entry['kind'],'template'=>$entry['template']??null,'updatedAt'=>$entry['updatedAt']??null];
+        $out['contentModel'] = self::contentModel($entry);
         if ($entry['kind'] === 'article') $out += ['category'=>$entry['category']??null,'fields'=>(object) ($entry['fields']??[]),'featuredImage'=>$entry['featuredImage']??''];
         return $out;
     }
 
-    /** The contract a frontend must follow: only these templates and fields exist. */
+    private static function contentModel(array $entry): string
+    {
+        if (isset($entry['builderDocument'])) return 'builder';
+        if (isset($entry['template'])) return 'template';
+        return PageBuilder::supports($entry) ? 'builder' : 'html';
+    }
+
+    /** Published data only. Do not copy workspace pages or private site configuration here. */
+    private static function entry(array $entry, array $live): array
+    {
+        $entry=Renderer::homepagePage($entry,$live);
+        $out = isset($entry['template']) ? SitePackage::publicEntry($entry, $live) : self::summary($entry);
+        $out['contentModel'] = self::contentModel($entry);
+        $out['seoTitle'] = $entry['seoTitle'] ?? '';
+        if ($out['contentModel'] !== 'template') {
+            // Authored body, not the complete theme shell or generated booking/archive UI.
+            $out['contentHtml'] = $entry['content'] ?? '';
+        }
+        if ($out['contentModel'] === 'builder') {
+            $base = PageBuilder::load($entry, $live);
+            $out['builder'] = [
+                'document'=>$base['document'],
+                'sources'=>(object)PageBuilder::usedSources($base['document'], $base['sources']),
+            ];
+        }
+        return $out;
+    }
+
+    /** Both declared-field themes and visual-builder pages use this shared contract. */
     public static function schema(array $live): array
     {
+        $live=Plugins::frontend($live);
         $templates = [];
         foreach ($live['pages'] as $entry) {
             $id = $entry['template'] ?? null;
@@ -158,12 +188,21 @@ final class ContentApi
             try { $fields = SitePackage::template($id)['fields'] ?? []; } catch (\Throwable) { continue; }
             $templates[$id] = ['fields'=>array_map(static fn($field): array => is_array($field) ? array_intersect_key($field, array_flip(['type','label','min','max'])) : [], $fields)];
         }
-        return ['protocol'=>1,'readOnly'=>true,'locales'=>array_values(array_unique(array_column($live['pages'], 'locale'))),'kinds'=>array_values(array_unique(array_column($live['pages'], 'kind'))),
+        return ['protocol'=>1,'readOnly'=>true,'plugins'=>array_map(static fn($id)=>['id'=>$id,'enabled'=>Plugins::enabled($live,$id),'version'=>Plugins::catalog()[$id]['version']],array_keys(Plugins::catalog())),'locales'=>array_values(array_unique(array_column($live['pages'], 'locale'))),'kinds'=>array_values(array_unique(array_column($live['pages'], 'kind'))),
             'templates'=>$templates ?: new \stdClass(),
+            'websiteLanguages'=>SiteOptions::languages($live),
+            'globalLayouts'=>$live['globalLayouts']??new \stdClass(),
+            'contentModels'=>[
+                'template'=>['data'=>'entry.fields and entry.templateData','description'=>'Declared theme fields and rendering nodes.'],
+                'builder'=>['data'=>'entry.builder.document and entry.builder.sources','description'=>'Visual-builder nodes: text, images, links, layout and responsive settings. Source references are immutable theme attributes or locked widgets.'],
+                'html'=>['data'=>'entry.contentHtml','description'=>'Authored HTML only; generated booking/archive features remain on the CMS website.'],
+            ],
+            'pageModels'=>array_values(array_map(static fn(array $p): array => ['id'=>$p['id'],'path'=>$p['path'],'contentModel'=>self::contentModel($p)], array_filter($live['pages'], static fn(array $p): bool => !isset($p['trashedAt']) && Plugins::visible($live,$p)))),
+            'builder'=>['version'=>1,'catalog'=>PageBuilder::catalog(),'textControls'=>\App\Service\TextDefinitions::catalog()],
             'categories'=>array_map(static fn(array $row): array => ['slug'=>$row['slug'],'name'=>$row['name'],'parent'=>$row['parent'] ?: null,'description'=>$row['description']], Categories::tree($live)),
             'customFields'=>Fields::schema($live),
             'endpoints'=>['schema'=>'/api/v1/schema/','pages'=>'/api/v1/pages/?locale=&kind=','page'=>'/api/v1/pages/?path=/example/','menus'=>'/api/v1/menus/'],
-            'rules'=>['Content is edited only in the Care CMS dashboard; this API cannot write.','Show only fields declared in the template; never hard-code editable text, images or links.','Every editable value must come from the page entry returned by the API.']];
+            'rules'=>['This API reads published content only and cannot write. The separate AI editing API can edit drafts.','Use contentModel: template fields, builder document/sources, or authored contentHtml. Never hard-code editable content.','Custom frontend layouts do not automatically become visual-builder controls. Use the AI editing API and supported builder modules for round-trip visual editing.']];
     }
 
     /** Ready-to-paste instructions for an AI tool, built from the live site so they always match the current schema. */
@@ -173,20 +212,22 @@ final class ContentApi
         $json = json_encode($schema['templates'], JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE);
         $base = $origin !== '' ? $origin : 'https://YOUR-CMS-DOMAIN';
         return "You are building the frontend of a website whose content is managed in Care CMS. Build the design, pages and navigation with any frontend technology, but follow these rules exactly.\n\n"
-            ."API (read-only, JSON). Send the key as \"Authorization: Bearer YOUR_API_KEY\" from server-side code, never in public browser code unless the key is meant for it:\n"
+            ."API (read-only, published JSON). Send the key as \"Authorization: Bearer YOUR_API_KEY\" from server-side code. Keep the key in private environment settings, never browser bundles or source files.\n"
             ."- GET {$base}/api/v1/schema/ - templates, fields and rules\n"
             ."- GET {$base}/api/v1/pages/?locale=&kind= - list of pages\n"
             ."- GET {$base}/api/v1/pages/?path=/example/ - one page with its fields\n"
             ."- GET {$base}/api/v1/menus/ - navigation menus\n\n"
             ."Rules:\n"
-            ."1. Every editable text, image and link must come from a field returned by the API. Never hard-code editable content.\n"
-            ."2. Use only the template fields listed below. Do not invent fields, endpoints or features.\n"
-            ."3. Do not write to the CMS. The API is read-only and the dashboard is the only place content changes.\n"
+            ."1. Every editable text, image and link must come from the API. Never hard-code editable content.\n"
+            ."2. First GET /api/v1/schema/ and inspect each page's contentModel. For template pages use entry.fields and templateData. For builder pages (including VITA) use entry.builder.document and entry.builder.sources; they contain the editable body nodes, text, image/link props and responsive settings. Resolve immutable source attributes through each node's source reference. The list endpoint is metadata only: fetch page details by path.\n"
+            ."3. This API cannot write and never returns drafts. To change CMS content use the dashboard, or a separately authorised AI editing connection. Do not use the read-only key with editing endpoints.\n"
             ."4. Never call /manage/ routes and never put the API key in source files that are published.\n"
-            ."5. Render pages by their path and template, and build navigation from the menus endpoint.\n\n"
+            ."5. Render pages by path and contentModel, and build navigation from the menus endpoint. Use schema.builder.catalog and textControls for the supported builder structure. Builder documents describe the body, not a standalone theme: existing theme assets/styles and locked widgets need compatible rendering. contentHtml is authored body HTML, not complete generated archive/booking features.\n"
+            ."6. To keep layout changes editable in Care CMS, use /api/ai/v1/ with a separate AI editing key. Read its /site/ endpoint, reuse the existing defaultHomepage, respect websiteLanguages and use /layouts/{locale}/{header|footer}/ for global layouts instead of repeating them in page bodies. Arbitrary Svelte components, GSAP code and custom layouts need a developer adapter and separate deployment; this read-only connection does not install code or automatically add visual controls. Do not replace the working website while prototyping.\n\n"
             ."Locales: ".implode(', ', $schema['locales'])."\n"
             ."Page kinds: ".implode(', ', $schema['kinds'])."\n\n"
-            ."Templates and fields (JSON):\n".($schema['templates'] instanceof \stdClass ? '{}' : $json)."\n"
+            ."Declared-field templates (JSON; an empty object is normal for VITA builder pages, not an empty website):\n".($schema['templates'] instanceof \stdClass ? '{}' : $json)."\n"
+            ."\nPublished pages and content models:\n".json_encode($schema['pageModels'], JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n"
             ."\nArticle categories (hierarchical) and custom post fields. Articles returned by the pages endpoint carry `category` and a `fields` object keyed by the field keys below. Use only these keys:\n"
             .json_encode(['categories'=>$schema['categories'],'customFields'=>$schema['customFields']], JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n";
     }
@@ -211,7 +252,7 @@ final class ContentApi
             $scanned++;
             if (str_ends_with(strtolower($name), '.php')) $errors[] = "$name: PHP files are not allowed in a frontend.";
             if (str_contains($text, '/manage/')) $errors[] = "$name: calls the dashboard (/manage/). Frontends may only use /api/v1/.";
-            if (preg_match('/cck_[a-f0-9]{48}/', $text)) $errors[] = "$name: contains an API key. Keep keys in server-side environment settings.";
+            if (preg_match('/(?:cck_[a-f0-9]{48}|cak_[a-f0-9]{64})/', $text)) $errors[] = "$name: contains an API key. Keep keys in server-side environment settings.";
             if (str_contains($text, '/api/v1/') && preg_match('/method\s*:\s*[\'"](?:POST|PUT|PATCH|DELETE)[\'"]/i', $text)) $errors[] = "$name: sends a write request to the CMS. The API is read-only.";
             if (preg_match_all('~/api/v1/([a-z-]+)~', $text, $endpoints)) foreach (array_unique($endpoints[1]) as $endpoint) if (!in_array($endpoint, ['schema','pages','menus'], true)) $errors[] = "$name: unknown endpoint /api/v1/$endpoint/.";
             if ($fieldIds && preg_match_all('/\bfields(?:\.([A-Za-z_][\w-]*)|\[[\'"]([^\'"]+)[\'"]\])/', $text, $uses)) {

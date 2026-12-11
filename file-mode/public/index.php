@@ -314,12 +314,15 @@ try {
         if (!$store->ready()) fail(503,'Install a site package before starting the CMS.');
         $release = $store->current();
         $file = $store->staticFile($path,$release);
+        $dynamicHtml=null;$livePlugins=$store->published($release);
+        if(\CareFile\Plugins::enabled($livePlugins,'events'))foreach($livePlugins['pages'] as $candidate)if($candidate['path']===$path&&!empty($candidate['eventArchive'])){$dynamicHtml=(new Renderer())->page($candidate,$livePlugins);break;}
+
         if ($file!==null) {
             if(Store::isPagePath($path)){
-                $pageHtml=(string)file_get_contents($file);
+                $pageHtml=$dynamicHtml??(string)file_get_contents($file);
                 contentSecurityPolicy(\CareFile\EmbedPolicy::fromHtml($pageHtml),str_contains($pageHtml,'name="care-consent-provider" content="iubenda"'),str_contains($pageHtml,'id="care-newsletter-config"'),$store->published()['careOptions']??[]);
             }
-            if(!isset($_COOKIE[careSessionName()])){
+            if($dynamicHtml===null&&!isset($_COOKIE[careSessionName()])){
                 $etag='"'.$release.'-'.substr(hash('sha256',$path),0,12).'-images1"';
                 header('Cache-Control: public, max-age=0, must-revalidate');header('ETag: '.$etag);
                 if(($_SERVER['HTTP_IF_NONE_MATCH']??'')===$etag){http_response_code(304);exit;}
@@ -332,6 +335,8 @@ try {
                     $workspace = $store->workspace();
                     foreach ($live['pages'] as $id=>$page) {
                         if ($page['path'] !== $path) continue;
+                        $page = Renderer::homepagePage($page, $live);
+                        $id = $page['id'];
                         $english = $page['locale'] === 'en-AT';
                         if (isset($workspace['pages'][$id]) && !isset($workspace['pages'][$id]['trashedAt']) && in_array($page['kind'],['page','article'],true)) $edit = '/manage/edit/'.$id.'/';
                         break;
@@ -342,7 +347,7 @@ try {
                     ob_start();
                     require dirname(__DIR__).'/templates/site-toolbar.php';
                     $toolbar = ob_get_clean();
-                    $html = (string) file_get_contents($file);
+                    $html = $dynamicHtml??(string) file_get_contents($file);
                     $html = \CareFile\ImageDelivery::markup($html);
                     $html = str_replace('</head>','<link rel="stylesheet" href="'.Renderer::escape(\CareFile\Assets::url('/assets/cms-toolbar.css')).'"></head>',$html);
                     $html = preg_replace_callback('/<body\b[^>]*>/',static fn(array $match): string => str_replace('class="','class="cms-has-toolbar ',$match[0]).$toolbar,$html,1);
@@ -356,6 +361,7 @@ try {
                 try { $store->recordPageView($path); } catch (Throwable) { /* Analytics cannot prevent a public page from loading. */ }
             }
             $type = match ($path) { '/sitemap.xml'=>'application/xml', '/robots.txt'=>'text/plain', default=>'text/html' };
+            if($dynamicHtml!==null){header('Cache-Control: no-store');header('Content-Type: text/html; charset=UTF-8');if($method!=='HEAD')echo $dynamicHtml;exit;}
             serveFile($file,$type.'; charset=UTF-8');
         }
         $legacy = match ($path) {
@@ -438,10 +444,18 @@ try {
     if (!$account) redirectTo('/manage/login/');
     $_SESSION['userRole'] = $account['role'];
     $_SESSION['displayName'] = $account['name'] ?: $account['username'];
-    if ($account['role']!=='admin' && preg_match('~^/manage/(?:care-options|accounts|settings|integrations|connect|starter|categories|fields|inquiries|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
+    if ($account['role']!=='admin' && preg_match('~^/manage/(?:plugins|care-options|accounts|settings|integrations|connect|starter|categories|fields|inquiries|booking|design|menus|email|restore|releases|cache)/~D',$path)) fail(403,'Only a team administrator can access this screen.');
     if ($method==='POST' || $method==='DELETE') requireToken();
     $site = $store->workspace();
     $currentId = $_SESSION['accountId'];
+    $eventScreen=in_array($path,['/manage/events/','/manage/events/new/'],true);
+    if($eventScreen){
+        if(!\CareFile\Plugins::enabled($site,'events'))fail(404,'The Events plugin is inactive. Activate it under Plugins.');
+        if($path==='/manage/events/new/'){$path='/manage/new/';$_GET['kind']=$_POST['kind']='article';}else $path='/manage/articles/';
+    }
+    if($path==='/manage/announcements/'&&!\CareFile\Plugins::enabled($site,'announcements'))fail(404,'The Announcements plugin is inactive. Activate it under Plugins.');
+    if(preg_match('~^/manage/(?:edit|builder|quick-edit|content-view)/([a-zA-Z0-9-]+)(?:/|$)~D',$path,$pluginPage)&&isset($site['pages'][$pluginPage[1]])&&!\CareFile\Plugins::visible($site,$site['pages'][$pluginPage[1]]))fail(404,'Activate the Events plugin to edit this content.');
+
     $editorCaps=\CareFile\EditorAccess::resolve($account);
     $newPostAuthor=\CareFile\PageBuilder::enabled()&&($editorCaps['posts']??false)&&!isset($site['packageVersion'])&&($method==='GET'?($_GET['kind']??''):($_POST['kind']??''))==='article';
     if(!$editorCaps['design']&&(($path==='/manage/new/'&&!$newPostAuthor)||preg_match('~^/manage/content/[a-zA-Z0-9-]+/(?:trash|restore|purge)/$~D',$path)||$path==='/manage/bulk/'))fail(403,'This account can edit existing text and images only.');
@@ -465,6 +479,18 @@ try {
     if(!$workspaceRules['layouts']&&in_array($path,['/manage/layouts/','/manage/builder-library/'],true))fail(403,'Reusable layouts are locked for this account.');
     if($method==='POST'&&$path==='/manage/new/'&&!$workspaceRules['layouts']&&!empty($_POST['builderPattern']))fail(403,'Reusable layouts are locked for this account.');
     if(!$workspaceRules['modules']&&$path==='/manage/new/'&&!$newPostAuthor)fail(403,'Creating pages is locked for this account.');
+    if($path==='/manage/plugins/'){
+        $error='';
+        if($method==='POST'){
+            try{
+                $plugin=Store::field($_POST,'plugin',40,true);if(!isset(\CareFile\Plugins::catalog()[$plugin]))throw new InvalidArgumentException('Choose a bundled plugin.');
+                $on=($_POST['enabled']??'')==='1';$enabled=[];
+                foreach(\CareFile\Plugins::catalog() as $key=>$meta)if($key===$plugin?$on:\CareFile\Plugins::enabled($site,$key))$enabled[]=$key;
+                $store->setPlugins($enabled,(int)($_POST['version']??0));redirectTo('/manage/plugins/?status=saved');
+            }catch(InvalidArgumentException|Conflict $e){$error=$e->getMessage();}
+        }elseif($method!=='GET')fail(405,'Method not allowed.');
+        renderAdmin('plugins',['token'=>$token,'site'=>$store->workspace(),'error'=>$error,'status'=>$_GET['status']??'']);
+    }
     if($path==='/manage/care-options/'){
         $error='';$live=$store->published();$values=array_replace(\CareFile\CareOptions::defaults(),$live['careOptions']??[]);$dateFormat=$live['date_format']??'d.m.Y';
         if($method==='POST'){
@@ -495,7 +521,9 @@ try {
     }
     if(preg_match('~^/manage/builder/([a-zA-Z0-9-]+)/(state/|save/|preview/)?$~D',$path,$builderMatch)){
         if(!\CareFile\PageBuilder::enabled())fail(404,'The local page builder is disabled.');
-        $id=$builderMatch[1];$page=$site['pages'][$id]??throw new OutOfBoundsException('Page not found.');
+        $id=$builderMatch[1];$globalTarget=\CareFile\SiteLayout::target($id);
+        if($globalTarget&&(!$editorCaps['design']||!$editorCaps['shared']))fail(403,'Global layout editing is locked.');
+        $page=$globalTarget?\CareFile\SiteLayout::page($site,$globalTarget['locale'],$globalTarget['slot']):($site['pages'][$id]??throw new OutOfBoundsException('Page not found.'));
         if(isset($page['trashedAt'])||!in_array($page['kind'],['page','article'],true))fail(404,'This item is not an editable page.');
         $action=$builderMatch[2]??'';$base=\CareFile\PageBuilder::load($page,$site);$sources=\CareFile\PageBuilder::sources($base['sources'],$site);
         if($method==='GET'&&$action==='')renderAdmin('page-builder',['token'=>$token,'page'=>$page]);
@@ -507,6 +535,7 @@ try {
             $values=array_replace(array_intersect_key($page,array_flip(['title','seoTitle','description','content','category','featuredImage','featuredAlt','path'])),array_intersect_key($input['fields']??[],array_flip(['title','seoTitle','description','category','featuredImage','featuredAlt','path'])));            $values['builderDocument']=$input['document'];if(is_array($input['fields']['fields']??null))$values['fields']=$input['fields']['fields'];
             if($method==='POST'&&$action==='save/'){
                 if($isTemplate)throw new InvalidArgumentException('Save templates in the pattern library.');
+                if($globalTarget)jsonOut($store->updateGlobalLayout($globalTarget['locale'],$globalTarget['slot'],['version'=>(int)($input['version']??0),'document'=>$input['document'],'publish'=>($input['publish']??false)===true],$currentId));
                 $publish=($input['publish']??false)===true;$store->updatePage($id,(int)($input['version']??0),$values,$publish,$currentId);jsonOut(['page'=>$store->workspace()['pages'][$id],'published'=>$publish]);
             }
             $preview=$isTemplate?$page:$store->applyValues($page,$values);
@@ -811,7 +840,7 @@ try {
         if (!in_array($sort,['title','path','published','locale','updatedAt'],true)) $sort='title';
         $direction = ($_GET['direction']??'')==='desc'?'desc':'asc';
         $entries = array_filter($site['pages'],static fn(array $page):bool=>($page['kind']===$kind || ($kind==='page' && $page['kind']==='booking'))
-            && !isset($page['trashedAt']) && ($query==='' || mb_stripos($page['title'].' '.$page['path'],$query)!==false)
+            && !isset($page['trashedAt']) && \CareFile\Plugins::visible($site,$page) && ($kind!=='article'||\CareFile\Plugins::isEvent($page)===$eventScreen) && ($query==='' || mb_stripos($page['title'].' '.$page['path'],$query)!==false)
             && ($locale==='' || $locale===$page['locale']) && ($publication==='' || isset($live['pages'][$page['id']])===($publication==='yes')));
         uasort($entries,static function(array $a,array $b)use($live,$sort,$direction):int {
             $result = $sort==='published' ? (isset($live['pages'][$a['id']])<=>isset($live['pages'][$b['id']])) : strnatcasecmp($a[$sort],$b[$sort]);
@@ -821,7 +850,7 @@ try {
         if (!in_array($limit,[10,20,30,40,50],true)) $limit = 20;
         $last = max(1,(int) ceil(count($entries)/$limit));
         $number = max(1,min($last,(int) ($_GET['page']??1)));
-        renderAdmin('entries',['token'=>$token,'kind'=>$kind,'site'=>$site,'entries'=>array_slice($entries,($number-1)*$limit,$limit),
+        renderAdmin('entries',['eventScreen'=>$eventScreen,'token'=>$token,'kind'=>$kind,'site'=>$site,'entries'=>array_slice($entries,($number-1)*$limit,$limit),
             'number'=>$number,'last'=>$last,'limit'=>$limit,'total'=>count($entries),'live'=>$live,'status'=>$_GET['status']??'',
             'listOptions'=>['q'=>$query,'locale'=>$locale,'published'=>$publication,'sort'=>$sort,'direction'=>$direction,'limit'=>$limit]]);
     }
@@ -835,7 +864,7 @@ try {
     }
     if ($method==='GET' && $path==='/manage/new/') {
         $kind = ($_GET['kind']??'')==='article' ? 'article' : 'page';
-        renderAdmin('entry-new',['token'=>$token,'kind'=>$kind,'site'=>\CareFile\SiteOptions::defaults($site)]);
+        renderAdmin('entry-new',['eventScreen'=>$eventScreen,'token'=>$token,'kind'=>$kind,'site'=>\CareFile\SiteOptions::defaults($site)]);
     }
     if($method==='GET'&&preg_match('~^/manage/content-frame/([a-zA-Z0-9-]+)/$~D',$path,$frameMatch)){
         $entry=$site['pages'][$frameMatch[1]]??throw new OutOfBoundsException('Page not found.');if(isset($entry['trashedAt'])||isset($entry['template']))fail(404,'Page not available.');
@@ -963,7 +992,9 @@ try {
     }
     if (preg_match('~^/manage/(quick-edit|content-view)/([a-zA-Z0-9-]+)/$~D',$path,$entryMatch)) {
         $id = $entryMatch[2];
-        $page = $site['pages'][$id] ?? throw new OutOfBoundsException('Content not found.');
+        $globalTarget=\CareFile\SiteLayout::target($id);
+        if($globalTarget&&(!$editorCaps['design']||!$editorCaps['shared']||$entryMatch[1]!=='content-view'))fail(403,'Global layout editing is locked.');
+        $page = $globalTarget?\CareFile\SiteLayout::page($site,$globalTarget['locale'],$globalTarget['slot']):($site['pages'][$id] ?? throw new OutOfBoundsException('Content not found.'));
         if (isset($page['trashedAt'])) fail(404,'Content not found.');
         $kind = $page['kind']==='article'?'articles':'pages';
         if ($method==='GET' && $entryMatch[1]==='quick-edit') renderAdmin('quick-edit',['token'=>$token,'page'=>$page,'kind'=>$kind]);
@@ -1202,6 +1233,7 @@ try {
             $pattern=$site['builderLibrary'][$_POST['builderPattern']??'']??null;
             if($pattern){if($pattern['kind']!=='post')throw new InvalidArgumentException('Choose a post-content pattern.');\CareFile\PageBuilder::validateAuthorDocument($pattern['document'],$pattern['sources']);}
         }
+        if($eventScreen&&!str_starts_with((string)($_POST['category']??''),'event-'))throw new InvalidArgumentException('Choose an event category.');
         $id = $store->createEntry($_POST);
         redirectTo('/manage/edit/'.$id.'/');
     }

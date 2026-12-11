@@ -32,5 +32,12 @@ try {
  $api=$anonymous->request('/api/content/?path=/');expect($api['status']===200&&!str_contains($api['html'],$fixture['username'])&&!str_contains($api['html'],$fixture['password']),'public API excludes installation credentials');
  $signed=CareFile\SitePackage::draftUrl($store,$store->workspace()['pages']['home']);$query=parse_url($signed,PHP_URL_QUERY);expect($anonymous->request('/api/content/?path=/&'.$query)['status']===200,'signed API preview works');
  expect($anonymous->request('/api/content/?path=/preview/home/&'.$query)['status']===200,'signed preview routes work for independent frontend adapters');
+ $selectedId=$store->createEntry(['title'=>'Selected homepage','slug'=>'selected-homepage','locale'=>'de-AT','kind'=>'page','template'=>'page-pattern']);
+ $selected=$store->workspace()['pages'][$selectedId];
+ $store->updatePage($selectedId,$selected['version'],['title'=>$selected['title'],'description'=>$selected['description'],'content'=>$selected['content']],true);
+ $site=$store->workspace();$store->updateSiteSettings(['homepage'=>'static','home_de'=>$selectedId,'home_en'=>''],$site['configVersion']);
+ $root=$owner->request('/');
+ expect($root['status']===200&&str_contains($root['html'],'/manage/edit/'.$selectedId.'/'),'homepage Edit toolbar opens the selected page rather than the old placeholder');
+ expect(in_array($editor->request('/manage/builder/care-global-de-header/')['status'],[403,404],true),'content-only editors cannot access global layout editing');
  echo "HTTP integration checks passed.\n";
 }finally{proc_terminate($server);proc_close($server);}
