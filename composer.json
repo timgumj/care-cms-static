@@ -47,7 +47,13 @@
       "@php tests/workspace.php",
       "@php tests/care-options.php",
       "@php tests/categories-fields.php",
-      "@php tests/ai-api.php"
+      "@php tests/ai-api.php",
+      "@php tests/vita-ai-connection.php",
+      "@php tests/vita-ai-connection.php --template",
+      "@php tests/homepage-selection.php",
+      "@php tests/homepage-selection.php --template",
+      "@php tests/site-layouts.php",
+      "@php tests/plugins.php"
     ],
     "check:distribution": "@php tools/check-distribution.php"
   }

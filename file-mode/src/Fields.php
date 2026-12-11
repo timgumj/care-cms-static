@@ -6,12 +6,12 @@ namespace CareFile;
 /** Custom post fields (like ACF): definitions live in site['customFields'], values in each article's 'fields'. */
 final class Fields
 {
-    public const TYPES = ['text','textarea','number','date','url','image','boolean','select'];
+    public const TYPES = ['text','textarea','number','date','time','url','image','boolean','select'];
     public const MAX_FIELDS = 60;
 
     public static function all(array $site): array
     {
-        return array_values(array_filter($site['customFields'] ?? [], 'is_array'));
+        return array_values(array_filter($site['customFields'] ?? [], static fn($f):bool=>is_array($f)&&(($f['plugin']??'')!=='events'||Plugins::enabled($site,'events'))));
     }
 
     public static function find(array $site, string $key): ?array
@@ -49,6 +49,7 @@ final class Fields
         $known = SiteOptions::defaults($site)['categories'];
         $categories = array_values(array_unique(array_filter($categories, static fn($c): bool => is_string($c) && isset($known[$c]))));
         $definition = ['key'=>$key,'label'=>$label,'type'=>$type,'options'=>$choices,'categories'=>$categories,'required'=>$required,'help'=>mb_substr(trim($help), 0, 200)];
+        if($current!==null&&($previous=self::find($site,$current))&&isset($previous['plugin']))$definition['plugin']=$previous['plugin'];
         $found = false;
         foreach ($fields as $i=>$field) if ($field['key'] === $key) { $fields[$i] = $definition; $found = true; }
         if ($current !== null && !$found) throw new \OutOfBoundsException('Field not found.');
@@ -92,6 +93,7 @@ final class Fields
             $ok = match ($field['type']) {
                 'number' => $value === '' || is_numeric($value),
                 'date' => $value === '' || (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) && checkdate((int) substr($value, 5, 2), (int) substr($value, 8, 2), (int) substr($value, 0, 4))),
+                'time' => $value === '' || (bool)preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D',$value),
                 'url' => $value === '' || (bool) preg_match('~^(https?://|/|mailto:|tel:)[^\s<>"]*$~iD', $value),
                 'image' => $value === '' || (bool) preg_match('~^(/|https?://)[^\s<>"\']*$~D', $value),
                 'boolean' => $value === '' || $value === '1',

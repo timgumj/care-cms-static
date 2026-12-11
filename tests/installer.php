@@ -11,11 +11,12 @@ fclose($pipes[0]); $output = stream_get_contents($pipes[1]).stream_get_contents(
 if (proc_close($process) !== 0) throw new RuntimeException($output);
 $zip = new ZipArchive();
 if ($zip->open($zipPath) !== true || !$zip->extractTo($package)) throw new RuntimeException('Cannot extract installer fixture.');
-foreach (['Store.php','Fields.php','Categories.php'] as $source) {
+foreach (['Store.php','Fields.php','Categories.php','Plugins.php','PublicDemo.php'] as $source) {
     expect($zip->getFromName('app/file-mode/src/'.$source) === file_get_contents($root.'/file-mode/src/'.$source), 'installer includes current '.$source.' fixes');
 }
 expect($zip->getFromName('public/assets/page-editor.js') === file_get_contents($root.'/public/assets/page-editor.js'), 'installer includes the current editor drop-area fix');
 expect($zip->getFromName('app/vendor/spomky-labs/otphp/src/OTP.php') === file_get_contents($root.'/vendor/spomky-labs/otphp/src/OTP.php'), 'installer includes the current OTP dependency');
+expect($zip->getFromName('app/plugins/events/Plugin.php')===file_get_contents($root.'/plugins/events/Plugin.php')&&$zip->getFromName('app/plugins/announcements/Plugin.php')===file_get_contents($root.'/plugins/announcements/Plugin.php'),'installer bundles both current plugin implementations');
 $zip->close();
 expect(!is_file($package.'/data/account.json') && !is_file($package.'/data/installed'), 'installer contains no installation credentials');
 $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
@@ -63,6 +64,7 @@ try {
     $validCode = file_get_contents($package.'/data/installation-code.txt');
     expect(filemtime($package.'/data/installation-code.txt') > time() - 60, 'expired installation codes are renewed');
     $fields['code'] = trim($validCode);
+    $invalidPlugins=$fields;$invalidPlugins['plugins']=['unknown'];expect($request('POST',$invalidPlugins)[0]===200&&!is_file($package.'/data/install-in-progress'),'invalid plugin choices do not lock installation');
     file_put_contents($package.'/data/workspace.json', '{"existing":true}');
     expect($request('POST', $fields)[0] === 409 && file_get_contents($package.'/data/workspace.json') === '{"existing":true}', 'installer refuses to overwrite an existing data folder');
     unlink($package.'/data/workspace.json');
@@ -81,7 +83,9 @@ try {
     foreach ($headers as $header) if (preg_match('/^Set-Cookie: ([^;]+)/i', $header, $match)) $cookies[] = $match[1];
     [$status, $html] = $request('GET', [], '/manage/builder/home/', implode('; ', $cookies));
     preg_match('~src="(/assets/studio-pilot/[^"]+\.js)"~', $html, $script);
-    expect($status === 200 && isset($script[1]) && $request('GET', [], $script[1])[0] === 200, 'installed visual builder and its JavaScript asset respond');
+    $assetStatus=isset($script[1])?$request('GET', [], $script[1])[0]:0;
+    if($status!==200||$assetStatus!==200){$log=is_file($package.'/data/log/php.log')?file_get_contents($package.'/data/log/php.log'):'';preg_match('/PHP (?:Fatal error|Warning):[^\r\n]+/',$log,$diagnostic);echo 'Builder diagnostic: HTTP '.$status.', asset '.$assetStatus.' '.($diagnostic[0]??'')."\n";}
+    expect($status === 200 && isset($script[1]) && $assetStatus === 200, 'installed visual builder and its JavaScript asset respond');
     [$status] = $request('POST', $fields);
     expect($status !== 303, 'the installer cannot run again');
     echo "Installer checks passed.\n";
@@ -115,9 +119,10 @@ try {
     };
     expect($vitaRequest('GET') === 200, 'VITA installer opens');
     $password = bin2hex(random_bytes(16));
-    $fields = ['code'=>trim(file_get_contents($package.'/data/installation-code.txt')),'name'=>'Example','email'=>'owner@example.invalid','password'=>$password,'password_confirm'=>$password,'starter'=>'vita'];
+    $fields = ['code'=>trim(file_get_contents($package.'/data/installation-code.txt')),'name'=>'Example','email'=>'owner@example.invalid','password'=>$password,'password_confirm'=>$password,'starter'=>'vita','plugins'=>['events','announcements']];
     expect($vitaRequest('POST', $fields) === 303, 'VITA starter installs');
     $site = json_decode(file_get_contents($package.'/data/workspace.json'), true, 128, JSON_THROW_ON_ERROR);
+    expect(($site['plugins']['events']['enabled']??false)&&($site['plugins']['announcements']['enabled']??false)&&isset($site['pages']['care-events-en']),'installer applies optional plugin selections');
     expect(($site['starter'] ?? '') === 'vita' && isset($site['pages']['vita-en-home']) && $vitaRequest('GET') === 200, 'VITA site is published');
 } finally {
     proc_terminate($server);

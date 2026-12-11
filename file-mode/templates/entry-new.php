@@ -4,9 +4,9 @@ use CareFile\Renderer as View;
 
 
 
-$screenTitle = $kind==='article' ? $t('New article','Neuer Artikel') : $t('New page','Neue Seite');
+$screenTitle = !empty($eventScreen)?$t('New event','Neue Veranstaltung'):($kind==='article' ? $t('New article','Neuer Artikel') : $t('New page','Neue Seite'));
 
-$active = $kind==='article' ? 'articles' : 'pages';
+$active = !empty($eventScreen)?'events':($kind==='article' ? 'articles' : 'pages');
 
 require __DIR__.'/head.php';
 
@@ -18,13 +18,17 @@ require __DIR__.'/chrome.php';
 
 <h1><?= $screenTitle ?></h1>
 
-<form method="post" action="/manage/new/" class="cms-settings-form" data-entry-create>
+<form method="post" action="<?=!empty($eventScreen)?'/manage/events/new/':'/manage/new/'?>" class="cms-settings-form" data-entry-create>
 
 <input type="hidden" name="_token" value="<?= View::escape($token) ?>">
 
 <label><?= $t('Title','Titel') ?><input name="title" required maxlength="255"></label>
 
 <label><?= $t('URL slug','URL-Pfad') ?><input name="slug" required maxlength="100" placeholder="practice-news"></label>
+<?php if($kind==='article'&&!empty($eventScreen)): ?>
+<label>Collection<select name="category" required><?php foreach($site['categories'] as $slug=>$name):if($slug==='uncategorized'||str_starts_with($slug,'event-')!==!empty($eventScreen))continue;?><option value="<?=View::escape($slug)?>"><?=View::escape($name)?></option><?php endforeach?></select></label>
+<p>Choose the archive where this event should appear when it finishes.</p>
+<?php endif?>
 
 <p><?= $t('The URL is generated from your title. You can edit it if needed.','Der URL-Pfad wird aus dem Titel erstellt und kann angepasst werden.') ?></p>
 
@@ -44,13 +48,13 @@ require __DIR__.'/chrome.php';
 </fieldset><link rel="stylesheet" href="<?=View::escape(\CareFile\Assets::url('/assets/layout-library.css'))?>">
 <?php endif?>
 
-<label><?= $t('Type','Typ') ?><select name="kind">
+<?php if(!empty($eventScreen)):?><input type="hidden" name="kind" value="article"><?php else:?><label><?= $t('Type','Typ') ?><select name="kind">
 
   <option value="page" <?= !$editingPermissions['design']?'disabled':'' ?><?= $kind==='page'?' selected':'' ?>><?= $t('Page','Seite') ?></option>
 
   <option value="article"<?= $kind==='article'?' selected':'' ?>><?= $t('Article','Artikel') ?></option>
 
-</select></label>
+</select></label><?php endif?>
 
 <label><?= $t('Language','Sprache') ?><select name="locale"><option value="de-AT">Deutsch</option><option value="en-AT" <?= $site['language']==='en-AT'?'selected':'' ?>>English</option></select></label>
 

@@ -6,6 +6,8 @@ require __DIR__.'/chrome.php';
 ?>
 <main class="file-workspace-content care-design-screen"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
 <p><?= $t('Choose the desktop navigation style and edit shared header and footer text.','Wählen Sie die Desktop-Navigation und bearbeiten Sie gemeinsame Texte in Kopf- und Fußzeile.') ?></p>
+<p><?= $t('Global visual layouts apply across every page in their language. Save a draft to test, or publish to update the shared header/footer.','Globale visuelle Layouts gelten für alle Seiten ihrer Sprache. Speichern Sie einen Entwurf zum Testen oder veröffentlichen Sie die gemeinsame Kopf-/Fußzeile.') ?></p>
+<nav class="file-row-actions" aria-label="<?= $t('Global layouts','Globale Layouts') ?>"><?php foreach(\CareFile\SiteOptions::languages($site) as $globalLocale):foreach(['header'=>$t('Edit global header','Globale Kopfzeile bearbeiten'),'footer'=>$t('Edit global footer','Globale Fußzeile bearbeiten')] as $slot=>$label):?><a href="/manage/builder/care-global-<?=substr($globalLocale,0,2)?>-<?=$slot?>/"><?=$label?> · <?=substr($globalLocale,0,2)?></a><?php endforeach;endforeach?></nav>
 <nav class="file-row-actions" aria-label="<?= $t('Layout language','Layoutsprache') ?>">
   <a href="?menu_locale=de" <?= $locale==='de'?'aria-current="page"':'' ?>>Deutsch</a><a href="?menu_locale=en" <?= $locale==='en'?'aria-current="page"':'' ?>>English</a>
 </nav>

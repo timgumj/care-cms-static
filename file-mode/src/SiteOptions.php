@@ -7,6 +7,25 @@ use App\Service\SiteSettings;
 
 final class SiteOptions
 {
+    public static function languages(array $site): array
+    {
+        if(isset($site['contentLanguages']))return $site['contentLanguages'];
+        $languages=[];
+        foreach($site['pages']??[] as $page)if(empty($page['blankStarter'])&&!isset($page['trashedAt']))$languages[str_starts_with($page['locale'],'en')?'en-AT':'de-AT']=true;
+        return array_keys($languages)?:[str_starts_with($site['language']??'de','en')?'en-AT':'de-AT'];
+    }
+
+    public static function languageInput(mixed $value): array
+    {
+        if(!is_array($value)||!array_is_list($value)||!$value||count($value)>2||array_diff($value,['de-AT','en-AT'])||count(array_unique($value))!==count($value))throw new \InvalidArgumentException('Choose German, English or both website languages.');
+        return count($value)===2?['de-AT','en-AT']:$value;
+    }
+
+    public static function homeLanguage(array $site,string $path='/'): string
+    {
+        $languages=self::languages($site);
+        return count($languages)===1?substr($languages[0],0,2):($path==='/en/'?'en':'de');
+    }
     public static function formatDate(array $site,string $value,bool $time=false): string
     {
         return (new \DateTimeImmutable($value))->setTimezone(new \DateTimeZone($site['timezone']??'Europe/Vienna'))
@@ -48,8 +67,11 @@ final class SiteOptions
         $homepage = Store::field($input,'homepage',10,true);
         $limit = filter_var($input['posts_per_page']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>50]]);
         if (!in_array($homepage,['theme','static','posts'],true) || $limit===false) throw new \InvalidArgumentException('Choose a homepage and between 1 and 50 articles per page.');
-        $values = ['homepage'=>$homepage,'posts_per_page'=>$limit,'discourage_indexing'=>($input['discourage_indexing']??'')==='1'];
+        $languages=isset($input['website_languages'])?self::languageInput(match($input['website_languages']){'de'=>['de-AT'],'en'=>['en-AT'],'de,en'=>['de-AT','en-AT'],default=>[]}):self::languages($live);
+        $values = ['homepage'=>$homepage,'contentLanguages'=>$languages,'posts_per_page'=>$limit,'discourage_indexing'=>($input['discourage_indexing']??'')==='1'];
+        if(count($languages)===1)$values['language']=$languages[0];
         foreach (['de','en'] as $lang) {
+            if(!in_array($lang.'-AT',$languages,true)){$values['home_'.$lang]='';continue;}
             $id = Store::field($input,'home_'.$lang,40);
             $page = $live['pages'][$id] ?? null;
             if ($homepage==='static' && $id!=='' && (!$page || $page['locale']!==$lang.'-AT' || $page['kind']!=='page')) {
@@ -57,7 +79,7 @@ final class SiteOptions
             }
             $values['home_'.$lang] = $id;
         }
-        if ($homepage==='static' && $values['home_de']==='' && $values['home_en']==='') throw new \InvalidArgumentException('Select at least one published homepage.');
+        if ($homepage==='static')foreach($languages as $locale)if($values['home_'.substr($locale,0,2)]==='')throw new \InvalidArgumentException('Select a published homepage for each enabled website language.');
         return $values;
     }
 

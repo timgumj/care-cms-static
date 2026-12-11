@@ -1,5 +1,5 @@
 <?php
-$active=$page['kind']==='article'?'articles':'pages';$screenTitle=$t('Visual page builder','Visueller Seiteneditor');require __DIR__.'/head.php';require __DIR__.'/chrome.php';
+$active=\CareFile\Plugins::isEvent($page)?'events':($page['kind']==='article'?'articles':'pages');$screenTitle=$t('Visual page builder','Visueller Seiteneditor');require __DIR__.'/head.php';require __DIR__.'/chrome.php';
 $file=dirname(__DIR__,2).'/public/assets/studio-pilot/.vite/manifest.json';$manifest=is_file($file)?json_decode(file_get_contents($file),true):[];$entry=$manifest['builder.html']??null;
 ?>
 <main class="file-workspace-content care-real-builder">

@@ -25,15 +25,19 @@ require __DIR__.'/chrome.php';
   <?php foreach (['language'=>[$t('Default content language','Standard-Inhaltssprache'),['de-AT'=>'Deutsch','en-AT'=>'English']],
     'timezone'=>[$t('Time zone','Zeitzone'),array_combine(DateTimeZone::listIdentifiers(),DateTimeZone::listIdentifiers())],
     'date_format'=>[$t('Date format','Datumsformat'),array_combine(SiteSettings::DATE_FORMATS,SiteSettings::DATE_FORMATS)],
-    'time_format'=>[$t('Time format','Zeitformat'),array_combine(SiteSettings::TIME_FORMATS,SiteSettings::TIME_FORMATS)]] as $field=>[$label,$choices]): ?>
+    'time_format'=>[$t('Time format','Zeitformat'),['H:i'=>$t('24-hour · 13:00 Uhr','24 Stunden · 13:00 Uhr'),'g:i a'=>$t('12-hour · 1 pm','12 Stunden · 1 pm')]]] as $field=>[$label,$choices]): ?>
   <label><?= $label ?><select name="<?= $field ?>"><?php foreach ($choices as $value=>$name): ?><option value="<?= View::escape($value) ?>" <?= $values[$field]===$value?'selected':'' ?>><?= View::escape($name) ?></option><?php endforeach ?></select></label>
   <?php endforeach ?>
   <?php elseif ($section==='reading'): ?>
   <h2><?= $t('Homepage and articles','Startseite und Artikel') ?></h2>
+  <?php $enabledLanguages=\CareFile\SiteOptions::languages($values);$languageMode=count($enabledLanguages)>1?'de,en':substr($enabledLanguages[0],0,2); ?>
+  <label><?= $t('Website languages','Website-Sprachen') ?><select name="website_languages" data-care-website-languages>
+  <?php foreach(['de'=>$t('German only','Nur Deutsch'),'en'=>$t('English only','Nur Englisch'),'de,en'=>$t('German and English','Deutsch und Englisch')] as $value=>$label): ?><option value="<?= $value ?>" <?= $languageMode===$value?'selected':'' ?>><?= $label ?></option><?php endforeach ?></select></label>
+  <p><?= $t('A single-language website needs only one homepage and shows no automatic language switcher. Other saved pages are kept.','Eine einsprachige Website benötigt nur eine Startseite und zeigt keinen automatischen Sprachwechsel. Andere gespeicherte Seiten bleiben erhalten.') ?></p>
   <label><?= $t('Homepage displays','Anzeige der Startseite') ?><select name="homepage">
-  <?php foreach (['theme'=>$t('Vita homepage','Vita-Startseite'),'static'=>$t('A published page','Eine veröffentlichte Seite'),'posts'=>$t('Latest articles','Neueste Artikel')] as $value=>$label): ?><option value="<?= $value ?>" <?= $values['homepage']===$value?'selected':'' ?>><?= $label ?></option><?php endforeach ?></select></label>
+  <?php foreach (['theme'=>$t('Built-in homepage','Vorhandene Startseite'),'static'=>$t('A published page','Eine veröffentlichte Seite'),'posts'=>$t('Latest articles','Neueste Artikel')] as $value=>$label): ?><option value="<?= $value ?>" <?= $values['homepage']===$value?'selected':'' ?>><?= $label ?></option><?php endforeach ?></select></label>
   <?php foreach (['de'=>'Deutsch','en'=>'English'] as $lang=>$label): ?>
-  <label><?= $t('Static homepage','Statische Startseite') ?> · <?= $label ?><select name="home_<?= $lang ?>"><option value="">—</option>
+  <label data-care-home-language="<?= $lang ?>" <?=in_array($lang.'-AT',$enabledLanguages,true)?'':'hidden'?>><?= $t('Static homepage','Statische Startseite') ?> · <?= $label ?><select name="home_<?= $lang ?>"><option value="">—</option>
   <?php foreach ($values['pages'] as $entry): if ($entry['kind']!=='page' || $entry['locale']!==$lang.'-AT') continue; ?>
   <option value="<?= View::escape($entry['id']) ?>" <?= $values['home_'.$lang]===$entry['id']?'selected':'' ?>><?= View::escape($entry['title'].' · '.$entry['path']) ?></option><?php endforeach ?></select></label>
   <?php endforeach ?>
@@ -44,4 +48,4 @@ require __DIR__.'/chrome.php';
   <p><?= $t('Categories now have their own screen with parent categories, slugs and descriptions.','Kategorien haben jetzt einen eigenen Bereich mit übergeordneten Kategorien, Slugs und Beschreibungen.') ?> <a href="/manage/categories/"><?= $t('Manage categories','Kategorien verwalten') ?></a></p>
   <?php endif ?>
   <button class="submit"><?= $t('Save settings','Einstellungen speichern') ?></button>
-</form></section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>
+</form></section></section><?php require __DIR__.'/footer.php'; ?></main><script src="<?=View::escape(\CareFile\Assets::url('/assets/settings-languages.js'))?>" defer></script></body></html>

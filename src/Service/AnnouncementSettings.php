@@ -1,11 +1,10 @@
 <?php
 namespace App\Service;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 
 final class AnnouncementSettings
 {
-    public function __construct(#[Autowire('%kernel.project_dir%')] private string $root) {}
+    public function __construct(private string $root) {}
     public function defaults(): array {
         $result=[];
         foreach(['de','en'] as $locale)$result[$locale]=['enabled'=>false,'auto_open'=>false,'title'=>$locale==='de'?'Ankündigung':'Announcement','text'=>$locale==='de'?'Weihnachtsurlaub':'Christmas holiday','link_label'=>$locale==='de'?'Mehr erfahren':'Read more','mode'=>'anchor','target'=>'#weihnachtsurlaub','popup_text'=>''];

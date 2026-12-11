@@ -23,7 +23,7 @@ $root=realpath($output);$cms=dirname(__DIR__,2);
 $fs->mkdir([$root.'/app',$root.'/public',$root.'/data'],0755);
 $fs->copy($cms.'/file-mode/private.htaccess',$root.'/app/.htaccess');
 $fs->copy($cms.'/file-mode/private.htaccess',$root.'/data/.htaccess');
-foreach(['vendor','src','resources','templates','translations','file-mode/src','file-mode/templates','file-mode/public','file-mode/bin'] as $dir)$fs->mirror($cms.'/'.$dir,$root.'/app/'.$dir);
+foreach(['plugins','vendor','src','resources','templates','translations','file-mode/src','file-mode/templates','file-mode/public','file-mode/bin'] as $dir)$fs->mirror($cms.'/'.$dir,$root.'/app/'.$dir);
 foreach(['composer.json','composer.lock','LICENSE'] as $file)$fs->copy($cms.'/'.$file,$root.'/app/'.$file);
 $fs->copy($cms.'/file-mode/hosting.htaccess',$root.'/app/file-mode/hosting.htaccess');
 $fs->copy($cms.'/file-mode/private.htaccess',$root.'/app/file-mode/private.htaccess');

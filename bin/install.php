@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-$options=getopt('',['data:','username:','password-stdin','origin:','starter:']);
+$options=getopt('',['data:','username:','password-stdin','origin:','starter:','plugins:']);
 try {
  $root=dirname(__DIR__);$data=$options['data']??$root.'/data';$origin=rtrim($options['origin']??'http://127.0.0.1:8080','/');
  if(!preg_match('~^(?:https://[a-z0-9.-]+(?::[0-9]{2,5})?|http://127\.0\.0\.1:[0-9]{4,5})$~iD',$origin))throw new InvalidArgumentException('Choose an HTTPS origin or a local loopback origin.');
@@ -12,7 +12,7 @@ try {
  putenv('CARE_FILE_ROOT='.$data);putenv('CARE_THEME_MEDIA_ROOT='.$root.'/examples/'.($starter==='demo'?'demo':'vita').'/theme');putenv('CARE_FRONTEND_ORIGIN='.$origin);putenv('CARE_STATIC_PUBLISH=1');
  require $root.'/file-mode/src/bootstrap.php';
  if($starter==='vita'||$starter==='blank'){
-  $store=careFileStore();$store->initialize(require $root.'/examples/'.$starter.'/site.php');
+  $store=careFileStore();$seed=require $root.'/examples/'.$starter.'/site.php';$selection=(string)($options['plugins']??'none');$seed=\CareFile\Plugins::configure($seed,$selection==='none'?[]:array_values(array_filter(explode(',',$selection))));$store->initialize($seed);
   $store->writeAccount($username,(new Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher())->hash($password));
   (new Symfony\Component\Filesystem\Filesystem())->copy($root.'/file-mode/private.htaccess',$data.'/.htaccess');
   file_put_contents($data.'/preview-key',bin2hex(random_bytes(32)));chmod($data.'/preview-key',0600);

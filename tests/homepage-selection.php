@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/Support.php';
+$templateMode=($argv[1]??'')==='--template';
+$fixture=fixture($templateMode?'demo':'blank');
+putenv('CARE_PAGE_BUILDER=1');
+require $fixture['root'].'/file-mode/src/bootstrap.php';
+$store=careFileStore();
+if($templateMode){
+    $site=$store->published();$root=$site['pages']['home'];
+    $selected=$root;$selected['id']='selected-template';$selected['path']='/angebot/';$selected['locale']='de-AT';$selected['title']=$selected['seoTitle']='Selected template homepage';
+    $site['pages'][$selected['id']]=$selected;$site['homepage']='static';$site['home_de']=$selected['id'];
+    $html=CareFile\SitePublisher::page($root,$site);
+    expect(str_contains($html,'Selected template homepage'),'template publisher uses the selected homepage metadata');
+    expect(CareFile\Renderer::homepagePage($root,$site)['id']===$selected['id'],'homepage toolbar resolves the selected template identity');
+    $selected['template']=null;unset($selected['template']);$selected['content']='<main><h1>Builder-free selected page</h1></main>';$site['pages'][$selected['id']]=$selected;
+    expect(str_contains(CareFile\SitePublisher::page($root,$site),'Builder-free selected page'),'a template root can display a non-template homepage');
+    $site['globalLayouts']['de-AT']['header']=['version'=>2,'enabled'=>true,'sources'=>[],'document'=>['version'=>1,'nodes'=>[['id'=>'header','type'=>'element','tag'=>'header','props'=>[],'children'=>[['id'=>'word','type'=>'text','text'=>'Shared custom template header']]]]]];
+    $html=CareFile\SitePublisher::page($root,$site);
+    expect(substr_count($html,'Shared custom template header')===1,'custom global header replaces the template header once');
+    $site['homepage']='posts';$html=CareFile\SitePublisher::page($root,$site);
+    expect(str_contains($html,'Neueste Artikel'),'a template homepage can switch to latest articles');
+    echo "Template homepage checks passed.\n";return;
+}
+$id=$store->createEntry(['title'=>'Startseite','slug'=>'startseite','locale'=>'de-AT','kind'=>'page']);
+$page=$store->workspace()['pages'][$id];
+$document=['version'=>1,'nodes'=>[['id'=>'main','type'=>'element','tag'=>'main','props'=>[],'children'=>[['id'=>'heading','type'=>'element','tag'=>'h1','module'=>'heading','props'=>[],'children'=>[['id'=>'wording','type'=>'text','text'=>'The selected plumber design']]]]]]];
+$store->updatePage($id,$page['version'],['title'=>'Startseite','seoTitle'=>'Installateur in Wien','description'=>'The selected description','content'=>$page['content'],'builderDocument'=>$document],true);
+$site=$store->workspace();
+$store->updateSiteSettings(['homepage'=>'static','home_de'=>$id,'home_en'=>''],$site['configVersion']);
+$live=$store->published();$html=file_get_contents($store->staticFile('/',$store->current()));
+expect(str_contains($html,'The selected plumber design')&&!str_contains($html,'Your website is ready'),'German page replaces the English blank starter at the root URL');
+expect(str_contains($html,'<html lang="de">')&&str_contains($html,'<title>Installateur in Wien</title>')&&str_contains($html,'content="The selected description"'),'selected language, title and description are used');
+expect(str_contains($html,'rel="canonical" href="'.$live['origin'].'/"'),'selected homepage keeps the root canonical URL');
+expect(CareFile\Renderer::homepagePage($live['pages']['home'],$live)['id']===$id,'Edit page targets the selected homepage identity');
+$preview=(new CareFile\Renderer())->page($live['pages']['home'],$live,true);
+expect(str_contains($preview,'Your website is ready'),'editing previews do not replace the page being edited');
+$site=$store->workspace();$p=$site['pages'][$id];$document['nodes'][0]['children'][0]['children'][0]['text']='The updated selected design';
+$store->updatePage($id,$p['version'],['title'=>$p['title'],'seoTitle'=>$p['seoTitle'],'description'=>$p['description'],'content'=>$p['content'],'builderDocument'=>$document],false);
+expect(!str_contains(file_get_contents($store->staticFile('/',$store->current())),'The updated selected design'),'homepage does not expose later draft changes');
+$p=$store->workspace()['pages'][$id];
+$store->updatePage($id,$p['version'],['title'=>$p['title'],'seoTitle'=>$p['seoTitle'],'description'=>$p['description'],'content'=>$p['content'],'builderDocument'=>$document],true);
+expect(str_contains(file_get_contents($store->staticFile('/',$store->current())),'The updated selected design'),'publishing the selected page refreshes the root homepage');
+echo "Homepage selection checks passed.\n";

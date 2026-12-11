@@ -64,6 +64,7 @@ jobs:
       - run: npm run test:editing
       - run: npm run build:studio
       - run: php tests/installer.php
+      - run: npm run test:plugins
       - run: php tests/workspace.php
       - run: php tests/studio.php
       - run: npm run test:studio
@@ -71,6 +72,8 @@ jobs:
       - run: npm run test:builder-parity
       - run: npm run test:editor-interface
       - run: npm run test:editor-usability
+      - run: npm run test:ai-connection
       - run: npm run test:all-pages
       - run: npm run test:workspace
       - run: npm run test:care-options
+      - run: npm run test:public-demo

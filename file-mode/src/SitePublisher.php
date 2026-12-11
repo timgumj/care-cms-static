@@ -129,6 +129,9 @@ final class SitePublisher
 
     public static function page(array $page,array $site,bool $preview=false): string
     {
+        $site=Plugins::frontend($site);
+        $page=Renderer::homepagePage($page,$site,$preview);
+        if(!isset($page['template']))return (new Renderer())->page($page,$site,$preview);
         if(isset($page['builderDocument'])&&!isset($page['builderPreviewHtml']))$page['content']=PageBuilder::render($page['builderDocument'],$page['builderSources'],['__site'=>$site,'__locale'=>$page['locale']]);
         $template=SitePackage::resolvedTemplate($page,$site);
         $fields=SitePackage::values($page,$site);
@@ -147,7 +150,7 @@ final class SitePublisher
         $head.='<style data-care-typography>'.self::typographyCss($template['design']).'</style>';
         $head.='<style data-care-element-layout>'.self::elementLayoutCss($template['nodes']).'</style>';
         if($preview)$head.='<style>[data-care-selected]{outline:2px solid #E2F755!important;outline-offset:4px}[data-care-section][hidden]{display:none!important}</style>';
-        $notice=($page['path']==='/'||$page['path']==='/en/')?Renderer::announcement($site['announcements'][substr($page['locale'],0,2)]??[],str_starts_with($page['locale'],'en')):'';
+        $notice=($page['path']==='/'||$page['path']==='/en/')?\CarePlugin\Announcements\Plugin::render($site,substr($page['locale'],0,2)):'';
         if($notice!=='')$head.='<link rel="stylesheet" href="'.Assets::url('/assets/announcements.css').'"><script src="'.Assets::url('/assets/file-announcements.js').'" defer></script>';
         $config=['protocol'=>1,'scripts'=>array_map(Assets::url(...),$template['scripts']),'design'=>$template['design'],'preview'=>$preview,'origin'=>$preview?SitePackage::frontend():$site['origin'],
             'fields'=>$preview?$fields:[],'imageSettings'=>$preview?$images:[],'schema'=>$preview?$template['fields']:[],'hiddenSections'=>$preview?($page['themeHiddenSections']??[]):[]];
@@ -156,6 +159,6 @@ final class SitePublisher
         if(isset($page['builderDocument'])){$replacement=$page['kind']==='article'?(PageBuilder::article($page,$site,$page['content'])??(preg_match('~<main\b~i',$page['content'])?$page['content']:'<main id="main">'.$page['content'].'</main>')):$page['content'];$bodyNodes=PageBuilder::replaceMain($bodyNodes,$replacement);}
         $html='<!doctype html><html lang="'.$escape($seo['locale']).'"><head>'.$head.'</head><body id="top" class="'.$escape($template['bodyClass']).'"><a class="skip-link" href="#main">Zum Inhalt</a>'.$notice.$bodyNodes.'<script type="application/json" id="care-site-config">'.$json.'</script><script src="'.$escape(Assets::url('/assets/site-runtime.js')).'" defer></script></body></html>';
         if(!empty($site['mediaReplacements']))$html=strtr($html,$site['mediaReplacements']);
-        return ImageDelivery::markup(CareOptions::apply($html,$site,$preview),$preview);
+        return ImageDelivery::markup(CareOptions::apply(SiteLayout::apply($html,$site,$page['locale']),$site,$preview),$preview);
     }
 }
