@@ -11,7 +11,7 @@ fclose($pipes[0]); $output = stream_get_contents($pipes[1]).stream_get_contents(
 if (proc_close($process) !== 0) throw new RuntimeException($output);
 $zip = new ZipArchive();
 if ($zip->open($zipPath) !== true || !$zip->extractTo($package)) throw new RuntimeException('Cannot extract installer fixture.');
-foreach (['Store.php','Fields.php','Categories.php','Plugins.php'] as $source) {
+foreach (['Store.php','Fields.php','Categories.php','Plugins.php','PublicDemo.php'] as $source) {
     expect($zip->getFromName('app/file-mode/src/'.$source) === file_get_contents($root.'/file-mode/src/'.$source), 'installer includes current '.$source.' fixes');
 }
 expect($zip->getFromName('public/assets/page-editor.js') === file_get_contents($root.'/public/assets/page-editor.js'), 'installer includes the current editor drop-area fix');

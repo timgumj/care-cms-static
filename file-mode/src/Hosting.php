@@ -36,6 +36,7 @@ final class Hosting
         }
         $config['origin']=$origin;
         self::$config=$config;
+        if(!empty($config['publicDemo']))putenv('CARE_PUBLIC_DEMO=1');
         if(($_SERVER['HTTPS']??'off')==='on')header('Strict-Transport-Security: max-age=31536000');
         if(!is_dir($config['dataRoot'].'/log'))mkdir($config['dataRoot'].'/log',0700,true);
         ini_set('display_errors','0');ini_set('log_errors','1');ini_set('error_log',$config['dataRoot'].'/log/php.log');

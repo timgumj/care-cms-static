@@ -208,7 +208,7 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/',PHP_URL_PATH);
 if (!is_string($path)) fail(404,'Not found.');
 $method = $_SERVER['REQUEST_METHOD'];
 $public = dirname(__DIR__,2).'/public';
-$store = careFileStore();
+$store = \CareFile\PublicDemo::select(careFileStore(),$path,$method);
 if($store->ready()&&str_starts_with($path,'/manage/'))contentSecurityPolicy([],false,false,array_intersect_key($store->published()['careOptions']??[],['googleFonts'=>true]));
 if($hosting&&($hosting['autoOrigin']??false)&&$store->ready()){
     $publishedOrigin=rtrim((string)($store->published()['origin']??''),'/');
@@ -318,6 +318,7 @@ try {
         if(\CareFile\Plugins::enabled($livePlugins,'events'))foreach($livePlugins['pages'] as $candidate)if($candidate['path']===$path&&!empty($candidate['eventArchive'])){$dynamicHtml=(new Renderer())->page($candidate,$livePlugins);break;}
 
         if ($file!==null) {
+            if(\CareFile\PublicDemo::enabled()&&Store::isPagePath($path))$dynamicHtml=\CareFile\PublicDemo::decorate($dynamicHtml??(string)file_get_contents($file));
             if(Store::isPagePath($path)){
                 $pageHtml=$dynamicHtml??(string)file_get_contents($file);
                 contentSecurityPolicy(\CareFile\EmbedPolicy::fromHtml($pageHtml),str_contains($pageHtml,'name="care-consent-provider" content="iubenda"'),str_contains($pageHtml,'id="care-newsletter-config"'),$store->published()['careOptions']??[]);
@@ -974,6 +975,7 @@ try {
         $source = ($_POST['source']??'')==='trash' ? 'trash' : (($_POST['kind']??'')==='article' ? 'articles' : 'pages');
         $apply = ($_POST['apply']??'')==='bottom' ? 'bottom' : 'top';
         $action = is_string($_POST['bulk_'.$apply]??null) ? $_POST['bulk_'.$apply] : '';
+        if(\CareFile\PublicDemo::enabled()&&$action==='purge')\CareFile\PublicDemo::page('Admin Only','<p>Permanent deletion is disabled in this demo.</p><a href="/manage/">Back to dashboard</a>',403);
         $ids = array_values(array_unique(array_filter((array) ($_POST['ids']??[]),static fn($id):bool=>is_string($id) && preg_match('~^[a-zA-Z0-9-]+$~D',$id)===1)));
         $back = '/manage/'.$source.'/';
         if (!in_array($action,$source==='trash'?['restore','purge']:['trash','publish','unpublish'],true) || !$ids) redirectTo($back.'?status=bulk-none');

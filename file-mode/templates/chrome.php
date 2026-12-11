@@ -46,11 +46,11 @@ $groups = [
 ];
 if(\CareFile\PageBuilder::enabled()&&($editingPermissions['design']||($editingPermissions['posts']??false))){foreach($groups[0][1] as &$item){if($item[0]==='pages'&&$editingPermissions['design']||$item[0]==='articles')$item[4][]=[$t('Layout library','Layout-Bibliothek'),'/manage/layouts/'];}unset($item);}
 $deniedNav=['care-options','booking','design','menus','integrations','connect','starter','accounts','settings','email','releases','cache'];
-if(!$admin){foreach($groups as &$navGroup)$navGroup[1]=array_values(array_filter($navGroup[1],static fn($item)=>!in_array($item[0],$deniedNav,true)));unset($navGroup);$groups=array_values(array_filter($groups,static fn($item)=>(bool)$item[1]));}
+if(!$admin&&!\CareFile\PublicDemo::enabled()){foreach($groups as &$navGroup)$navGroup[1]=array_values(array_filter($navGroup[1],static fn($item)=>!in_array($item[0],$deniedNav,true)));unset($navGroup);$groups=array_values(array_filter($groups,static fn($item)=>(bool)$item[1]));}
 if(\CareFile\VisualPilot::enabled()&&!\CareFile\PageBuilder::enabled()&&!in_array(false,$editingPermissions,true))array_splice($groups[0][1],1,0,[['visual-pilot',$t('Visual studio · Test','Visuelles Studio · Test'),'layers','/manage/visual-pilot/']]);
 foreach($groups as &$navGroup){$navGroup[1]=array_values(array_filter($navGroup[1],static fn($item)=>$item[0]!=='announcements'||\CareFile\Plugins::enabled($site,'announcements')));}unset($navGroup);
 if(\CareFile\Plugins::enabled($site,'events'))array_splice($groups[0][1],3,0,[['events',$t('Events','Veranstaltungen'),'nav-appointments','/manage/events/',[[$t('All events','Alle Veranstaltungen'),'/manage/events/'],[$t('Add event','Veranstaltung erstellen'),'/manage/events/new/']]]]);
-if($admin)$groups[3][1][]=['plugins',$t('Plugins','Plugins'),'nav-integrations','/manage/plugins/'];
+if($admin||\CareFile\PublicDemo::enabled())$groups[3][1][]=['plugins',$t('Plugins','Plugins'),'nav-integrations','/manage/plugins/'];
 ?>
 <nav class="cms-toolbar" aria-label="<?= $t('Website administration','Website-Verwaltung') ?>">
   <div class="cms-toolbar-left">
@@ -83,14 +83,15 @@ if($admin)$groups[3][1][]=['plugins',$t('Plugins','Plugins'),'nav-integrations',
     <div class="cms-sidebar-group"><span class="cms-sidebar-label"><?= View::escape($group) ?></span>
       <?php foreach ($groupItems as $navItem):
         [$key,$label,$icon,$href] = $navItem;
-        if (!$admin && in_array($key,['booking','design','menus','integrations','accounts','settings','email','releases','cache'],true)) continue;
+        if (!\CareFile\PublicDemo::enabled() && !$admin && in_array($key,['booking','design','menus','integrations','accounts','settings','email','releases','cache'],true)) continue;
         $children = $navItem[4] ?? [];
         $selected = $key === $active;
         $name = View::escape($label);
       ?>
       <div class="cms-sidebar-item<?= $selected?' is-active':'' ?><?= $selected && $children?' is-inline-open':'' ?>"<?= $children?' data-sidebar-parent':'' ?>>
         <div class="cms-sidebar-item-row">
-          <?php if ($href === null): ?>
+          <?php if ($href!==null&&\CareFile\PublicDemo::blocked($href)): ?><a class="cms-sidebar-link" href="<?= View::escape($href) ?>" title="Admin Only"><?= studioIcon($icon) ?><span><?= $name ?></span><small class="care-admin-only">Admin Only</small></a>
+          <?php elseif ($href === null): ?>
           <span class="cms-sidebar-link file-sidebar-pending" title="<?= $name ?> · <?= $t('Not yet available in the file-based pilot','Im dateibasierten Pilotprojekt noch nicht verfügbar') ?>" aria-disabled="true"><?= studioIcon($icon) ?><span><?= $name ?></span></span>
           <?php else: ?>
           <a class="cms-sidebar-link<?= $selected?' is-active':'' ?>" href="<?= View::escape($href) ?>" title="<?= $name ?>"<?= $selected?' aria-current="page"':'' ?>><?= studioIcon($icon) ?><span><?= $name ?></span></a>

@@ -76,3 +76,4 @@ jobs:
       - run: npm run test:all-pages
       - run: npm run test:workspace
       - run: npm run test:care-options
+      - run: npm run test:public-demo

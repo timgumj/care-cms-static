@@ -54,3 +54,5 @@ require_once __DIR__.'/PageBuilder.php';
 require_once dirname(__DIR__,2).'/plugins/events/Plugin.php';
 require_once dirname(__DIR__,2).'/plugins/announcements/Plugin.php';
 require_once __DIR__.'/Plugins.php';
+
+require_once __DIR__.'/PublicDemo.php';

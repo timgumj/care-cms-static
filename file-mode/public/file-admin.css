@@ -783,3 +783,6 @@ body.file-workspace .file-trash-bulk-select select{appearance:none;padding-left:
 .care-plugin-card header,.care-plugin-card footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .care-plugin-card h2,.care-plugin-card p,.care-plugin-card form{margin:0}.care-plugin-card h2{font-size:20px}.care-plugin-card p{flex:1;line-height:1.5}.care-plugin-card header span{background:#e2f755;padding:5px 10px;font-size:12px}
 .care-plugin-card a{color:#111;text-decoration:underline}@media(max-width:700px){.care-plugin-grid{grid-template-columns:1fr}}
+
+.care-admin-only{font-size:9px;line-height:1.2;border:1px solid currentColor;padding:2px 4px;margin-left:auto;white-space:nowrap;opacity:.7}
+.cms-sidebar-link:has(.care-admin-only){display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:9px}.cms-sidebar-link:has(.care-admin-only)>span{min-width:0;overflow-wrap:anywhere}.cms-sidebar-link .care-admin-only{grid-column:2;justify-self:start;margin:3px 0 0;font-size:10px}
