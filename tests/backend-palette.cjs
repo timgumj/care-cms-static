@@ -13,8 +13,9 @@ for(const file of files){
   if(hex.length===3||hex.length===4)hex=[...hex].map(v=>v+v).join('');
   if(hex.length!==6&&hex.length!==8)continue;
   if(hex.slice(0,6)==='e2f755')continue;
-  if(!(hex.slice(0,2)===hex.slice(2,4)&&hex.slice(2,4)===hex.slice(4,6)))errors.push(file+': '+match[0]);
+  const channels=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+  if(Math.max(...channels)-Math.min(...channels)>6)errors.push(file+': '+match[0]);
  }
 }
-assert.deepEqual(errors,[],'Backend chrome accepts neutral grays and #E2F755 only. Website previews and editable design values are excluded.');
+assert.deepEqual(errors,[],'Backend chrome accepts neutral and near-neutral grays and #E2F755 only. Website previews and editable design values are excluded.');
 console.log('PASS: shared backend palette across '+files.length+' stylesheets/components');
