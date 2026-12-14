@@ -20,8 +20,11 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  async function selectText(element){
   const expected=await element.textContent();
   await element.click();
-  // Preview selections arrive through postMessage; inputValue() does not retry.
-  await page.waitForFunction(value=>document.querySelector('[aria-label="Text content"]')?.value===value,expected);
+  await element.press('Control+Enter');
+  // Process the iframe's selection and blur messages before typing in the inspector.
+  await page.evaluate(()=>{window.__studioSelectionReady=false;const done=event=>{if(event.data?.type==='care:test-selection'){window.__studioSelectionReady=true;removeEventListener('message',done);}};addEventListener('message',done);});
+  await element.evaluate(()=>parent.postMessage({type:'care:test-selection'},location.origin));
+  await page.waitForFunction(value=>window.__studioSelectionReady&&document.querySelector('[aria-label="Text content"]')?.value===value,expected);
   return expected;
  }
  const definitions=JSON.parse(fs.readFileSync(path.join(root,'resources/editor/text-definitions.json'),'utf8'));
@@ -47,6 +50,7 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await inlineHeading.press('Control+Enter');
  console.log('Direct inline typing, caret preservation, synced inspector, undo/redo, cancel and plain-text paste passed');
  await selectText(canvas.locator('.section-copy h1 .text-hit'));await page.getByLabel('Text content',{exact:true}).fill('A clearer way to care.');
+ await expect.poll(async()=>await canvas.locator('.section-copy h1').textContent()).toBe('A clearer way to care.');
  await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();
  // Independent text editing must survive preview, reload and publication.
  const paragraph=canvas.locator('[data-section-id="hero-home"] [data-text-element="description"] .text-hit');
