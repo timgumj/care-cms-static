@@ -4,7 +4,17 @@ Database-free editable websites. The PHP dashboard writes private JSON/files and
 
 This repository contains the shared CMS, a fictional demo and an optional SvelteKit frontend example. It does not contain a client website, installation accounts, password hashes, security keys, uploads or hosting credentials. The database edition and existing client installations remain separate.
 
-## For technical reviewers
+## Install on your hosting
+
+[Download the hosting installer](https://github.com/timgumj/care-cms-static/releases/latest)
+
+1. Extract the installer in a new directory on PHP hosting and point your domain to its `public/` folder. Keep `app/` and `data/` outside every public web root.
+2. Enable HTTPS and make the private `data/` folder writable by PHP.
+3. Open your domain, retrieve the one-time code from `data/installation-code.txt` in your hosting file manager, and follow the setup screen.
+
+The ZIP includes [installation instructions](INSTALLATION.txt). See the [deployment guide](docs/DEPLOYMENT.md) for requirements, troubleshooting, backups and email setup. No database, Node.js or Composer is required on the host. Apache requires rewrite and `.htaccess` support; other servers need equivalent configuration.
+
+## About Care CMS
 
 Start with the [review guide](docs/REVIEW_GUIDE.md) for a short path through the architecture, code and regression tests. Care CMS combines a shared visual editor, account-level permissions, private file storage and published releases, with optional Events and Announcements plugins. VITA provides fictional German/English pages for testing; no client content is required.
 
@@ -17,7 +27,7 @@ flowchart LR
     Publish --> API[Read-only content API]
 ```
 
-This repository remains private for individually invited reviewers. Read [source access and licensing](docs/LICENSING.md) before sharing access: the existing MIT grant remains unchanged. Pull requests use the [review workflow](CONTRIBUTING.md); GitHub Actions checks code and installation behaviour without deploying client sites.
+Care CMS is available under the [MIT licence](LICENSE), with separate terms for third-party components. See [licensing](docs/LICENSING.md) and [contributing](CONTRIBUTING.md). GitHub Actions checks code and installation behaviour without deploying client sites.
 
 ## Requirements
 
@@ -26,7 +36,7 @@ This repository remains private for individually invited reviewers. Read [source
 - Composer locally or in CI. Deployed hosting packages include dependencies.
 - Node 24 locally/in CI to prepare self-hosted editor assets, run browser checks or build the optional SvelteKit example. Hosting does not need Node.
 
-## Install the local VITA product
+## Run locally from source
 
 For a browser-based hosting installation, use the reusable installer ZIP described in the [deployment guide](docs/DEPLOYMENT.md). No database, server-side Node or server-side Composer is required.
 
@@ -34,9 +44,9 @@ For a browser-based hosting installation, use the reusable installer ZIP describ
 2. Run `npm ci` and `npm run build:assets` to prepare the self-hosted visual editor from its locked dependency.
 3. Run `php bin/install.php --username=YOUR-USERNAME --password-stdin`. Enter your own password on the next line and press Enter. Input comes from standard input; use a private terminal because standard input is not masked. No default password is supplied or logged. Use a password of 12–72 bytes. The default install is a clean site with one home page; add `--starter=vita` for the bilingual VITA example, or switch it on and off later under **Starter pack** in the dashboard.
 4. Run `php -S 127.0.0.1:8080 -t public public/index.php`.
-5. Open `http://127.0.0.1:8080/manage/` and sign in with your chosen details. The bilingual VITA website is at `/` and `/en/`.
+5. Open `http://127.0.0.1:8080/manage/` and sign in with your chosen details. If you selected VITA, its bilingual website is at `/` and `/en/`.
 
-VITA is the default starter: home, practice, services, service detail, contact, external booking, legal examples, blog and optional newsletter funnel pages in German and English. Its content and photographs are fictional starter material. Replace the legal examples and connect real providers before a client launch. Use `--starter=demo` to install the small independent-frontend test fixture instead.
+VITA is an optional starter with fictional German and English content. Replace the legal examples and connect real providers before a client launch. Use `--starter=demo` to install the small independent-frontend test fixture instead.
 
 The installer only accepts an empty data directory. It never resets an existing account. `data/` is ignored by Git; keep it private. The development server is for local use.
 
@@ -72,11 +82,11 @@ Tests generate random accounts, passwords, keys and fictional content in tempora
 - `src/`: standalone shared helpers; no ORM, database controller or database driver requirement.
 - `public/assets/`: shared CMS assets with their third-party notices.
 - `examples/demo/`: fictional template package, editable fields and theme.
-- `examples/vita/`: default VITA design and bilingual starter content; no database starter service is required.
+- `examples/vita/`: optional VITA design and bilingual starter content; no database starter service is required.
 - `examples/svelte-frontend/`: optional frontend consuming the same content contract over the local API.
 - `data/`: generated per installation; never commit it.
 
-See [deployment](docs/DEPLOYMENT.md), [frontend contract](docs/FRONTENDS.md), [security](SECURITY.md) and [dependency notices](THIRD_PARTY_NOTICES.md). The inherited MIT notice is preserved in LICENSE; keeping the repository private does not remove existing dependency or source licence obligations.
+See [deployment](docs/DEPLOYMENT.md), [frontend contract](docs/FRONTENDS.md), [security](SECURITY.md) and [dependency notices](THIRD_PARTY_NOTICES.md). The inherited MIT notice is preserved in LICENSE.
 
 See [product consolidation](docs/PRODUCT-CONSOLIDATION.md) for the combined capabilities, provider setup, session settings and the public/private media boundary.
 
@@ -86,4 +96,4 @@ Page editing now supports a complete-page content view with inline text and medi
 
 ## Business plugins
 
-Events and Announcements are optional bundled plugins, selected during installation or later under **Plugins**. Deactivating them preserves their data. See [plugin setup and architecture](docs/PLUGINS.md). The shared editor includes the consolidated event controls, stable scrolling, frontend Dashboard navigation, and confirmed Trash/restore workflow.
+Use **Plugins** to turn on features and configure contact forms, bookings, newsletters, cookie consent, Google services, and AI or frontend connections. Events and Announcements can also be selected during installation. Deactivation preserves saved settings and data. [Plugin setup and architecture](docs/PLUGINS.md)

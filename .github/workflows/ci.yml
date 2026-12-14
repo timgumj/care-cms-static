@@ -25,8 +25,8 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: curl, dom, fileinfo, gd, mbstring, openssl, zip
-          # OPcache JIT can crash the PHP 8.2 and 8.3 test servers during API requests.
-          ini-values: opcache.jit=disable
+          # Keep the CLI test servers on the interpreter across the PHP matrix.
+          ini-values: opcache.enable_cli=0, opcache.jit_buffer_size=0
           coverage: none
           tools: composer:v2
       - run: composer validate --strict

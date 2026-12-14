@@ -1,6 +1,6 @@
 {% extends 'admin/auth_base.html.twig' %}
 {% block title %}Care Studio · {{ 'Media library'|trans }}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="/assets/media-library.css?v=19"><script src="/assets/media-library.js?v=7" defer></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/assets/media-library.css?v=23"><script src="/assets/media-library.js?v=9" defer></script>{% endblock %}
 {% block content %}
 {% set en = app.request.locale starts with 'en' %}
 {% set types = {image: en ? 'Images' : 'Bilder', video: 'Videos', pdf: 'PDF', spreadsheet: en ? 'Spreadsheets' : 'Tabellen'} %}
@@ -11,14 +11,15 @@
     data-bulk-url="{{ path('admin_media_bulk') }}" data-token="{{ csrf_token('editor_upload') }}">
   <header class="media-heading">
     <h1>{{ 'Media library'|trans }}</h1>
-    <button class="media-primary" type="button" data-open-upload>{% include 'admin/_icon.html.twig' with {name:'plus'} %}{{ en ? 'Add files' : 'Dateien hinzufügen' }}</button>
+    <button class="media-primary" type="button" data-open-upload aria-controls="media-upload" aria-expanded="false">{% include 'admin/_icon.html.twig' with {name:'plus'} %}{{ en ? 'Add files' : 'Dateien hinzufügen' }}</button>
   </header>
   <form data-media-upload id="media-upload" class="media-upload" hidden>
     <label for="media-files">{{ en ? 'Choose files' : 'Dateien auswählen' }}</label>
     <input id="media-files" name="files[]" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf,.csv,.xlsx,.ods" multiple required>
     <p>{{ en ? 'Up to 10 files per upload. Images up to 25 MB retain up to 3,840 px. PDF, MP4, WebM, CSV, XLSX and ODS files up to 25 MB are stored privately. Your server may have lower limits.' : 'Bis zu 10 Dateien pro Upload. Bilder bis 25 MB behalten bis zu 3.840 px. PDF, MP4, WebM, CSV, XLSX und ODS bis 25 MB werden privat gespeichert. Der Server kann niedrigere Limits vorgeben.' }}</p>
-    <button class="media-primary" type="submit">{{ en ? 'Upload files' : 'Dateien hochladen' }}</button>
-    <button type="button" data-close-upload>{{ en ? 'Cancel' : 'Abbrechen' }}</button>
+    <p class="media-upload-status" data-upload-status role="status" aria-live="polite"></p>
+    <div class="media-upload-actions"><button class="media-primary" type="submit">{{ en ? 'Upload files' : 'Dateien hochladen' }}</button>
+    <button type="button" data-close-upload>{{ en ? 'Cancel' : 'Abbrechen' }}</button></div>
   </form>
   <div class="media-filters" role="group" aria-label="{{ en ? 'Filter media' : 'Medien filtern' }}">
     <div class="media-view-switch" role="group" aria-label="{{ en ? 'View' : 'Ansicht' }}">
@@ -41,43 +42,22 @@
     </select>
     </div></details>
     <button type="button" data-bulk-toggle aria-pressed="false">{{ en ? 'Bulk select' : 'Mehrfachauswahl' }}</button>
+    {% if not picker|default(false) %}
+    {% if audio ?? true %}<a class="media-toolbar-link" href="/manage/media/audio/">{{ en ? 'Manage audio' : 'Audiodateien verwalten' }}</a>{% endif %}
+    {% if mediaLinks ?? is_granted('ROLE_ADMIN') %}<a class="media-toolbar-link" href="/manage/media/links/">{{ en ? 'Manage image replacements' : 'Bildersetzungen verwalten' }}</a>{% endif %}
+    {% endif %}
     <input type="search" data-media-search autocomplete="off" aria-label="{{ en ? 'Search media' : 'Medien suchen' }}" placeholder="{{ en ? 'Search media' : 'Medien suchen' }}">
   </div>
   <div class="media-bulk" data-bulk-controls hidden>
     <span data-selection-count></span>
     <button type="button" data-select-visible>{{ en ? 'Select visible' : 'Sichtbare auswählen' }}</button>
     <button type="button" data-operation="download">{{ en ? 'Download ZIP' : 'ZIP herunterladen' }}</button>
-    <button type="button" data-operation="optimize">{{ en ? 'Optimize images' : 'Bilder optimieren' }}</button>
+    <button type="button" data-operation="optimize">{{ en ? 'Optimize as WebP' : 'Als WebP optimieren' }}</button>
   </div>
   <p class="media-status" data-media-status role="status" aria-live="polite"></p>
   <div class="media-summary"><span data-media-count></span></div>
   <div class="media-grid" data-media-grid></div>
   <button class="media-more" type="button" data-media-more hidden>{{ en ? 'Show more files' : 'Mehr Dateien anzeigen' }}</button>
-  {% if not picker|default(false) %}
-  <details class="media-tools">
-    <summary id="media-tools-title">{{ en ? 'More media tools' : 'Weitere Medienwerkzeuge' }}</summary>
-    <div class="media-tools-grid">
-      <article class="media-tool">
-        <span class="media-tool-icon" aria-hidden="true">{% include 'admin/_icon.html.twig' with {name:'file-audio'} %}</span>
-        <div><h3>{{ en ? 'Share audio by link' : 'Audio per Link teilen' }}</h3>
-          <p>{{ en ? 'Upload an MP3 or M4A recording for a newsletter or website. Listeners can play it directly without signing in.' : 'MP3- oder M4A-Aufnahmen für Newsletter oder Website hochladen. Der Link spielt die Aufnahme direkt ab, ohne Anmeldung.' }}</p>
-          <a class="media-tool-link" href="/manage/media/audio/">{{ en ? 'Manage audio' : 'Audiodateien verwalten' }}{% include 'admin/_icon.html.twig' with {name:'arrow-right'} %}</a>
-        </div>
-      </article>
-      {% if is_granted('ROLE_ADMIN') %}
-      <article class="media-tool">
-        <span class="media-tool-icon" aria-hidden="true">{% include 'admin/_icon.html.twig' with {name:'image'} %}</span>
-        <div><h3>{{ en ? 'Replace an image across the website' : 'Ein Bild auf der ganzen Website ersetzen' }}</h3>
-          <p>{{ en ? 'Swap a photo on every page where it appears, while keeping existing image links working.' : 'Ein Foto überall austauschen, wo es verwendet wird. Bestehende Bildlinks bleiben dabei erreichbar.' }}</p>
-          <a class="media-tool-link" href="/manage/media/links/">{{ en ? 'Manage image replacements' : 'Bildersetzungen verwalten' }}{% include 'admin/_icon.html.twig' with {name:'arrow-right'} %}</a>
-        </div>
-      </article>
-      {% endif %}
-    </div>
-  </details>
-  {% endif %}
-
-
   <dialog class="media-details" aria-labelledby="media-details-title" data-media-details>
     <header class="media-dialog-head">
       <h2 id="media-details-title">{{ en ? 'Attachment details' : 'Dateidetails' }}</h2>
@@ -90,26 +70,30 @@
     <div class="media-dialog-body">
       <div class="media-preview" data-media-preview></div>
       <div class="media-inspector">
+        <p class="media-status" data-detail-status role="status" aria-live="polite"></p>
         <dl class="media-file-info" data-media-file-info></dl>
         <form data-media-details-form>
+          <div class="media-detail-fields">
           <label data-image-field>{{ en ? 'Alt text' : 'Alternativtext' }}<textarea name="alt_text" maxlength="300" rows="2"></textarea></label>
           <label>{{ en ? 'Title' : 'Titel' }}<input name="title" maxlength="200"></label>
           <label data-image-field>{{ en ? 'Caption' : 'Bildunterschrift' }}<textarea name="caption" maxlength="500" rows="2"></textarea></label>
           <label>{{ en ? 'Description' : 'Beschreibung' }}<textarea name="description" maxlength="2000" rows="3"></textarea></label>
+          </div>
           <div class="media-inline media-detail-actions">
             {% if picker|default(false) %}<button type="button" class="media-primary" data-media-select>{{ en ? 'Use this image' : 'Dieses Bild verwenden' }}</button>{% endif %}
             <button type="submit" class="media-primary">{{ en ? 'Save details' : 'Details speichern' }}</button>
             <a class="media-button" data-detail-download>{{ en ? 'Download file' : 'Datei herunterladen' }}</a>
-            {% if is_granted('ROLE_ADMIN') %}<button type="button" data-detail-delete class="media-danger">{{ en ? 'Delete' : 'Löschen' }}</button>{% endif %}
+            {% if deleteMedia ?? is_granted('ROLE_ADMIN') %}<button type="button" data-detail-delete class="media-danger">{{ en ? 'Delete' : 'Löschen' }}</button>{% endif %}
           </div>
-          <p data-media-protected hidden>{{ en ? 'This image belongs to the starter design. Replace it on your page or upload your own image; uploaded files can be deleted here.' : 'Dieses Bild gehört zum Starter-Design. Ersetzen Sie es auf der Seite oder laden Sie Ihr eigenes Bild hoch. Hochgeladene Dateien können hier gelöscht werden.' }}</p>
+          <p data-media-protected hidden>{{ en ? 'Starter images cannot be deleted.' : 'Starterbilder können nicht gelöscht werden.' }}</p>
         </form>
         <div data-public-url>
           <label for="media-public-url">{{ en ? 'File URL' : 'Datei-URL' }}</label>
           <div class="media-inline"><input id="media-public-url" readonly><button type="button" data-copy-url>{{ en ? 'Copy URL' : 'URL kopieren' }}</button></div>
         </div>
-        <details data-media-optimize>
-          <summary>{{ en ? 'Create optimized WebP copy' : 'Optimierte WebP-Kopie erstellen' }}</summary>
+        <section class="media-optimize" data-media-optimize aria-labelledby="media-optimize-title">
+          <h3 id="media-optimize-title">{{ en ? 'Create a WebP copy' : 'WebP-Kopie erstellen' }}</h3>
+          <p>{{ en ? 'The original stays unchanged.' : 'Das Original bleibt unverändert.' }}</p>
           <form data-media-variant data-url="{{ path('admin_editor_image_variant') }}">
             <div class="media-variant-settings">
               <label>{{ en ? 'Width (px)' : 'Breite (px)' }}<input name="width" type="number" min="160" max="2560" value="1920" required></label>
@@ -117,10 +101,9 @@
               <label>{{ en ? 'Focal position' : 'Bildposition' }}<select name="position">{% for value in ['center','top','bottom','left','right'] %}<option>{{ value }}</option>{% endfor %}</select></label>
               <label>{{ en ? 'Quality' : 'Qualität' }}<input name="quality" type="number" min="50" max="90" value="82" required></label>
             </div>
-            <button type="submit">{{ en ? 'Create copy' : 'Kopie erstellen' }}</button>
+            <button type="submit">{{ en ? 'Create WebP copy' : 'WebP-Kopie erstellen' }}</button>
           </form>
-        </details>
-        <p class="media-status" data-detail-status role="status" aria-live="polite"></p>
+        </section>
       </div>
     </div>
   </dialog>

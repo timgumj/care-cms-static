@@ -31,6 +31,7 @@ foreach(['de','en'] as $lang){
         $content=$kind==='booking'?'':$twig->render('vita/starter.html.twig',$context+['section'=>$section]);
 
         $pages[$id]=['id'=>$id,'path'=>$urls[$section],'title'=>$names[$en?1:0],'seoTitle'=>'','description'=>$en?'A fictional practice website. Replace these examples with your own information.':'Fiktive Praxiswebsite. Ersetzen Sie die Beispiele durch Ihre eigenen Informationen.','kind'=>$kind,'locale'=>$lang.'-AT','content'=>$content,'footer'=>$footers[$lang],'translationKey'=>'vita-'.$section,'wasPublished'=>true,'version'=>1,'updatedAt'=>$now,'publishedAt'=>$now];
+        if ($section === 'contact') $pages[$id]['contactForm'] = true;
 
     }
 

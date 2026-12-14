@@ -5,28 +5,29 @@ const username='test-'+crypto.randomBytes(5).toString('hex'),password=crypto.ran
 const output=process.env.CARE_TEST_OUTPUT||work;fs.mkdirSync(output,{recursive:true});
 execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--origin='+origin,'--starter=vita'],{cwd:root,input:password+'\n'});
 const env={...process.env,CARE_FILE_ROOT:data,CARE_THEME_MEDIA_ROOT:path.join(root,'examples/vita/theme'),CARE_FRONTEND_ORIGIN:origin};
+const teamPassword=crypto.randomBytes(20).toString('hex');
+execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php';careFileStore()->saveTeamMember(null,['email'=>'editor@example.invalid','name'=>'Original editor name','role'=>'editor','enabled'=>'1','password'=>'"+teamPassword+"']);"],{cwd:root,env});
 const server=spawn(php,['-S','127.0.0.1:8088','-t','public','public/index.php'],{cwd:root,env,windowsHide:true,stdio:['ignore','ignore','pipe']});
 server.stderr.on('data',d=>fs.appendFileSync(path.join(work,'server.log'),d));
 (async()=>{let browser,page;try{
   for(let i=0;i<80;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(r=>setTimeout(r,150));}
   browser=await chromium.launch(process.env.CARE_BROWSER_CHANNEL?{channel:process.env.CARE_BROWSER_CHANNEL}:{});
   page=await browser.newPage({viewport:{width:1600,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  page.on('requestfailed',request=>{if(request.url().startsWith(origin+'/assets/')) console.error(request.resourceType(),request.url(),request.failure()?.errorText);});
   await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
   await page.goto(origin+'/manage/login/');await page.locator('[name=username]').fill(username);await page.locator('[name=password]').fill(password);
   await Promise.all([page.waitForURL('**/manage/'),page.locator('button[type=submit]').click()]);await page.goto(origin+'/manage/care-options/');
   const tab=name=>page.getByRole('tab',{name,exact:true});
-  assert.equal(await page.getByRole('tab').count(),6);assert.deepEqual(await tab('General').evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundImage,s.borderBottomColor,s.fontWeight];}),['rgb(0, 0, 0)','none','rgba(0, 0, 0, 0)','700'],'active tab uses bold black text with no underline');assert.equal(await page.getByRole('tabpanel').filter({visible:true}).count(),1);
+  assert.equal(await page.getByRole('tab').count(),4);assert.deepEqual(await tab('General').evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundImage,s.borderBottomColor,s.fontWeight];}),['rgb(0, 0, 0)','none','rgba(0, 0, 0, 0)','700'],'active tab uses bold black text with no underline');assert.equal(await page.getByRole('tabpanel').filter({visible:true}).count(),1);
   await page.locator('[name=smoothScrolling]').check();await page.locator('[name=date_format]').selectOption('Y-m-d');
   assert.equal(await page.locator('[name=smoothScrolling]').evaluate(el=>Math.round(el.getBoundingClientRect().width)),42,'switch keeps its proper track width');
   assert.equal(await page.locator('[name=smoothScrolling]').evaluate(el=>getComputedStyle(el,'::before').borderRadius),'50%','switch thumb remains round');
   await page.screenshot({path:path.join(output,'settings-general.png'),fullPage:true});
-  await tab('Typography').click();await page.locator('[name=googleFonts]').check();await page.locator('[name=font]').selectOption('Inter');
-  await tab('Social links').click();await page.locator('[name="social[facebook][enabled]"]').check();await page.locator('[name="social[facebook][url]"]').fill('https://facebook.com/example');
-  await tab('Google Maps').click();await page.locator('[name=maps]').check();
+  await tab('Social links').click();await page.locator('[name="social[facebook][enabled]"]').check();
   await tab('General').click();await page.getByRole('button',{name:'Publish Care Options',exact:true}).click();
-  await page.locator('[name=mapsKey]').waitFor();
-  assert.equal(await tab('Google Maps').getAttribute('aria-selected'),'true','invalid hidden field is revealed');
-  await page.locator('[name=maps]').uncheck();
+  await page.locator('[name="social[facebook][url]"]').waitFor();
+  assert.equal(await tab('Social links').getAttribute('aria-selected'),'true','invalid hidden field is revealed');
+  await page.locator('[name="social[facebook][url]"]').fill('https://facebook.com/example');
   await tab('Custom code').click();await page.locator('[name=css]').fill('body{--settings-test:1}');await page.locator('[name=js]').fill('document.documentElement.dataset.settingsTest="active";');
   assert.equal(await page.locator('[name=css]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(17, 17, 17)','code surface stays dark');
   await page.locator('[data-code-expand]').first().click();assert.equal(await page.locator('[data-code-expand]').first().getAttribute('aria-expanded'),'true');
@@ -36,11 +37,52 @@ server.stderr.on('data',d=>fs.appendFileSync(path.join(work,'server.log'),d));
   await page.goto(origin+'/manage/care-options/');await tab('Custom code').click();await page.locator('[name=cssEnabled]').uncheck();await page.locator('[name=jsEnabled]').uncheck();
   await page.getByRole('button',{name:'Save changes',exact:true}).click();await page.waitForURL('**status=saved');assert.equal(await page.locator('[name=js]').inputValue(),'document.documentElement.dataset.settingsTest="active";');
   await page.goto(origin+'/en/');await page.waitForLoadState('networkidle');assert.equal(await page.locator('[data-care-custom-css]').count(),0);assert.equal(await page.evaluate(()=>document.documentElement.dataset.settingsTest),undefined);
-  await page.goto(origin+'/manage/care-options/');await tab('General').click();await tab('General').focus();await page.keyboard.press('ArrowRight');assert.equal(await tab('Typography').getAttribute('aria-selected'),'true');
+  await page.goto(origin+'/manage/care-options/');await tab('General').click();await tab('General').focus();await page.keyboard.press('ArrowRight');assert.equal(await tab('Social links').getAttribute('aria-selected'),'true');
   await page.setViewportSize({width:390,height:844});await tab('Social links').click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile options must fit');await page.screenshot({path:path.join(output,'settings-mobile.png'),fullPage:true});
   await page.setViewportSize({width:1600,height:1000});await page.goto(origin+'/manage/settings/general/');
   const before=await page.locator('[name=title]').inputValue();await page.locator('[name=tagline]').fill('Settings UI test');await page.getByRole('button',{name:'Save settings',exact:true}).click();await page.waitForURL('**status=saved');assert.equal(await page.locator('[name=title]').inputValue(),before);assert.equal(await page.locator('[name=tagline]').inputValue(),'Settings UI test');
   await page.screenshot({path:path.join(output,'settings-website.png'),fullPage:true});
-  for(const section of ['general','reading','writing']){await page.setViewportSize({width:390,height:844});await page.goto(origin+'/manage/settings/'+section+'/');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile '+section+' must fit');}
+  await page.goto(origin+'/manage/pages/');const pageBounds=await page.locator('.file-content-datagrid').boundingBox();
+  for(const route of ['/manage/accounts/','/manage/security/','/manage/settings/general/','/manage/settings/reading/','/manage/settings/writing/','/manage/settings/icon/','/manage/settings/sessions/']){
+    await page.goto(origin+route);const shell=await page.locator('.care-admin-shell').boundingBox();
+    assert.ok(Math.abs(shell.x-pageBounds.x)<2&&Math.abs(shell.x+shell.width-pageBounds.x-pageBounds.width)<2,route+' uses the page list width');
+    if(route==='/manage/accounts/'){
+      assert.equal(await page.locator('#add-user [name=displayName]').isVisible(),true,'invitation form is always visible');
+      await page.locator('[data-open-invitation]').click();
+      assert.equal(await page.locator('#add-user [name=displayName]').evaluate(el=>document.activeElement===el),true,'invite link focuses the form');
+      await page.screenshot({path:path.join(output,'accounts.png'),fullPage:true});
+    }
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile '+route+' must fit');
+    await page.setViewportSize({width:1600,height:1000});
+  }
+  await page.goto(origin+'/manage/security/');assert.equal(await page.locator('.care-security-status').textContent(),'Off');assert.equal(await page.locator('.care-security-checks li').count(),4);
+  await page.screenshot({path:path.join(output,'security.png'),fullPage:true});
+  const twoFactor=page.locator('.care-admin-card').filter({has:page.getByRole('heading',{name:'Two-factor sign-in'})});
+  await twoFactor.getByLabel('Current password').fill(password);await twoFactor.getByRole('button',{name:'Set up authenticator'}).click();
+  await page.waitForURL('**status=saved');assert.ok(await twoFactor.getByLabel('Setup key').inputValue());
+  await twoFactor.getByRole('button',{name:'Cancel setup'}).click();await page.waitForURL('**/manage/security/');
+  assert.equal(await page.locator('.care-security-status').textContent(),'Off');
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(origin+'/manage/accounts/');await page.getByLabel('Find a user').fill('editor@example.invalid');
+  assert.equal(await page.locator('[data-user-row]:visible').count(),1);
+  await page.locator('[data-user-row]:visible').getByRole('link',{name:'Edit account'}).click();
+  await page.getByLabel('Display name',{exact:true}).fill('Editorial team');
+  await page.getByRole('button',{name:'Save account',exact:true}).click();
+  await page.waitForURL('**/manage/accounts/?status=saved');
+  const member=page.locator('[data-user-row]').filter({hasText:'Editorial team'});
+  assert.match(await member.innerText(),/editor@example\.invalid/);
+  await member.getByRole('link',{name:'Edit account'}).click();
+  assert.equal(await page.getByLabel('Sign-in email').inputValue(),'editor@example.invalid');
+  const photo=Buffer.from(await page.evaluate(()=>{
+    const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
+    const paint=canvas.getContext('2d');paint.fillStyle='#748447';paint.fillRect(0,0,64,64);
+    return canvas.toDataURL('image/png').split(',')[1];
+  }),'base64');
+  await page.getByLabel('Choose a photo').setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:photo});
+  await page.getByRole('button',{name:'Save photo'}).click();
+  await page.waitForURL('**status=profile-saved');
+  const avatar=await page.locator('.care-profile-photo img').getAttribute('src');
+  assert.match((await page.request.get(origin+avatar)).headers()['content-type'],/image\/webp/);
   assert.deepEqual(errors,[]);console.log('PASS: settings tabs, keyboard navigation, validation, publication, preserved disabled code, smooth scrolling, general settings and mobile layouts');console.log('Screenshots: '+output);
 }catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});console.error(error);console.error('Fixture: '+work);process.exitCode=1;}finally{await browser?.close();server.kill();}})();

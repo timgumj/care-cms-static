@@ -13,7 +13,75 @@ const server=spawn(php,['-S','127.0.0.1:8079','-t','public','public/index.php'],
  await login(page,username,password);assert.equal(await page.locator('.cms-custom-sidebar a[href="/manage/events/"]').count(),0);assert.equal((await page.request.get(origin+'/manage/events/')).status(),404);
  await page.goto(origin+'/manage/plugins/');assert.equal(await page.getByRole('heading',{name:'Plugins',exact:true}).count(),1);
  const pluginForm=id=>page.locator(`form:has(input[name=plugin][value="${id}"])`);
- await pluginForm('events').getByRole('button',{name:'Activate',exact:true}).click();await page.waitForURL('**/manage/plugins/?status=saved');
+ const pluginCard=id=>page.locator('#plugin-'+id);
+ const switchPlugin=async(id,label)=>{
+  await pluginForm(id).getByRole('button',{name:label,exact:true}).click();
+  await page.waitForURL(url=>url.pathname==='/manage/plugins/'&&url.searchParams.get('status')==='saved'&&url.hash==='#plugin-'+id);
+ };
+ for(const href of ['integrations/','settings/add-ons/','booking/','connect/','inquiries/','email/']){
+  assert.equal(await page.locator(`.cms-custom-sidebar a[href="/manage/${href}"]`).count(),0,'plugin setup belongs to one navigation entry');
+ }
+ assert.equal(await page.locator('.cms-custom-sidebar a[href="/manage/plugins/"]').count(),1);
+ await page.goto(origin+'/manage/integrations/');assert.equal(new URL(page.url()).pathname,'/manage/plugins/');
+
+ await switchPlugin('cookie-consent','Activate');
+ assert.equal(await pluginCard('cookie-consent').locator('[data-state=setup]').textContent(),'Setup needed');
+ await pluginCard('cookie-consent').getByRole('link',{name:'Set up'}).click();
+ await page.locator('[name=siteId]').fill('123');await page.locator('[name=cookiePolicyId]').fill('456');
+ await page.getByRole('button',{name:'Save cookie settings'}).click();await page.waitForURL('**/manage/plugins/cookie-consent/?status=saved');
+ const html=async(route='/en/')=>(await page.request.get(origin+route)).text();
+ assert.match(await html(),/name="care-consent-provider"/);
+ await page.getByRole('link',{name:'Back to Plugins'}).click();
+ await switchPlugin('cookie-consent','Deactivate');assert.doesNotMatch(await html(),/name="care-consent-provider"/);
+ await switchPlugin('cookie-consent','Activate');assert.match(await html(),/data-site-id="123"/);
+ await pluginCard('cookie-consent').getByRole('link',{name:'Manage'}).click();
+ await page.locator('[name=provider]').selectOption('custom');
+ await page.locator('[name=embed]').fill('<script>window.careBannerConfig = "ready";</script><script defer src="https://banner.example.test/consent.js" data-site="demo"></script>');
+ await page.locator('[name=allowedOrigins]').fill('https://api.banner.example.test');
+ await page.getByRole('button',{name:'Save cookie settings'}).click();await page.waitForURL('**/manage/plugins/cookie-consent/?status=saved');
+ await page.route('https://banner.example.test/consent.js',route=>route.fulfill({contentType:'text/javascript',body:'document.documentElement.dataset.cookieBanner = window.careBannerConfig;'}));
+ const customPage=await page.goto(origin+'/en/');
+ assert.match(await customPage.text(),/name="care-consent-provider" content="custom"/);
+ assert.match(customPage.headers()['content-security-policy'],/https:\/\/api\.banner\.example\.test/);
+ await page.waitForFunction(()=>document.documentElement.dataset.cookieBanner==='ready');
+ await page.goto(origin+'/manage/plugins/cookie-consent/');
+ assert.equal(await page.locator('script[src="https://banner.example.test/consent.js"]').count(),0,'custom banner code loads on the public site only');
+ await page.getByRole('link',{name:'Back to Plugins'}).click();
+ await switchPlugin('cookie-consent','Deactivate');
+ assert.doesNotMatch(await html(),/name="care-consent-provider" content="custom"/);
+
+ await switchPlugin('newsletter','Activate');await pluginCard('newsletter').getByRole('link',{name:'Set up'}).click();
+ await page.locator('[name=formId]').fill('987654');await page.getByRole('button',{name:'Save newsletter settings'}).click();await page.waitForURL('**/manage/plugins/newsletter/?status=saved');
+ assert.match(await html('/en/newsletter/'),/id="care-newsletter-config"/);
+ await page.getByRole('link',{name:'Back to Plugins'}).click();await switchPlugin('newsletter','Deactivate');
+ assert.doesNotMatch(await html('/en/newsletter/'),/id="care-newsletter-config"/);
+
+ await switchPlugin('google-sheets','Activate');await pluginCard('google-sheets').getByRole('link',{name:'Set up'}).click();
+ await page.waitForURL('**/manage/plugins/google-sheets/');await page.getByRole('heading',{name:'Google Sheets',exact:true}).waitFor();
+ await page.getByRole('link',{name:'Back to Plugins'}).click();await switchPlugin('google-sheets','Deactivate');
+ await switchPlugin('google-maps','Activate');await pluginCard('google-maps').getByRole('link',{name:'Set up'}).click();
+ await page.getByLabel('Browser API key').fill('local-test-key');await page.getByRole('button',{name:'Save Google Maps settings'}).click();await page.waitForURL('**/manage/plugins/google-maps/?status=saved');
+ assert.match(await html(),/"maps":true/);
+ await page.getByRole('link',{name:'Back to Plugins'}).click();await switchPlugin('google-maps','Deactivate');assert.match(await html(),/"maps":false/);
+ await switchPlugin('google-fonts','Activate');assert.match(await html(),/fonts\.googleapis\.com/);
+ await switchPlugin('google-fonts','Deactivate');assert.doesNotMatch(await html(),/fonts\.googleapis\.com/);
+
+ await switchPlugin('booking','Activate');await pluginCard('booking').getByRole('link',{name:'Set up'}).click();
+ await page.waitForURL('**/manage/plugins/booking/');await page.locator('select[name="provider"]').selectOption('google');
+ await page.getByLabel('Booking link',{exact:true}).fill('https://calendar.google.com/calendar/appointments/schedules/test');
+ await page.getByRole('button',{name:'Publish booking link'}).click();await page.waitForURL('**/manage/plugins/booking/?status=saved');
+ assert.match(await html('/en/planner/'),/calendar\.google\.com\/calendar\/appointments\/schedules\/test/);
+ await page.getByRole('link',{name:'Back to Plugins'}).click();await switchPlugin('booking','Deactivate');assert.doesNotMatch(await html('/en/planner/'),/appointments\/schedules\/test/);
+ await switchPlugin('booking','Activate');assert.match(await html('/en/planner/'),/appointments\/schedules\/test/);
+ await switchPlugin('booking','Deactivate');
+
+ assert.match(await html('/en/contact/'),/id="contact-form"/);
+ await switchPlugin('forms','Deactivate');assert.doesNotMatch(await html('/en/contact/'),/id="contact-form"/);
+ assert.equal((await page.request.post(origin+'/inquiry/',{form:{page:'vita-en-contact'}})).status(),404);
+ await switchPlugin('forms','Activate');assert.match(await html('/en/contact/'),/id="contact-form"/);
+ const missing=await page.request.get(origin+'/en/missing-page/');assert.equal(missing.status(),404);assert.match(await missing.text(),/href="\/en\/">Go to homepage/);
+
+ await switchPlugin('events','Activate');
  assert.ok(await page.locator('.cms-custom-sidebar a[href="/manage/events/"]').count()>0);
  await page.goto(origin+'/manage/events/new/');await page.locator('[name=title]').fill('Plugin browser event');await page.locator('[name=slug]').fill('plugin-browser-event');await page.locator('[name=locale]').selectOption('en-AT');await page.getByRole('button',{name:'Create draft',exact:true}).click();await page.waitForURL('**/manage/builder/*/');
  await page.getByRole('button',{name:'Publish event',exact:true}).waitFor();await page.locator('iframe.canvas-ready').waitFor();
@@ -23,10 +91,10 @@ const server=spawn(php,['-S','127.0.0.1:8079','-t','public','public/index.php'],
  await page.getByRole('button',{name:'Publish event',exact:true}).click();await page.getByRole('button',{name:'Update event',exact:true}).waitFor();
  await page.goto(origin+'/en/events/',{waitUntil:'networkidle'});assert.ok((await page.locator('.care-events').textContent()).includes('20:00 Uhr'));assert.equal(await page.locator('.care-event-link svg').count(),1);assert.equal(await page.locator('.care-event-row').evaluate(el=>getComputedStyle(el).borderTopWidth),'1px');
  const dashboard=page.waitForResponse(r=>r.url()===origin+'/manage/'&&r.request().resourceType()==='document');await page.locator('.cms-toolbar a[href="/manage/"]').click();assert.equal((await dashboard).status(),200);
- await page.goto(origin+'/manage/plugins/');await pluginForm('events').getByRole('button',{name:'Deactivate',exact:true}).click();await page.waitForURL('**/manage/plugins/?status=saved');assert.equal((await page.request.get(origin+'/en/events/')).status(),404);assert.equal((await page.request.get(origin+'/en/events/plugin-browser-event/')).status(),404);
- await pluginForm('events').getByRole('button',{name:'Activate',exact:true}).click();await page.waitForURL('**/manage/plugins/?status=saved');assert.ok((await (await page.request.get(origin+'/en/events/')).text()).includes('Plugin browser event'));
- await pluginForm('announcements').getByRole('button',{name:'Activate',exact:true}).click();await page.waitForURL('**/manage/plugins/?status=saved');assert.equal((await page.request.get(origin+'/manage/announcements/')).status(),200);
- await pluginForm('announcements').getByRole('button',{name:'Deactivate',exact:true}).click();await page.waitForURL('**/manage/plugins/?status=saved');assert.equal((await page.request.get(origin+'/manage/announcements/')).status(),404);
+ await page.goto(origin+'/manage/plugins/');await switchPlugin('events','Deactivate');assert.equal((await page.request.get(origin+'/en/events/')).status(),404);assert.equal((await page.request.get(origin+'/en/events/plugin-browser-event/')).status(),404);
+ await switchPlugin('events','Activate');assert.match(await html('/en/events/'),/Plugin browser event/);
+ await switchPlugin('announcements','Activate');assert.equal((await page.request.get(origin+'/manage/announcements/')).status(),200);
+ await switchPlugin('announcements','Deactivate');assert.equal((await page.request.get(origin+'/manage/announcements/')).status(),404);
  for(const width of [1440,390]){await page.setViewportSize({width,height:950});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Plugin cards fit desktop and mobile');}
  const client=await browser.newPage();await login(client,'client@example.invalid',clientPassword);assert.equal((await client.request.get(origin+'/manage/plugins/')).status(),403);assert.equal(await client.locator('.cms-custom-sidebar a[href="/manage/plugins/"]').count(),0);
  assert.deepEqual(errors,[]);console.log('Passed plugin activation/deactivation, event creation/editing/publishing, frontend routing, restored data, mobile layout and administrator-only controls.');

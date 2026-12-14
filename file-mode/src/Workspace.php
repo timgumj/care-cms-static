@@ -10,7 +10,11 @@ final class Workspace
         if(array_diff(array_keys($input),self::KEYS))throw new \InvalidArgumentException('Unknown Workspace option.');
         $out=[];foreach(self::KEYS as $key){if(!array_key_exists($key,$input)&&!in_array($key,['reorder','modules','design','formatting','imageAdjustments','layouts'],true)){$out[$key]=true;continue;}if(!is_bool($input[$key]??null))throw new \InvalidArgumentException('Workspace options must be booleans.');$out[$key]=$input[$key];}return $out;
     }
-    public static function rules(array $account): array {return array_replace(array_fill_keys(self::KEYS,true),array_intersect_key($account['workspaceRules']??[],array_flip(self::KEYS)));}
+    public static function rules(array $account): array {
+        $rules=[];
+        foreach (self::KEYS as $key) $rules[$key]=Access::enabled($account,'workspace:'.$key);
+        return $rules;
+    }
     public static function permissions(array $account): array {
         $caps=EditorAccess::resolve($account);$rules=self::rules($account);
         foreach(self::KEYS as $key){$allowed=match($key){
@@ -22,13 +26,14 @@ final class Workspace
         return $rules;
     }
     public static function assertPage(array $before,array $after,array $rules): void {
-        if(!in_array(false,array_diff_key($rules,['layouts'=>true]),true))return;
+        $editingKeys=['metadata','reorder','modules','design','formatting','imageAdjustments','links'];
+        if(!in_array(false,array_intersect_key($rules,array_flip($editingKeys)),true))return;
         if(!($rules['metadata']??true))foreach(['title','seoTitle','description','path','category','fields'] as $key)if(($before[$key]??null)!==($after[$key]??null))throw new \InvalidArgumentException('Page details are locked.');
         if(!$rules['design']&&($before['themeHiddenSections']??[])!==($after['themeHiddenSections']??[]))throw new \InvalidArgumentException('Section visibility is locked.');
         if(!$rules['imageAdjustments']&&($before['themeImageSettings']??[])!==($after['themeImageSettings']??[]))throw new \InvalidArgumentException('Image appearance is locked.');
         if(!isset($after['builderDocument'])){
             // Legacy editors cannot bypass a restricted visual editor through raw markup.
-            if(($before['content']??'')!==($after['content']??''))EditorAccess::assertPage($before,$after,['text'=>true,'images'=>true,'links'=>false,'design'=>false,'settings'=>true,'publish'=>true,'posts'=>false,'shared'=>false]);
+            if(in_array(false,array_intersect_key($rules,array_flip(array_slice($editingKeys,1))),true)&&($before['content']??'')!==($after['content']??''))EditorAccess::assertPage($before,$after,['text'=>true,'images'=>true,'links'=>false,'design'=>false,'settings'=>true,'publish'=>true,'posts'=>false,'shared'=>false]);
             return;
         }
         $base=$before['builderDocument']??PageBuilder::load($before,careFileStore()->workspace())['document'];

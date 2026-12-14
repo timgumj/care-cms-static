@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/Support.php';$f=fixture('vita');require $f['root'].'/file-mode/src/bootstrap.php';
-use CareFile\{Workspace,PageBuilder,EditorAccess};
+use CareFile\{Access,Workspace,PageBuilder,EditorAccess};
 $store=careFileStore();$store->saveTeamMember(null,['email'=>'workspace@example.invalid','name'=>'Workspace Client','role'=>'editor','enabled'=>'1','password'=>bin2hex(random_bytes(20)),'editorPermissionsPresent'=>'1','editorPermissions'=>array_fill_keys(EditorAccess::KEYS,'1')]);
 foreach($store->accounts() as $key=>$a)if($a['username']==='workspace@example.invalid')$client=$key;
 $all=array_fill_keys(Workspace::KEYS,true);$basic=array_fill_keys(Workspace::KEYS,false);
@@ -30,4 +30,29 @@ rejects(fn()=>$store->updateBuilderLibrary(['version'=>1,'name'=>'Forbidden layo
 $changed=$before;$changed['title']='Blocked title';rejects(fn()=>Workspace::assertPage($before,$changed,$basic),'client metadata restrictions are enforced when saving');
 $changed=$before;$changed['builderDocument']['nodes'][0]['children'][1]['children']=[['id'=>'blockedlink','type'=>'element','tag'=>'a','props'=>['href'=>'/contact/'],'children'=>[['id'=>'linktext','type'=>'text','text'=>'Link']]]];rejects(fn()=>Workspace::assertPage($before,$changed,array_replace($all,['links'=>false])),'forged link changes are rejected');
 $page=$store->workspace()['pages']['vita-en-about'];rejects(fn()=>$store->updatePage($page['id'],$page['version'],[],true,$client),'publishing restrictions are enforced in storage');
+
+$switches=static fn(array $account,array $changes=[]):array=>array_map(
+    static fn(bool $on):string=>$on?'1':'0',array_replace(Access::values($account),$changes)
+);
+$version=$store->accessState()['version'];
+$store->saveAccess('owner','roles','editor','editor',$switches(['role'=>'editor'],['workspace:layouts'=>true,'media'=>false,'module:paragraph'=>false]),false,$version);
+expect(!Access::enabled($store->accessAccount($client),'media')&&!Access::enabled($store->accessAccount($client),'workspace:layouts'),
+    'existing account overrides take precedence over role defaults while new capabilities inherit the role');
+rejects(fn()=>$store->saveAccess('owner','roles','editor','editor',[],true,$version),'stale Team access writes are rejected');
+$store->saveAccess('owner','accounts',$client,'editor',[],true,$version+1);
+expect(Access::enabled($store->accessAccount($client),'workspace:layouts'),'reset replaces legacy overrides with role defaults');
+$settings=$switches($store->accessAccount($client),['media'=>true,'editor:design'=>true]);
+$store->saveAccess('owner','accounts',$client,'editor',$settings,false,$version+2);
+expect(Access::enabled($store->accessAccount($client),'media')&&!Access::modules($store->accessAccount($client))['paragraph'],
+    'account exceptions coexist with role restrictions on modules');
+$document=$import['document'];$new=$document;
+$new['nodes'][0]['children'][]=['id'=>'new-paragraph','type'=>'element','module'=>'paragraph','tag'=>'p','props'=>[],'children'=>[]];
+Access::assertModules($store->accessAccount($client),$document,$document);
+rejects(fn()=>Access::assertModules($store->accessAccount($client),$new,$document),'existing modules stay intact and new disabled modules are rejected');
+$owner=$switches($store->accessAccount('owner'),['access'=>false,'accounts'=>false,'security'=>false]);
+$store->saveAccess('owner','accounts','owner','admin',$owner,false,$version+3);
+expect(Access::enabled($store->accessAccount('owner'),'access')&&!Access::enabled($store->accessAccount('owner'),'accounts')&&!Access::enabled($store->accessAccount('owner'),'security'),
+    'the site owner can change their own permissions and retains Team access for recovery');
+expect(Access::enabled(['role'=>'author'],'editor:posts')&&!Access::enabled(['role'=>'author'],'pages')&&!Access::enabled(['role'=>'collaborator'],'editor:publish'),
+    'Authors start with article access and Collaborators save drafts');
 echo "Workspace policy checks passed.\n";

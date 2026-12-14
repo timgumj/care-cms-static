@@ -1,10 +1,12 @@
 <?php
 use CareFile\Renderer as View;
 $screenTitle = $t('Announcements','Ankündigungen');
+$active = ($_SESSION['userRole']??'')==='admin'?'plugins':'announcements';
 require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
 ?>
 <main class="file-workspace-content"><section class="cms-settings">
+<?php if ($active==='plugins') require __DIR__.'/plugin-back.php'; ?>
 <h1><?= $screenTitle ?></h1>
 <p><?= $t('Publish a notice on each language’s homepage. Choose a page section, a link, or a pop-up for the details.','Veröffentlichen Sie einen Hinweis auf der Startseite der jeweiligen Sprache. Details können als Abschnitt, Link oder Pop-up angezeigt werden.') ?></p>
 <?php if ($status==='saved'): ?><p class="notice" role="status"><?= $t('Announcement settings published.','Ankündigungen veröffentlicht.') ?></p><?php endif ?>

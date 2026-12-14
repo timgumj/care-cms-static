@@ -9,7 +9,7 @@ const server=spawn(php,['-S','127.0.0.1:8082','-t','public','public/index.php'],
  const first=await browser.newContext({viewport:{width:1440,height:1000}}),second=await browser.newContext(),page=await first.newPage();page.setDefaultTimeout(20000);
  await page.goto(origin+'/demo/');await page.getByRole('button',{name:'Enter demo',exact:true}).click();await page.waitForURL('**/manage/').catch(async e=>{console.error(page.url(),(await page.locator('body').innerText()).slice(0,1200));throw e;});
  assert.ok((await page.locator('.cms-custom-sidebar').innerText()).includes('Admin Only'));
- for(const route of ['/manage/accounts/','/manage/plugins/','/manage/connect/','/manage/settings/general/','/manage/profile/','/api/v1/schema/']){const r=await first.request.get(origin+route);assert.equal(r.status(),403,route);assert.ok((await r.text()).includes('Admin Only'));}
+ for(const route of ['/manage/accounts/','/manage/plugins/','/manage/plugins/connect/','/manage/settings/general/','/manage/profile/','/api/v1/schema/']){const r=await first.request.get(origin+route);assert.equal(r.status(),403,route);assert.ok((await r.text()).includes('Admin Only'));}
  const state=await (await first.request.get(origin+'/manage/builder/vita-en-about/state/')).json();assert.ok(state.document&&state.token);
  let changed=false;const edit=nodes=>{for(const n of nodes){if(!changed&&n.type==='text'&&n.text.trim()){n.text='Private visitor content probe';changed=true;return;}if(n.children)edit(n.children);}};edit(state.document.nodes);assert.ok(changed);
  const fields=Object.fromEntries(['title','seoTitle','description','category','featuredImage','featuredAlt','path','fields'].filter(k=>state.page[k]!==undefined).map(k=>[k,state.page[k]]));

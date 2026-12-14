@@ -5,6 +5,7 @@ use CareFile\Renderer as View;
  * @var string $view
  * @var string $language
  * @var string $screenTitle
+ * @var callable(string): bool $can
  * @var bool $picker
  * @var array<string, bool> $editingPermissions
  * @var string $status
@@ -37,14 +38,15 @@ if ($view === 'media' && !empty($picker)) $bodyClass .= ' file-media-picker';
 <?php if (in_array($view,['media','edit','connected-edit'],true)): ?><link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/media-library.css?v=20261212-media-title')) ?>"><script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/image-upload.js?v=20261119')) ?>" defer></script><?php endif ?>
 <?php if ($view==='media'): ?><script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/media-library.js?v=20261120-media')) ?>" defer></script><?php endif ?>
 <?php if ($view==='media' && !empty($picker)): ?><link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/file-editor-tools.css')) ?>"><?php endif ?>
-<?php if (in_array($view,['media','media-links'],true)): ?><link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/file-media-links.css')) ?>"><?php endif ?>
-<?php if ($view==='media'&&($_SESSION['userRole']??'')==='admin'): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-media-links.js')) ?>" defer></script><?php endif ?>
+<?php if (in_array($view,['media','media-links','audio'],true)): ?><link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/file-media-links.css')) ?>"><?php endif ?>
+<?php if ($view==='media'&&$can('mediaLinks')): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-media-links.js')) ?>" defer></script><?php endif ?>
 <?php if(in_array($view,['edit','connected-edit','entry-new'],true)):?><script type="application/json" id="care-text-definitions"><?=json_encode(\App\Service\TextDefinitions::catalog(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script><script src="<?=View::escape(\CareFile\Assets::url('/assets/text-definitions.js'))?>" defer></script><?php endif?>
 <?php if (in_array($view,['edit','connected-edit'],true)): ?>
 <link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/file-editor-tools.css?v=20261120-media')) ?>">
 <script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/file-editor-tools.js?v=20261120-media')) ?>" defer></script>
 <?php endif ?>
 <?php if ($view==='accounts'): ?><link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/users.css?v=20261120-min12')) ?>"><?php endif ?>
+<?php if (in_array($view,['accounts','consent','audio'],true)): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-admin-controls.js')) ?>" defer></script><?php endif ?>
 <?php if ($view === 'menus'): ?>
 <link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/menu-editor.css?v=13')) ?>">
 <script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/menu-editor.js?v=2')) ?>" defer></script>
@@ -68,7 +70,7 @@ if ($view === 'media' && !empty($picker)) $bodyClass .= ' file-media-picker';
 <?php if(in_array($view,['connect','starter'],true)): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-connect.js')) ?>" defer></script><?php endif ?>
 <?php if($view==='entry-new'): ?><script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/entry-create.js?v=20261120')) ?>" defer></script><?php endif ?>
 <?php if(isset($editingPermissions)&&!$editingPermissions['design']):?><style><?=($editingPermissions['posts']??false)?'.care-content-access a[href="/manage/new/"],.care-content-access a[href^="/manage/new/?kind=page"],':'.care-content-access a[href^="/manage/new/"],'?>.care-content-access form[action^="/manage/content/"],.care-content-access a[href^="/manage/quick-edit/"],.care-content-access a[href="/manage/trash/"]{display:none!important}</style><?php endif?>
-<?php if(in_array($view,['care-options','settings'],true)):?><link rel="stylesheet" href="<?=View::escape(\CareFile\Assets::url('/assets/care-settings.css'))?>"><script src="<?=View::escape(\CareFile\Assets::url('/assets/care-settings.js'))?>" defer></script><?php endif?>
+<?php if(in_array($view,['care-options','design'],true)):?><link rel="stylesheet" href="<?=View::escape(\CareFile\Assets::url('/assets/care-settings.css'))?>"><script src="<?=View::escape(\CareFile\Assets::url('/assets/care-settings.js'))?>" defer></script><?php endif?>
 </head>
 <body class="<?= $bodyClass ?>">
 <script src="<?= View::escape(\CareFile\Assets::url('/assets/cms-start.js')) ?>"></script>

@@ -45,11 +45,13 @@ require_once __DIR__.'/PublicAudio.php';
 require_once __DIR__.'/VisualPilot.php';
 
 require_once __DIR__.'/EditorAccess.php';
+require_once __DIR__.'/Access.php';
 require_once __DIR__.'/Workspace.php';
 require_once __DIR__.'/CareOptions.php';
 require_once __DIR__.'/ContentMap.php';
 
 require_once __DIR__.'/PageBuilder.php';
+require_once __DIR__.'/InquiryForm.php';
 
 require_once dirname(__DIR__,2).'/plugins/events/Plugin.php';
 require_once dirname(__DIR__,2).'/plugins/announcements/Plugin.php';

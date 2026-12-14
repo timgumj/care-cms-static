@@ -1,13 +1,14 @@
 (() => {
   const form=document.querySelector('[data-care-option-tabs]');
   if(!form)return;
-  const nav=form.querySelector('.care-options-tabs'),tabs=[...form.querySelectorAll('[data-option-tab]')],panels=[...form.querySelectorAll('[data-option-panel]')];
+  const nav=form.querySelector('.care-options-tabs, .care-admin-tabs'),tabs=[...form.querySelectorAll('[data-option-tab]')],panels=[...form.querySelectorAll('[data-option-panel]')];
+  const first=tabs[0].dataset.optionTab,storageKey=form.dataset.careOptionTabs==='design'?'care-design-panel':'care-options-panel';
   nav.setAttribute('role','tablist');
   function activate(key,focus=false){
-    if(!tabs.some(tab=>tab.dataset.optionTab===key))key='general';
+    if(!tabs.some(tab=>tab.dataset.optionTab===key))key=first;
     for(const tab of tabs){const active=tab.dataset.optionTab===key;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;if(active&&focus)tab.focus();}
     for(const panel of panels){panel.setAttribute('role','tabpanel');panel.hidden=panel.dataset.optionPanel!==key;}
-    try{sessionStorage.setItem('care-options-panel',key);}catch{}
+    try{sessionStorage.setItem(storageKey,key);}catch{}
   }
   for(const tab of tabs){
     tab.addEventListener('click',()=>activate(tab.dataset.optionTab));
@@ -19,17 +20,19 @@
       event.preventDefault();activate(tabs[next].dataset.optionTab,true);
     });
   }
-  let initial='general';try{initial=sessionStorage.getItem('care-options-panel')||initial;}catch{}
+  let initial=first;try{initial=sessionStorage.getItem(storageKey)||initial;}catch{}
   const invalid=form.querySelector('[aria-invalid=true]');if(invalid)initial=invalid.closest('[data-option-panel]')?.dataset.optionPanel||initial;
   activate(initial);
-  const maps=form.elements.maps,key=form.elements.mapsKey;
-  const syncMaps=()=>key.required=maps.checked;maps.addEventListener('change',syncMaps);syncMaps();
   for(const row of form.querySelectorAll('.care-option-social')){
     const enabled=row.querySelector('[type=checkbox]'),url=row.querySelector('[type=url]');
     const sync=()=>url.required=enabled.checked;enabled.addEventListener('change',sync);sync();
   }
   // Reveal the field before the browser tries to focus a validation error in another tab.
-  form.addEventListener('invalid',event=>{const panel=event.target.closest('[data-option-panel]');if(panel)activate(panel.dataset.optionPanel);},true);
+  form.addEventListener('invalid',event=>{
+    const panel=event.target.closest('[data-option-panel]');
+    if(panel)activate(panel.dataset.optionPanel);
+    const details=event.target.closest('details');if(details)details.open=true;
+  },true);
   for(const editor of form.querySelectorAll('.care-code-editor')){
     const area=editor.querySelector('textarea'),numbers=editor.querySelector('[data-code-lines]'),expand=editor.querySelector('[data-code-expand]');
     const sync=()=>{numbers.textContent=Array.from({length:area.value.split('\n').length},(_,i)=>i+1).join('\n');numbers.scrollTop=area.scrollTop;};

@@ -95,6 +95,7 @@ final class SitePackage
     {
         $template=self::template($page['template']);
         if(isset($site['consent']))$template['consent']=$site['consent'];
+        if (($site['plugins']['cookie-consent']['enabled'] ?? true) === false) unset($template['consent']);
         $sections=Sections::decorate($template['nodes'],$page['template'],self::values($page,$site),$page['themeHiddenSections']??[]);
         $template['nodes']=$sections['nodes'];$template['sections']=$sections['catalog'];
         $literal=static fn(string $text):array=>['type'=>'literal','text'=>$text];
@@ -154,12 +155,22 @@ final class SitePackage
         if($page['kind']==='article' && str_contains($template['bodyClass']??'','journal-single')){
             $template['nodes']=self::articleChrome($template['nodes'],$page,$articles,$site);
         }
-        if(Consent::enabled($template)){
+        if(Consent::manualBlocking($template)){
             $template['nodes']=Consent::nodes($template['nodes'],$page['locale']);
             $template['styles'][]='/theme/css/consent.css';
         }
         $template['embedFrameSources']=EmbedPolicy::fromNodes($template['nodes']);
         return $template;
+    }
+
+    public static function consentSettings(array $site): array
+    {
+        if (isset($site['consent'])) return $site['consent'];
+        foreach (array_unique(array_column($site['pages']??[],'template')) as $template) {
+            $settings = self::template($template);
+            if (Consent::enabled($settings)) return $settings['consent'];
+        }
+        return [];
     }
 
     /** Remove ornamental section circles and numbered overlines, preserving real headings and step counts. */

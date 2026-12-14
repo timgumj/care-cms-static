@@ -1,10 +1,11 @@
 <?php
 use CareFile\Renderer as View;
-$screenTitle = $t('Email','E-Mail');
+$screenTitle = $t('Support email','Support-E-Mail');
+$active = 'plugins';
 require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
 ?>
-<main class="file-workspace-content"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
+<main class="file-workspace-content"><section class="cms-settings"><?php require __DIR__.'/plugin-back.php'; ?><h1><?= $screenTitle ?></h1>
 <section class="cms-settings-panel"><h2><?= $t('Support notifications','Supportbenachrichtigungen') ?></h2>
 <?php if ($mailerConfigured && $sender && $recipient): ?>
 <p><?= $t('SMTP is configured. Delivery is checked when a support ticket or update is sent.','SMTP ist konfiguriert. Die Zustellung wird beim Senden einer Supportanfrage oder Ergänzung geprüft.') ?></p>

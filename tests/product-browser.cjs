@@ -33,7 +33,7 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   const homeCanvas=page.frameLocator('.gjs-frame');await homeCanvas.locator('h1').first().click();
   await page.locator('.pm-canvas-edit button[aria-label="Edit text"]').waitFor({state:'visible'});
   assert.equal(await page.locator('.gjs-toolbar-item__care-edit').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(226, 247, 85)','existing VITA content uses the same edit tools');
-  await page.goto(origin+'/manage/settings/sessions/');await page.locator('[name=idle_minutes]').fill('45');await page.locator('[name=password]').fill(password);await page.locator('button.submit').click();await page.waitForURL('**/sessions/?status=saved');
+  await page.goto(origin+'/manage/settings/sessions/');await page.locator('[name=idle_minutes]').fill('45');await page.locator('[name=password]').fill(password);await page.locator('main form button[type=submit]').click();await page.waitForURL('**/sessions/?status=saved');
   assert.equal(JSON.parse(fs.readFileSync(path.join(data,'session-settings.json'))).idle_minutes,45);
   await page.goto(origin+'/manage/new/?kind=page');await page.locator('[name=title]').fill('Pattern browser example');await page.locator('[name=slug]').fill('pattern-browser-example');await page.locator('[name=locale]').selectOption('en-AT');
   await page.locator('button.submit').click();await page.waitForURL(/\/manage\/edit\/[a-f0-9]+\//);
@@ -76,7 +76,7 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   await library.locator('[name=alt_text]').fill('Reusable VITA test image');
   const detailsSaved=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/manage/media/details/'));
   await library.locator('[data-media-details-form] button[type=submit]').click();assert.equal((await detailsSaved).status(),200);
-  await library.locator('[data-media-optimize] summary').click();
+  assert.equal(await library.locator('[data-media-variant]').isVisible(),true);
   await library.locator('[data-media-variant] [name=width]').fill('640');
   await library.locator('[data-media-variant] [name=ratio]').selectOption('4/3');
   const cropped=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/manage/media/variant/'));

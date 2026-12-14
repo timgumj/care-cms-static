@@ -12,10 +12,10 @@ This edition consolidates the reusable features of the Womb & Heart file-based d
 | Accounts | Existing administrator/editor boundaries, individual accounts, invitations, SMTP delivery hooks, avatars, single-use activation and authenticator/recovery-code protection. |
 | Sessions | Private JSON limits at Settings → Sign-in duration. Default inactivity 30 minutes and maximum 8 hours; administrator changes require their password. Session cookies are isolated per installation. Each person has an independent session. |
 | Announcements | One published announcement configuration per language, with links, details dialogs and optional automatic first-session display. Both template-based frontends and VITA use the same renderer. |
-| Newsletter | Optional Kit form configuration under Integrations, fields inside the page/popup, required separate newsletter checkbox, retry without losing input, and distinct received/confirmed pages. Disabled by default. |
-| Cookie consent | Reusable Iubenda configuration under Integrations, public IDs, policy URL, theme colour, English/German labels and early external-frame blocking. Existing theme-owned adapters are preserved unless the shared adapter is explicitly chosen. Disabled by default. |
+| Newsletter | Optional Kit form configuration under Plugins, fields inside the page/popup, required separate newsletter checkbox, retry without losing input, and distinct received/confirmed pages. Disabled by default. |
+| Cookie consent | Reusable Iubenda configuration under Plugins, public IDs, policy URL, theme colour, English/German labels and early external-frame blocking. Existing theme-owned adapters are preserved unless the shared adapter is explicitly chosen. Disabled by default. |
 | Images | Higher-detail upload processing up to 3,840 px within existing byte/pixel/memory limits, higher-quality large WebP variants, accurate srcset descriptors, no upscaling, original aspect ratios and existing crop/focus controls. Existing already-downscaled images must be re-uploaded from a better source to gain detail. |
-| Audio | Explicit public M4A/MP3 uploads in Media → Public audio, stable links without login, range/HEAD/206/416 streaming, quotas and inclusion in encrypted backups/hosting packages. |
+| Audio | Explicit public M4A/MP3 uploads via Media library → Manage audio, stable links without login, range/HEAD/206/416 streaming, quotas and inclusion in encrypted backups/hosting packages. |
 | SEO | Shared titles, description, canonical, social metadata and structured data; bilingual sitemap; funnel pages excluded from indexing; staging noindex remains the default. Production indexing follows the configured publication policy. |
 | Recovery | Existing encrypted backups, release rollback, media mappings, optimistic content versions and locked/atomic file writes are retained. |
 
@@ -25,13 +25,15 @@ Womb & Heart's file-based backend is the reference for shared controls, fonts an
 
 The image chooser now reuses the full library in a same-origin dialog rather than a reduced second implementation. It exposes uploads, search/filter/list views, file metadata, alternate text, downloads, crop/focal-position settings, WebP copies, replacement links and administrator deletion. Bundled starter files are protected and visibly explained; newly uploaded files remain deletable according to the existing role and usage checks. The browser check exercises pencil edits on existing VITA content and a new pattern, upload, metadata saving, cropping, image selection and deletion before verifying published output.
 
+In the media library, creating a WebP copy from an image's details leaves the original unchanged. Bulk **Optimize as WebP** requires confirmation and updates published website references; WebP, SVG and GIF files are skipped.
+
 ## Newsletter setup
 
 1. Publish signup, registration-received, email-confirmed and privacy pages for each content language. VITA already supplies examples at `/newsletter/`, `/newsletter/received/`, `/newsletter/confirmed/` and their `/en/` equivalents.
-2. Under Integrations → Newsletter enter the numeric public Kit form ID and choose the matching paths. This ID is public; do not enter a private API token.
+2. Under Plugins → Newsletter enter the numeric public Kit form ID and choose the matching paths. This ID is public; do not enter a private API token.
 3. Keep the required newsletter checkbox. An optional Kit custom field key can send its `yes` value to a field already created in Kit. The browser checkbox alone does not establish a provider-side consent audit record; review the provider's final consent configuration and wording for the actual client.
 4. Configure double opt-in in Kit. After form submission the website opens the received page; Kit's confirmation email must point to the confirmed page. The CMS does not verify a subscriber merely because someone visits that URL.
-5. A homepage popup contains the actual fields. Its title, introduction, button and newsletter-consent wording can be edited per language in the CMS. With marketing-consent gating enabled, it waits for the CMP's `care:consent` event (`detail.marketing`) or its Iubenda consent cookie. Withdrawal closes it. Cookie consent never ticks the separate newsletter checkbox. Configure the client's Iubenda IDs under Integrations → Cookie consent before enabling a gated popup. VITA contains no client IDs.
+5. A homepage popup contains the actual fields. Its title, introduction, button and newsletter-consent wording can be edited per language in the CMS. With marketing-consent gating enabled, it waits for the CMP's `care:consent` event (`detail.marketing`) or its Iubenda consent cookie. Withdrawal closes it. Cookie consent never ticks the separate newsletter checkbox. Configure the client's Iubenda IDs under Plugins → Cookie consent before enabling a gated popup. VITA contains no client IDs.
 
 For another frontend, keep its design and place a `div.care-newsletter-form` on the selected signup page. The form styling inherits theme colours. The core contains no client copy, domain or form ID. Only the enabled signup/popup pages receive the Kit connection permission in CSP. Tests mock Kit; they never subscribe a real person or send a marketing email.
 
@@ -45,7 +47,7 @@ Booking delegates to a configured HTTPS provider (for example a practice's booki
 
 ## Public audio and storage
 
-The public-audio screen requires explicit confirmation that the file may be shared publicly. Files stay physically outside the document root; the public streaming route exposes only validated audio filenames. A stable link and `noindex` do not make a file confidential. Private attachments remain separate.
+The media library toolbar links to Manage audio and, where permitted, Manage image replacements. The public-audio screen requires explicit confirmation that the file may be shared publicly. Files stay physically outside the document root; the public streaming route exposes only validated audio filenames. A stable link and `noindex` do not make a file confidential. Private attachments remain separate.
 
 The application accepts M4A/MP3 up to 64 MB, subject to the PHP host's upload and post limits and the site's storage quota. Set suitable hosting limits before uploading long recordings. Audio survives packaging and encrypted backups. No real client recording is distributed with the product.
 

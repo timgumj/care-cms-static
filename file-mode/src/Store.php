@@ -198,13 +198,15 @@ final class Store
         return $this->locked(function () use ($id,$version,$input,$publish,$author) {
             $site = $this->workspace();
             $page = $site['pages'][$id] ?? throw new \OutOfBoundsException('Page not found.');
+            $account = $this->accessAccount($author);
+            if (!Access::enabled($account,Access::contentFeature($page))) throw new \InvalidArgumentException('This content type is locked.');
             Plugins::requirePage($site,$page);
             if (isset($page['trashedAt'])) throw new Conflict('Restore this item from Trash before editing it.');
             if ($page['version'] !== $version) throw new Conflict('This draft was saved in another session. Reopen it before making further changes.');
             if (in_array($page['kind'],['booking','archive'],true)) throw new \InvalidArgumentException('Edit bookings in the booking settings.');
             $previous = $page;
             $page = $this->applyValues($page, $input);
-            $caps=EditorAccess::resolve($this->accounts()[$author]??throw new \InvalidArgumentException('Unknown editing account.'));
+            $caps=EditorAccess::resolve($account);
             if($page['path']!==$previous['path']){
                 foreach($site['pages'] as $otherId=>$other)if($otherId!==$id&&$other['path']===$page['path'])throw new Conflict('Another page already uses this address.');
                 $livePages=$this->published()['pages'];foreach($livePages as $otherId=>$other)if($otherId!==$id&&$other['path']===$page['path'])throw new Conflict('Another published page uses this address.');
@@ -234,9 +236,10 @@ final class Store
             if ($page['kind']==='article' && ($publish || array_key_exists('fields',$input))) {
                 $page['fields'] = Fields::clean($site,$page['category']??SiteOptions::defaults($site)['default_category'],array_key_exists('fields',$input)?$input['fields']:[],$page['fields']??[],$publish);
             }
-            if($publish&&!(Workspace::rules($this->accounts()[$author])['publishing']??true))throw new \InvalidArgumentException('Publishing is locked for this account.');
+            if($publish&&!Access::enabled($account,'workspace:publishing'))throw new \InvalidArgumentException('Publishing is locked for this account.');
             EditorAccess::assertPage($previous,$page,$caps,$publish);
-            Workspace::assertPage($previous,$page,Workspace::rules($this->accounts()[$author]));
+            Workspace::assertPage($previous,$page,Workspace::rules($account));
+            if(isset($input['builderDocument'])) Access::assertModules($account,$page['builderDocument'],$previous['builderDocument']??PageBuilder::load($previous,$site)['document']);
             $page['version']++;
             $page['updatedAt'] = gmdate('c');
             $site['pages'][$id] = $page;
@@ -275,18 +278,21 @@ final class Store
     public function serverDraft(string $id,string $author,?array $input): void
     {
         $this->locked(function()use($id,$author,$input) {
+            $account = $this->accessAccount($author);
+            $site = $this->workspace();
+            $page = $site['pages'][$id]??throw new \OutOfBoundsException('Page not found.');
+            if (!Access::enabled($account,Access::contentFeature($page)) || !Access::enabled($account,'workspace:history')) throw new \InvalidArgumentException('Editing history is locked.');
             $history = $this->editorHistory($id);
             if ($input===null) unset($history['drafts'][$author]);
             else {
-                $page = $this->workspace()['pages'][$id]??throw new \OutOfBoundsException('Page not found.');
                 if (isset($page['trashedAt']) || ($input['version']??null)!==$page['version']) throw new Conflict('The page changed in another session.');
                 $data = $input['data']??null;
                 if (!is_array($data)) throw new \InvalidArgumentException('Invalid draft.');
                 $saved = $this->applyValues($page,$data);
-                EditorAccess::assertPage($page,$saved,EditorAccess::resolve($this->accounts()[$author]??throw new \InvalidArgumentException('Unknown editing account.')));
                 if ($page['kind']==='article' && isset($data['category'])) $saved['category']=self::field($data,'category',60);
-                EditorAccess::assertPage($page,$saved,EditorAccess::resolve($this->accounts()[$author]));
-                Workspace::assertPage($page,$saved,Workspace::rules($this->accounts()[$author]));
+                EditorAccess::assertPage($page,$saved,EditorAccess::resolve($account));
+                Workspace::assertPage($page,$saved,Workspace::rules($account));
+                if(isset($data['builderDocument'])) Access::assertModules($account,$saved['builderDocument'],$page['builderDocument']??PageBuilder::load($page,$site)['document']);
                 $history['drafts'][$author] = ['version'=>$page['version'],'data'=>$saved];
             }
             $this->write($this->root.'/editor-history/'.$id.'.json',$history);
@@ -351,7 +357,7 @@ final class Store
         return trim(substr(preg_replace('/[^a-z0-9]+/','-',strtolower($text)),0,100),'-');
     }
 
-    public function createEntry(array $input): string
+    public function createEntry(array $input,string $actor='owner'): string
     {
         $title = self::field($input,'title',255,true);
         $slug = strtolower(self::field($input,'slug',100));
@@ -367,10 +373,15 @@ final class Store
         if (!self::isPagePath($path)) throw new \InvalidArgumentException('That URL is reserved.');
 
         $templateId=isset($input['template'])?self::field($input,'template',100):'';
-        return $this->locked(function () use ($title,$locale,$kind,$path,$templateId,$input,$slug) {
+        return $this->locked(function () use ($title,$locale,$kind,$path,$templateId,$input,$slug,$actor) {
             $site = $this->workspace();
             if(isset($input['category'])&&!isset(SiteOptions::defaults($site)['categories'][$input['category']]))throw new \InvalidArgumentException('Choose an existing category.');
             $newCategory=($kind==='article'&&isset($input['category'])&&isset(SiteOptions::defaults($site)['categories'][$input['category']]))?$input['category']:SiteOptions::defaults($site)['default_category'];
+            $account = $this->accessAccount($actor);
+            $article = $kind==='article';
+            $feature = $article ? (str_starts_with($newCategory,'event-')?'events':'articles') : 'pages';
+            $designer = Access::enabled($account,'editor:design');
+            if (!Access::canCreate($account,$site,$feature)) throw new \InvalidArgumentException('Creating this content type is locked.');
             if($kind==='article'&&str_starts_with($newCategory,'event-')){
                 if(!Plugins::enabled($site,'events'))throw new \InvalidArgumentException('Activate the Events plugin first.');
                 $path=($locale==='en-AT'&&count(SiteOptions::languages($site))>1?'/en':'').'/events/'.$slug.'/';
@@ -382,8 +393,11 @@ final class Store
             if (isset($site['aliases'][$path])) throw new Conflict('That URL is reserved for a redirect.');
             $patternId=self::field($input,'builderPattern',100);$pattern=null;
             if($patternId!==''){
+                if (!Access::enabled($account,'workspace:layouts')) throw new \InvalidArgumentException('Reusable layouts are locked.');
                 $pattern=$site['builderLibrary'][$patternId]??throw new \InvalidArgumentException('Layout no longer exists.');
                 if($pattern['kind']!==($kind==='article'?'post':'page'))throw new \InvalidArgumentException('Choose a layout for this content type.');
+                if (!$designer) PageBuilder::validateAuthorDocument($pattern['document'],$pattern['sources']);
+                Access::assertModules($account,$pattern['document']);
                 if(!empty($pattern['themeTemplate']))$templateId=$pattern['themeTemplate'];
             }
             $id = bin2hex(random_bytes(12));
@@ -405,6 +419,7 @@ final class Store
                 if($templateId==='')throw new \InvalidArgumentException('Choose a page template.');
                 $template=SitePackage::template($templateId);
                 if($template['kind']!==$kind)throw new \InvalidArgumentException('Choose a template for this content type.');
+                if (!$designer&&!empty($template['reviewOnly'])) throw new \InvalidArgumentException('Choose an approved article layout.');
                 $site['pages'][$id]['template']=$templateId;
                 $site['pages'][$id]['themeFields']=array_map(static fn($f)=>$f['value'],$template['fields']);
                 if($template['titleField'])$site['pages'][$id]['themeFields'][$template['titleField']]=Renderer::escape($title);
@@ -426,8 +441,10 @@ final class Store
     public function updateBuilderLibrary(array $input,string $author): array
     {
         return $this->locked(function()use($input,$author){
-            $caps=EditorAccess::resolve($this->accounts()[$author]??throw new \InvalidArgumentException('Unknown account.'));
-            if(!$caps['design']||!Workspace::rules($this->accounts()[$author])['layouts'])throw new \InvalidArgumentException('Pattern editing requires layout access.');
+            $account=$this->accessAccount($author);
+            $caps=EditorAccess::resolve($account);
+            $caps['publish']=$caps['publish']&&Access::enabled($account,'workspace:publishing');
+            if(!$caps['design']||!Access::enabled($account,'workspace:layouts'))throw new \InvalidArgumentException('Pattern editing requires layout access.');
             $site=$this->workspace();$version=$site['builderLibraryVersion']??1;
             if(($input['version']??null)!==$version)throw new Conflict('Patterns changed in another session. Reload before saving.');
             $operation=$input['operation']??'save';$id=self::field($input,'id',100);
@@ -451,8 +468,12 @@ final class Store
                 if(count($site['builderLibrary']??[])>=PageBuilder::catalog()['limits']['patterns']&&!isset($site['builderLibrary'][$id]))throw new \InvalidArgumentException('The pattern library is full.');
                 $name=self::field($input,'name',100,true);$document=$input['document']??null;if(!is_array($document))throw new \InvalidArgumentException('Missing pattern modules.');
                 $sources=PageBuilder::sources([],$site);$pageId=self::field($input,'pageId',100);
-                if($pageId!==''&&isset($site['pages'][$pageId]))$sources+=PageBuilder::load($site['pages'][$pageId],$site)['sources'];
+                if($pageId!==''&&isset($site['pages'][$pageId])){
+                    if (!Access::enabled($account,Access::contentFeature($site['pages'][$pageId]))) throw new \InvalidArgumentException('This content type is locked.');
+                    $sources+=PageBuilder::load($site['pages'][$pageId],$site)['sources'];
+                }
                 PageBuilder::validate($document,$sources,$kind==='template',array_keys((new FileMedia($this,dirname(__DIR__,2).'/public'))->files(false)));
+                Access::assertModules($account,$document,$site['builderLibrary'][$id]['document']??[]);
                 $site['builderLibrary'][$id]=['id'=>$id,'name'=>$name,'kind'=>$kind,'document'=>$document,'sources'=>PageBuilder::usedSources($document,$sources),'updatedAt'=>gmdate('c')];
                 if(in_array($kind,['page','post'],true)&&$pageId!==''&&isset($site['pages'][$pageId]['template']))$site['builderLibrary'][$id]['themeTemplate']=$site['pages'][$pageId]['template'];
                 $live=null;if(($input['publish']??false)===true){if($kind!=='template'||!$caps['publish'])throw new \InvalidArgumentException('Only shared blog templates can be published here.');$live=$this->published();$live['builderLibrary'][$id]=$site['builderLibrary'][$id];}
@@ -527,11 +548,15 @@ final class Store
         $this->locked(fn()=>$this->activate($this->build($this->published())));
     }
 
-    public function setPublication(string $id,bool $published): void
+    public function setPublication(string $id,bool $published,string $actor='owner'): void
     {
-        $this->locked(function () use ($id,$published) {
+        $this->locked(function () use ($id,$published,$actor) {
             $page = $this->workspace()['pages'][$id]??null;
             if (!$page || isset($page['trashedAt']) || in_array($page['path'],['/','/en/'],true)) throw new \InvalidArgumentException('This publication cannot be changed here.');
+            $account = $this->accessAccount($actor);
+            foreach ([Access::contentFeature($page),'publishFromList','editor:publish','workspace:publishing'] as $feature) {
+                if (!Access::enabled($account,$feature)) throw new \InvalidArgumentException('Publishing is locked for this account.');
+            }
             if($published)Plugins::requirePage($this->workspace(),$page);
             $live = $this->published();
             if ($published && !isset($live['pages'][$id])) {
@@ -634,11 +659,12 @@ final class Store
             if(array_diff(array_keys($input),['version','document','publish','enabled'])||!is_int($input['version']??null)||!is_bool($input['publish']??null)||!is_array($input['document']??null)||isset($input['enabled'])&&!is_bool($input['enabled']))throw new \InvalidArgumentException('Provide layout version, document and publish.');
             $site=$this->workspace();$base=SiteLayout::load($site,$locale,$slot);
             if($base['version']!==$input['version'])throw new Conflict('The global layout changed. Read it again before saving.');
-            $account=$this->accounts()[$author]??throw new \InvalidArgumentException('Unknown editing account.');$caps=EditorAccess::resolve($account);
-            if(!$caps['design']||!$caps['shared']||($input['publish']&&!$caps['publish']))throw new \InvalidArgumentException('Global layout editing is locked for this account.');
+            $account=$this->accessAccount($author);$caps=EditorAccess::resolve($account);
+            if(!$caps['design']||!$caps['shared']||!Access::enabled($account,'workspace:globalStyles')||($input['publish']&&!$caps['publish']))throw new \InvalidArgumentException('Global layout editing is locked for this account.');
             if($input['publish']&&!(Workspace::rules($account)['publishing']??true))throw new \InvalidArgumentException('Publishing is locked for this account.');
             $sources=PageBuilder::sources($base['sources'],$site);
             PageBuilder::validate($input['document'],$sources,false,array_keys((new FileMedia($this,dirname(__DIR__,2).'/public'))->files(false)));
+            Access::assertModules($account,$input['document'],$base['document']);
             if(count($input['document']['nodes'])!==1||($input['document']['nodes'][0]['tag']??'')!==$slot)throw new \InvalidArgumentException('A global layout needs one matching header or footer root.');
             $before=SiteLayout::page($site,$locale,$slot);$after=$before;$after['builderDocument']=$input['document'];
             Workspace::assertPage($before,$after,Workspace::rules($account));
@@ -653,10 +679,20 @@ final class Store
     /** Versioned activation migrations update live configuration without publishing dirty drafts. */
     public function setPlugins(array $enabled,int $version): void
     {
-        $this->locked(function()use($enabled,$version){
+        $this->updatePlugins($version, static fn(array $site): array => Plugins::configure($site,$enabled));
+    }
+
+    public function setPlugin(string $id, bool $enabled, int $version): void
+    {
+        $this->updatePlugins($version, static fn(array $site): array => Plugins::set($site,$id,$enabled));
+    }
+
+    private function updatePlugins(int $version, callable $update): void
+    {
+        $this->locked(function()use($update,$version){
             $site=$this->workspace();if($site['configVersion']!==$version)throw new Conflict('Plugin settings changed. Reload this screen.');
-            $site=Plugins::configure($site,$enabled);$site['configVersion']++;
-            $live=Plugins::configure($this->published(),$enabled);$live['configVersion']=$site['configVersion'];
+            $site=$update($site);$site['configVersion']++;
+            $live=$update($this->published());$live['configVersion']=$site['configVersion'];
             $release=$this->build($live);$this->write($this->root.'/workspace.json',$site);$this->activate($release);
         });
     }
@@ -692,13 +728,18 @@ final class Store
         return is_file($file) ? $this->read($file) : [];
     }
 
-    /** Stores a visitor inquiry about one published article; the article is resolved here, never trusted from the form. */
+    /** Resolve the submission's source from the published site before adding it to the private inbox. */
     public function addInquiry(array $input): array
     {
         return $this->locked(function () use ($input) {
             $site = $this->published();
-            $post = $site['pages'][self::field($input,'post',40,true)] ?? null;
-            if (!$post || $post['kind']!=='article' || isset($post['trashedAt']) || !($post['wasPublished']??false)) throw new \InvalidArgumentException('This post is not available.');
+            if (!Plugins::enabled($site,'forms')) throw new \InvalidArgumentException('This form is not available.');
+            $contact = array_key_exists('page', $input);
+            $post = $site['pages'][self::field($input, $contact ? 'page' : 'post', 80, true)] ?? null;
+            if (!$post || isset($post['trashedAt']) || empty($post['wasPublished']) || !Plugins::visible($site, $post)
+                || ($contact ? ($post['kind'] !== 'page' || empty($post['contactForm'])) : $post['kind'] !== 'article')) {
+                throw new \InvalidArgumentException($contact ? 'This contact form is not available.' : 'This post is not available.');
+            }
             $email = self::field($input,'email',254,true);
             if (!filter_var($email,FILTER_VALIDATE_EMAIL)) throw new \InvalidArgumentException('Enter a valid email address.');
             $items = $this->inquiries();
@@ -706,7 +747,7 @@ final class Store
             $id = bin2hex(random_bytes(12));
             $items[$id] = ['id'=>$id,'createdAt'=>gmdate('c'),'name'=>self::field($input,'name',120,true),'email'=>$email,'phone'=>self::field($input,'phone',40),
                 'message'=>self::field($input,'message',4000,true),'postId'=>$post['id'],'postTitle'=>$post['title'],'postPath'=>$post['path'],
-                'category'=>$post['category']??'','fields'=>$post['fields']??[],'read'=>false];
+                'category'=>$post['category']??'','fields'=>$post['fields']??[],'read'=>false,'contact'=>$contact];
             $this->write($this->root.'/inquiries.json',$items);
             return $items[$id];
         });
@@ -842,6 +883,7 @@ final class Store
     public function export(string $target, string $assets): void
     {
         $release = $this->current();
+        $site = $this->published($release);
         if (file_exists($target)) throw new Conflict('Choose a new export filename.');
         $zip = new \ZipArchive();
         if ($zip->open($target,\ZipArchive::CREATE|\ZipArchive::EXCL)!==true) throw new \RuntimeException('Cannot create export.');
@@ -865,7 +907,7 @@ final class Store
             $source = $this->root.'/uploads/'.$name;
             if (is_file($source) && !$zip->addFile($source,'assets/uploads/'.$name)) throw new \RuntimeException('Cannot add published media.');
         }
-        foreach($this->published($release)['faviconSet']??[] as $url){
+        foreach($site['faviconSet']??[] as $url){
             if(!preg_match('~^/assets/icons/([a-f0-9]{32}(?:-(?:16|32|48|96|180|512)\.png|\.ico))$~D',$url,$match))continue;
             $file=$this->root.'/icons/'.$match[1];
             if(!is_file($file)||!$zip->addFile($file,ltrim($url,'/')))throw new \RuntimeException('Cannot add the website icon.');
@@ -873,11 +915,12 @@ final class Store
         }
         if (!$zip->addFile(dirname(__DIR__).'/public/file-site.css','assets/file-site.css')) throw new \RuntimeException('Cannot add the site stylesheet.');
         if (!$zip->addFile(dirname(__DIR__).'/public/file-announcements.js','assets/file-announcements.js')) throw new \RuntimeException('Cannot add the announcement script.');
-        $redirects = '';
-        foreach ($this->published($release)['aliases'] as $from=>$to) {
+        if (!$zip->addFromString('404.html',$this->renderer->notFound($site,'/404/'))) throw new \RuntimeException('Cannot add the 404 page.');
+        $redirects = "ErrorDocument 404 /404.html\n";
+        foreach ($site['aliases'] as $from=>$to) {
             $redirects .= 'RedirectMatch 301 ^'.preg_quote($from,'~').'$ '.$to."\n";
         }
-        if ($redirects!=='' && !$zip->addFromString('.htaccess',$redirects)) throw new \RuntimeException('Cannot add redirects.');
+        if (!$zip->addFromString('.htaccess',$redirects)) throw new \RuntimeException('Cannot add the Apache routing configuration.');
         if (!$zip->close()) throw new \RuntimeException('Cannot finish export.');
     }
 
@@ -895,6 +938,64 @@ final class Store
     {
         $file = $this->root.'/team.json';
         return ['owner'=>$this->account()+['role'=>'admin','enabled'=>true,'name'=>'','email'=>'']] + (is_file($file)?$this->read($file):[]);
+    }
+
+    public function accessState(): array
+    {
+        $file = $this->root.'/access.json';
+        return (is_file($file)?$this->read($file):[])+['version'=>1,'roles'=>[],'accounts'=>[]];
+    }
+
+    public function accessAccount(string $id): array
+    {
+        $account = $this->accounts()[$id]??throw new \OutOfBoundsException('Account not found.');
+        $settings = $this->accessState();
+        $overrides = $settings['accounts'][$id]??Access::overrides($account);
+        unset($account['editorPermissions'],$account['workspaceRules']);
+        $account['accessPolicy'] = $overrides+($settings['roles'][$account['role']]??[]);
+        $account['accessOwner'] = $id==='owner';
+        return $account;
+    }
+
+    public function saveAccess(string $actor,string $scope,string $target,string $role,array $input,bool $reset,int $version): void
+    {
+        $this->locked(function () use ($actor,$scope,$target,$role,$input,$reset,$version) {
+            $manager = $this->accessAccount($actor);
+            if (!Access::canEditAccess($manager,$role)) throw new \InvalidArgumentException('Your account cannot change access for this role.');
+            if (!isset(Access::ROLES[$role])||!in_array($scope,['roles','accounts'],true)) throw new \InvalidArgumentException('Choose a role or account.');
+            $state = $this->accessState();
+            if ($state['version']!==$version) throw new Conflict('Team access changed in another session. Reload the page.');
+            if ($scope==='roles') $target = $role;
+            elseif (($this->accounts()[$target]['role']??null)!==$role) throw new Conflict('This account or its role changed. Reload the page.');
+
+            $inherited = $scope==='accounts'?($state['roles'][$role]??[]):[];
+            $baseline = Access::values(['role'=>$role,'accessOwner'=>$scope==='accounts'&&$target==='owner','accessPolicy'=>$inherited]);
+            $changes = [];
+            $before = $scope==='accounts'?$this->accessAccount($target):['role'=>$role,'accessPolicy'=>$state['roles'][$role]??[]];
+            if (!$reset) {
+                if (array_diff_key($input,$baseline)||array_diff_key($baseline,$input)) throw new \InvalidArgumentException('Submit the permission switches shown on this page.');
+                foreach (['trashContent','restoreContent','publishFromList'] as $key) {
+                    if (!array_key_exists($key,$inherited)) $baseline[$key]=$input['editor:design']==='1';
+                }
+                foreach ($baseline as $key=>$default) {
+                    if (!in_array($input[$key],['0','1'],true)) throw new \InvalidArgumentException('Invalid permission switch.');
+                    $value = $input[$key]==='1';
+                    if ($scope==='accounts'&&$target==='owner'&&in_array($key,Access::PROTECTED,true)) continue;
+                    if ($value!==$default) $changes[$key]=$value;
+                }
+            }
+            if ($actor!=='owner') {
+                $after=['role'=>$role,'accessPolicy'=>$changes+($scope==='accounts'?($state['roles'][$role]??[]):[])];
+                foreach (Access::values($after) as $key=>$enabled) {
+                    if ($enabled&&!Access::enabled($before,$key)&&!Access::enabled($manager,$key)) {
+                        throw new \InvalidArgumentException('You can only grant permissions you have.');
+                    }
+                }
+            }
+            $state[$scope][$target]=$changes;
+            $state['version']++;
+            $this->write($this->root.'/access.json',$state);
+        });
     }
 
     public function profile(string $id): array
@@ -933,11 +1034,17 @@ final class Store
         $rules=Workspace::input($input);
         return $this->locked(function()use($actor,$id,$rules,$version){
             $accounts=$this->accounts();
-            if(($accounts[$actor]['role']??'')!=='admin')throw new \InvalidArgumentException('Only administrators can change client access.');
-            if($id==='owner'||($accounts[$id]['role']??'')!=='editor')throw new \InvalidArgumentException('Choose an existing editor account.');
+            if(!Access::canEditAccess($this->accessAccount($actor),$accounts[$id]['role']??''))throw new \InvalidArgumentException('Only administrators can change client access.');
+            if(!in_array($accounts[$id]['role']??'',['editor','author','collaborator'],true))throw new \InvalidArgumentException('Choose an existing client account.');
             $current=$accounts[$id]['workspaceVersion']??1;
             if($current!==$version)throw new Conflict('Client access changed in another session. Reopen Workspace.');
             $accounts[$id]['workspaceRules']=$rules;$accounts[$id]['workspaceVersion']=$current+1;unset($accounts['owner']);
+            $state=$this->accessState();
+            if (isset($state['accounts'][$id])) {
+                foreach ($rules as $key=>$value) $state['accounts'][$id]['workspace:'.$key]=$value;
+            }
+            $state['version']++;
+            $this->write($this->root.'/access.json',$state);
             $this->write($this->root.'/team.json',$accounts);return ['rules'=>$rules,'version'=>$current+1];
         });
     }
@@ -952,32 +1059,44 @@ final class Store
         });
     }
 
-    public function saveTeamMember(?string $id, array $input,bool $invite=false): ?array
+    public function saveTeamMember(?string $id, array $input,bool $invite=false,string $actor='owner'): ?array
     {
         $name = self::field($input,'name',120);
-        $email = strtolower(self::field($input,'email',254,true));
-        $role = self::field($input,'role',10,true);
+        $email = strtolower(self::field($input,'email',254));
+        $role = self::field($input,'role',20,true);
         $editorPermissions=isset($input['editorPermissionsPresent'])?EditorAccess::input($input['editorPermissions']??[]):null;
         $password = $input['password'] ?? '';
         $enabled = $invite || ($input['enabled']??'')==='1';
-        if (!filter_var($email,FILTER_VALIDATE_EMAIL) || !in_array($role,['admin','editor'],true)) {
+        if (($id===null&&!filter_var($email,FILTER_VALIDATE_EMAIL)) || !isset(Access::ROLES[$role])) {
             throw new \InvalidArgumentException('Enter a valid email and team role.');
         }
         if (!$invite && (!is_string($password) || (($id===null || $password!=='') && (strlen($password)<12 || strlen($password)>72 || str_contains($password,"\0"))))) {
             throw new \InvalidArgumentException('Use a password between 12 and 72 bytes.');
         }
-        return $this->locked(function () use ($id,$name,$email,$role,$password,$enabled,$invite,$editorPermissions) {
+        return $this->locked(function () use ($id,$name,$email,$role,$password,$enabled,$invite,$editorPermissions,$actor) {
             $users = $this->accounts();
             if ($id==='owner' || ($id!==null && !isset($users[$id]))) throw new \OutOfBoundsException('Team account not found.');
+            $manager = $this->accessAccount($actor);
+            $target = $id!==null?$this->accessAccount($id):['role'=>$role,'accessPolicy'=>$this->accessState()['roles'][$role]??[]];
+            if (!Access::canManageAccount($manager,$target)) throw new \InvalidArgumentException('You cannot manage this account.');
+            if ($target['role']!==$role) {
+                $state = $this->accessState();
+                $target['role'] = $role;
+                $target['accessPolicy'] = ($state['accounts'][$id]??Access::overrides($users[$id]))+($state['roles'][$role]??[]);
+                if (!Access::canManageAccount($manager,$target)) throw new \InvalidArgumentException('You cannot assign this role to the account.');
+            }
+            if ($editorPermissions!==null&&!Access::canEditAccess($manager,$role)) throw new \InvalidArgumentException('You cannot change editing permissions.');
+            if ($id!==null) $email = $users[$id]['email'];
+            $login = $id!==null?$users[$id]['username']:$email;
             foreach ($users as $key=>$user) {
-                if ($key!==$id && strcasecmp($user['username'],$email)===0) throw new Conflict('An account already uses this email.');
+                if ($key!==$id && strcasecmp($user['username'],$login)===0) throw new Conflict('An account already uses this email.');
             }
             unset($users['owner']);
             $key = $id??bin2hex(random_bytes(12));
             $invitation = null;
             $hasher = new \Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher();
             $hash = $invite ? $hasher->hash(bin2hex(random_bytes(32))) : ($password!==''?$hasher->hash($password):$users[$id]['hash']);
-            $users[$key] = ['name'=>$name,'email'=>$email,'username'=>$email,'hash'=>$hash,'enabled'=>$enabled,'role'=>$role]+($users[$key]??[]);
+            $users[$key] = ['name'=>$name,'email'=>$email,'username'=>$login,'hash'=>$hash,'enabled'=>$enabled,'role'=>$role]+($users[$key]??[]);
             if($editorPermissions!==null)$users[$key]['editorPermissions']=$editorPermissions;
             if ($invite) {
                 $invitation = bin2hex(random_bytes(32));
@@ -987,6 +1106,27 @@ final class Store
             } elseif ($password!=='') unset($users[$key]['inviteHash'],$users[$key]['inviteExpires']);
             $this->write($this->root.'/team.json',$users);
             return $invitation===null?null:[$key,$invitation];
+        });
+    }
+
+    public function renameProfile(string $target, string $actor, array $input): void
+    {
+        $name = self::field($input,'name',120);
+        $this->locked(function () use ($target,$actor,$name) {
+            if ($actor!==$target&&!Access::canManageAccount($this->accessAccount($actor),$this->accessAccount($target))) {
+                throw new \InvalidArgumentException('You cannot manage this account.');
+            }
+            if ($target==='owner') {
+                $account = $this->account();
+                $account['name'] = $name;
+                $this->write($this->root.'/account.json',$account);
+                return;
+            }
+            $users = $this->accounts();
+            if (!isset($users[$target])) throw new \OutOfBoundsException('Team account not found.');
+            unset($users['owner']);
+            $users[$target]['name'] = $name;
+            $this->write($this->root.'/team.json',$users);
         });
     }
 

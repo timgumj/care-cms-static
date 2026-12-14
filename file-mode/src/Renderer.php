@@ -100,7 +100,7 @@ final class Renderer
             }
         }
         $body = match ($page['kind']) {
-            'booking' => $this->booking(($site['bookingVisible']??true)?$site['bookingUrl']:'', $english),
+            'booking' => $this->booking(Plugins::enabled($site,'booking')?($site['bookingUrl']??''):'', $english),
             'archive' => $this->archive($site,$page['locale'],$page['archiveNumber']??1,$page['archiveCategory']??''),
             'article' => $this->article($site,$page),
             default => $page['content'],
@@ -110,6 +110,11 @@ final class Renderer
             if(!empty($page['eventArchive']))$body=\CarePlugin\Events\Plugin::listing($page,$site);
             elseif(Plugins::isEvent($page))$body='<main id="main" class="care-events">'.\CarePlugin\Events\Plugin::detail($page,$site).'</main>';
             if(Plugins::isEvent($page)||!empty($page['eventArchive']))$sheets.='<link rel="stylesheet" href="'.Assets::url('/assets/care-events.css').'"><script src="'.Assets::url('/assets/care-events.js').'" defer></script>';
+        }
+        if (!$preview && $page['kind'] === 'page' && !empty($page['contactForm']) && Plugins::enabled($site,'forms') && !PublicDemo::enabled()) {
+            $form = '<section class="vh-wrap care-contact-form">'.InquiryForm::markup($page['id'], $page['locale'], true).'</section>';
+            $mainEnd = strripos($body, '</main>');
+            $body = $mainEnd === false ? $body.$form : substr_replace($body, $form, $mainEnd, 0);
         }
         $alternateLabel = $english ? 'DE' : 'EN';
         $practice = self::escape(($site['headerNames'][$lang] ?? '') ?: $site['name']);
@@ -126,8 +131,8 @@ final class Renderer
             .'<svg class="pack-icon" width="34" height="34" aria-hidden="true"><use href="/assets/admin-icons.svg#menu"></use></svg></summary>'
             .'<div class="vita-menu-drawer">'.$menu.'</div></details></nav></div></header></div>';
         $header=SiteLayout::markup($site,$page['locale'],'header')??$header;
-        $consent=['consent'=>$site['consent']??[]];
-        if(Consent::enabled($consent))$body=Consent::markup($body,$page['locale']);
+        $consent=['consent'=>Plugins::enabled($site,'cookie-consent')?($site['consent']??[]):[]];
+        if(Consent::manualBlocking($consent))$body=Consent::markup($body,$page['locale']);
         $footer = str_replace(['[care:site-name]','[care:certifications]'],[self::escape($site['name']),''],$site['sharedFooters'][$lang] ?? $page['footer']);
         $footer=SiteLayout::markup($site,$page['locale'],'footer')??$footer;
         if(!empty($page['globalLayout'])){$header='';$footer='';$notice='';}
@@ -138,6 +143,20 @@ final class Renderer
             .$seo['head'].((isset($page['builderDocument'])||($page['kind']==='article'&&(!empty($site['builderArticleTemplate'])||array_filter($site['categoryMeta']??[],static fn($m)=>!empty($m['template'])))))?'<script src="'.Assets::url('/assets/builder-motion.js').'" defer></script>':'').'<style data-care-shared-design>'.PageBuilder::designCss($site).'</style>'.($preview?'':Consent::head($consent,$page['locale'],$site['origin'])).Newsletter::head($site,$page,$preview).$alternates.$sheets.'<script src="'.Assets::url('/assets/vita/cms.js').'" defer></script>'.($notice!==''?'<link rel="stylesheet" href="/assets/announcements.css"><script src="/assets/file-announcements.js" defer></script>':'')
             .'</head><body class="pack-vita care-pack-vita'.($page['path']===$home?' is-home':'').'">'
             .$header.$notice.$this->contentLinks($body,$english).$this->contentLinks($footer,$english).(!$preview&&Store::starterOf($site)==='vita'?$this->shortcuts($english):'').'</body></html>',$site,$preview);
+    }
+
+    public function notFound(array $site, string $path): string
+    {
+        $language = SiteOptions::homeLanguage($site, preg_match('~^/en(?:/|$)~D',$path) ? '/en/' : '/');
+        $english = $language === 'en';
+        $home = $english && in_array('/en/', array_column($site['pages'],'path'), true) ? '/en/' : '/';
+        $title = $english ? 'Page not found' : 'Seite nicht gefunden';
+        $description = $english ? 'This page may have moved or been removed.' : 'Diese Seite wurde möglicherweise verschoben oder entfernt.';
+        $link = $english ? 'Go to homepage' : 'Zur Startseite';
+        $body = '<main id="main" class="vh-wrap care-not-found"><p class="care-not-found-code">404</p><h1>'.self::escape($title).'</h1><p>'.self::escape($description).'</p>'
+            .'<a class="vh-button" href="'.$home.'">'.self::escape($link).'</a></main>';
+        return $this->page(['id'=>'care-404','kind'=>'page','path'=>'/404/','locale'=>$language.'-AT','title'=>$title,'seoTitle'=>'',
+            'description'=>$description,'content'=>$body,'footer'=>'','seoIndexable'=>false],$site);
     }
 
     private function shortcuts(bool $english): string

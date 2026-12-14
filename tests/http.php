@@ -19,17 +19,37 @@ final class Browser {
 try {
  for($i=0;$i<50;$i++){if(@fsockopen('127.0.0.1',8088,$error,$message,.1))break;usleep(100000);}
  $anonymous=new Browser();expect($anonymous->request('/')['status']===200,'public static homepage responds');expect($anonymous->request('/manage/accounts/')['status']===303,'anonymous account access blocked');expect($anonymous->request('/manage/login/','POST',['username'=>'invalid','password'=>'invalid'],false)['status']===403,'login requires CSRF');
+ $missing=$anonymous->request('/missing-page/');
+ expect($missing['status']===404&&str_contains($missing['html'],'Page not found')&&str_contains($missing['html'],'Go to homepage')&&in_array('X-Robots-Tag: noindex, nofollow',$missing['headers'],true),'missing pages return a branded HTML 404');
+ expect($anonymous->request('/missing-page/','HEAD')['html']===''&&$anonymous->request('/assets/missing.css')['status']===404,'HEAD and asset errors retain their HTTP behavior');
  $owner=new Browser();$owner->login($fixture['username'],$fixture['password']);
- foreach(['/manage/','/manage/pages/','/manage/media/','/manage/accounts/','/manage/security/','/manage/settings/general/','/manage/settings/sessions/','/manage/integrations/newsletter/','/manage/media/audio/','/manage/edit/home/','/manage/new/?kind=article'] as $path){$response=$owner->request($path);if($response['status']!==200)throw new RuntimeException($path.' returned '.$response['status'].': '.$response['html'].' Log: '.file_get_contents($fixture['work'].'/server.log'));expect(true,'screen works: '.$path);}
- $connect=$owner->request('/manage/connect/');expect($connect['status']===200&&str_contains($connect['html'],'AI editing connection'),'administrator can manage AI editing keys');
- $created=$owner->request('/manage/connect/','POST',['action'=>'ai-create','name'=>'My AI']);expect($created['status']===200&&preg_match('/cak_[a-f0-9]{64}/',$created['html'])===1,'AI key is shown once when created');
+ foreach(['/manage/','/manage/pages/','/manage/media/','/manage/accounts/','/manage/security/','/manage/settings/general/','/manage/settings/sessions/','/manage/plugins/','/manage/plugins/forms/','/manage/media/audio/','/manage/edit/home/','/manage/new/?kind=article'] as $path){$response=$owner->request($path);if($response['status']!==200)throw new RuntimeException($path.' returned '.$response['status'].': '.$response['html'].' Log: '.file_get_contents($fixture['work'].'/server.log'));expect(true,'screen works: '.$path);}
+ foreach(['/manage/integrations/','/manage/settings/add-ons/'] as $path)expect(in_array('Location: /manage/plugins/',$owner->request($path)['headers'],true),'old settings bookmark opens Plugins');
+ expect(str_contains($owner->request('/manage/plugins/')['html'],'id="plugin-support-email"'),'plugin directory renders its complete catalogue');
+ $version=$store->workspace()['configVersion'];
+ expect($owner->request('/manage/plugins/','POST',['plugin'=>'google-sheets','enabled'=>'1','version'=>$version])['status']===303,'administrator can activate Google Sheets');
+ $sheets=$owner->request('/manage/plugins/google-sheets/');
+ expect($sheets['status']===200&&str_contains($sheets['html'],'<h1>Google Sheets</h1>'),'active Google Sheets has its own setup page');
+ $connect=$owner->request('/manage/plugins/connect/');expect($connect['status']===200&&str_contains($connect['html'],'AI editing connection'),'administrator can manage AI editing keys');
+ $created=$owner->request('/manage/plugins/connect/','POST',['action'=>'ai-create','name'=>'My AI']);expect($created['status']===303,'AI key creation redirects without resubmitting');
+ $created=$owner->request('/manage/plugins/connect/');expect($created['status']===200&&preg_match('/cak_[a-f0-9]{64}/',$created['html'])===1,'AI key is shown once when created');
+ expect(preg_match('/cak_[a-f0-9]{64}/',$owner->request('/manage/plugins/connect/')['html'])===0,'AI key is not shown again');
  $keys=(new CareFile\AiApi($store))->keys();$keyId=array_key_first($keys);expect($keyId!==null,'AI key is saved');
- expect($owner->request('/manage/connect/','POST',['action'=>'ai-revoke','id'=>$keyId])['status']===303,'administrator can revoke an AI key');
+ expect($owner->request('/manage/plugins/connect/','POST',['action'=>'ai-revoke','id'=>$keyId])['status']===303,'administrator can revoke an AI key');
  expect($owner->request('/manage/cache/','POST',[],false)['status']===403,'authenticated publish requires CSRF');
- $editor=new Browser();$editor->login('editor@example.invalid',$editorPassword);expect($editor->request('/manage/accounts/')['status']===403,'editor cannot manage accounts');expect($editor->request('/manage/settings/sessions/')['status']===403,'editor cannot change session limits');expect($editor->request('/manage/integrations/newsletter/')['status']===403,'editor cannot configure newsletter provider');expect($editor->request('/manage/content/home/purge/','POST',['confirmed'=>'1'])['status']===403,'editor cannot permanently delete content');
- expect($editor->request('/manage/connect/')['status']===403,'editor cannot manage AI keys');
+ $editor=new Browser();$editor->login('editor@example.invalid',$editorPassword);expect($editor->request('/manage/accounts/')['status']===403,'editor cannot manage accounts');expect($editor->request('/manage/settings/sessions/')['status']===403,'editor cannot change session limits');expect($editor->request('/manage/plugins/newsletter/')['status']===403,'editor cannot configure newsletter provider');expect($editor->request('/manage/content/home/purge/','POST',['confirmed'=>'1'])['status']===403,'editor cannot permanently delete content');
+ expect($editor->request('/manage/plugins/connect/')['status']===403,'editor cannot manage AI keys');
+ $grants=CareFile\Access::values(['role'=>'editor']);$grants['googleMaps']=true;
+ $store->saveAccess('owner','roles','editor','editor',array_map(static fn(bool $on):string=>$on?'1':'0',$grants),false,$store->accessState()['version']);
+ $editorPlugins=$editor->request('/manage/plugins/');
+ expect($editorPlugins['status']===200&&str_contains($editorPlugins['html'],'id="plugin-google-maps"')&&!str_contains($editorPlugins['html'],'id="plugin-connect"'),'delegated plugin settings appear without granting plugin activation');
+ expect($editor->request('/manage/plugins/','POST',['plugin'=>'google-maps','enabled'=>'1'])['status']===403,'plugin activation remains separately controlled');
  foreach(['/data/account.json','/app/file-mode/config.php','/assets/../../data/account.json'] as $path)expect($anonymous->request($path)['status']>=400,'private path cannot be downloaded');
  $api=$anonymous->request('/api/content/?path=/');expect($api['status']===200&&!str_contains($api['html'],$fixture['username'])&&!str_contains($api['html'],$fixture['password']),'public API excludes installation credentials');
+ $pluginsPage=$owner->request('/manage/plugins/');
+ preg_match('/name="version" value="([0-9]+)"/',$pluginsPage['html'],$currentVersion);
+ expect($owner->request('/manage/plugins/','POST',['plugin'=>'connect','enabled'=>'0','version'=>$currentVersion[1]])['status']===303&&$anonymous->request('/api/content/?path=/')['status']===404,'turning off Connect pauses the frontend API');
+ expect($owner->request('/manage/plugins/','POST',['plugin'=>'connect','enabled'=>'1','version'=>(int)$currentVersion[1]+1])['status']===303,'the administrator can restore Connect');
  $signed=CareFile\SitePackage::draftUrl($store,$store->workspace()['pages']['home']);$query=parse_url($signed,PHP_URL_QUERY);expect($anonymous->request('/api/content/?path=/&'.$query)['status']===200,'signed API preview works');
  expect($anonymous->request('/api/content/?path=/preview/home/&'.$query)['status']===200,'signed preview routes work for independent frontend adapters');
  $selectedId=$store->createEntry(['title'=>'Selected homepage','slug'=>'selected-homepage','locale'=>'de-AT','kind'=>'page','template'=>'page-pattern']);

@@ -23,7 +23,7 @@ $request = static function(string $path,string $token='',string $method='GET',?a
     if ($input!==null) $headers[]='Content-Type: application/json';
     $context=stream_context_create(['http'=>['method'=>$method,'header'=>implode("\r\n",$headers),'content'=>$input===null?'':json_encode($input,JSON_THROW_ON_ERROR),'ignore_errors'=>true,'follow_location'=>0,'timeout'=>30]]);
     $body=file_get_contents('http://'.$address.$path,false,$context);
-    if ($body===false) throw new RuntimeException('Request failed.');
+    if ($body===false || empty($http_response_header[0])) throw new RuntimeException('Request failed for '.$path.'.');
     return [(int)substr($http_response_header[0],9,3),$body];
 };
 $json = static function(array $response): array {
@@ -97,7 +97,8 @@ try {
     $store->updatePage($page['id'],$page['version'],['title'=>$page['title'],'description'=>$page['description'],'content'=>$page['content'],'builderDocument'=>$visual],false,'owner');
     expect($request($path,$editingKey,'POST',$save)[0]===409,'stale AI changes cannot overwrite a visual edit');
     $latest=$json($request($path,$editingKey));
-    $result=$json($request($path,$editingKey,'POST',['version'=>$latest['page']['version'],'fields'=>[],'document'=>$latest['document'],'publish'=>true]));
+    expect($request($path,$editingKey,'POST',['version'=>$latest['page']['version'],'fields'=>[],'document'=>$latest['document'],'publish'=>true])[0]===403,'AI cannot publish the visual edit');
+    $current=$latest['page'];$store->updatePage($current['id'],$current['version'],$current,true,'owner');
     $published=$json($request('/api/v1/pages/?path=/en/',$key))['entry'];
     expect(str_contains(json_encode($published['builder']['document']),'AI and visual editing work together'),'published API returns the final shared builder document');
     [$status,$html]=$request('/en/');

@@ -39,7 +39,7 @@ putenv('CARE_FILE_ROOT='.$root.'/data');putenv('CARE_FRONTEND_ORIGIN='.($auto?Ca
 $target=new CareFile\Store($root.'/data');
 $snapshot['origin']=$auto?CareFile\Hosting::UNCONFIGURED:$origin;$snapshot['discourage_indexing']=isset($options['staging']);
 $target->initialize($snapshot);
-if($keep){foreach(['account.json','team.json','profiles.json','security.json','security-key'] as $file)if(is_file($source->root.'/'.$file))$fs->copy($source->root.'/'.$file,$root.'/data/'.$file);}
+if($keep){foreach(['account.json','team.json','profiles.json','access.json','security.json','security-key'] as $file)if(is_file($source->root.'/'.$file))$fs->copy($source->root.'/'.$file,$root.'/data/'.$file);}
 else $target->writeAccount($options['admin'],(new Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher())->hash($password));
 $fs->dumpFile($root.'/data/preview-key',bin2hex(random_bytes(32))."\n");
 $fs->mkdir([$root.'/data/sessions',$root.'/data/log',$root.'/data/uploads',$root.'/data/security'],0700);

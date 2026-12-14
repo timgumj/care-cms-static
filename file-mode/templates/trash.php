@@ -8,16 +8,17 @@ use CareFile\Renderer as View;
  * @var string $token
  */
 $screenTitle = $t('Trash','Papierkorb');
-$isAdmin = ($_SESSION['userRole']??'')==='admin';
+$canPurge = $can('purgeContent');
+$canRestore = $can('restoreContent');
 require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
 $total = count($entries);
-$bar = function(string $where) use ($t,$isAdmin,$total): void { ?>
+$bar = function(string $where) use ($t,$canPurge,$canRestore,$total): void { ?>
 <div class="file-bulk-bar" data-bulk-bar>
   <select name="bulk_<?= $where ?>" form="bulk-form" aria-label="<?= $t('Bulk actions','Sammelaktionen') ?>">
     <option value=""><?= $t('Bulk actions','Sammelaktionen') ?></option>
-    <option value="restore"><?= $t('Restore','Wiederherstellen') ?></option>
-    <?php if ($isAdmin): ?><option value="purge"><?= $t('Delete permanently','Endgültig löschen') ?></option><?php endif ?>
+    <?php if ($canRestore): ?><option value="restore"><?= $t('Restore','Wiederherstellen') ?></option><?php endif ?>
+    <?php if ($canPurge): ?><option value="purge"><?= $t('Delete permanently','Endgültig löschen') ?></option><?php endif ?>
   </select>
   <button type="submit" form="bulk-form" name="apply" value="<?= $where ?>" class="file-bulk-apply"><?= $t('Apply','Anwenden') ?></button>
   <div class="file-page-nav"><span class="file-page-count"><?= $total ?> <?= $total===1?$t('item','Eintrag'):$t('items','Einträge') ?></span></div>
@@ -49,8 +50,8 @@ $bar = function(string $where) use ($t,$isAdmin,$total): void { ?>
       <td class="file-check-col"><input type="checkbox" name="ids[]" value="<?= View::escape($item['id']) ?>" form="bulk-form" data-bulk-row aria-label="<?= $t('Select','Auswählen') ?> <?= View::escape($item['title']) ?>"></td>
       <td><div class="care-content-title"><span class="care-content-name"><?= View::escape($item['title']) ?></span> <span class="file-trash-type"><?= str_starts_with($item['category']??'','event-')?$t('Event','Veranstaltung'):($item['kind']==='article'?$t('Article','Artikel'):$t('Page','Seite')) ?></span>
         <nav class="care-content-actions" aria-label="<?= $t('Content actions','Inhaltsaktionen') ?>">
-          <form method="post" action="<?= $action ?>restore/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button type="submit"><?= $t('Restore','Wiederherstellen') ?></button></form>
-          <?php if ($isAdmin): ?><form method="post" action="<?= $action ?>purge/" data-confirm="<?= View::escape($t('Permanently remove this item? This cannot be undone.','Diesen Inhalt endgültig entfernen? Das kann nicht rückgängig gemacht werden.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="confirmed" value="1"><button type="submit"><?= $t('Remove permanently','Endgültig entfernen') ?></button></form><?php endif ?>
+          <?php if ($canRestore): ?><form method="post" action="<?= $action ?>restore/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button type="submit"><?= $t('Restore','Wiederherstellen') ?></button></form><?php endif ?>
+          <?php if ($canPurge): ?><form method="post" action="<?= $action ?>purge/" data-confirm="<?= View::escape($t('Permanently remove this item? This cannot be undone.','Diesen Inhalt endgültig entfernen? Das kann nicht rückgängig gemacht werden.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="confirmed" value="1"><button type="submit"><?= $t('Remove permanently','Endgültig entfernen') ?></button></form><?php endif ?>
         </nav></div></td>
       <td><?= View::escape($item['path']) ?></td>
       <td class="file-publication-col">—</td>

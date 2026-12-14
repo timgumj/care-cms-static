@@ -35,5 +35,7 @@ rejects(fn()=>$store->createEntry(['title'=>'Blocked','slug'=>'blocked','locale'
 $set(['events','announcements']);expect($store->workspace()['pages'][$id]===$before&&$store->staticFile($event['path'],$store->current())!==null,'reactivation restores the same event without recreating it');
 expect(str_contains(file_get_contents($store->staticFile('/',$store->current())),'Notice detail'),'reactivation restores announcement configuration');
 $legacy=$store->workspace();unset($legacy['plugins']);expect(Plugins::enabled($legacy,'events')&&Plugins::enabled($legacy,'announcements'),'legacy installations retain existing features until explicitly changed');
+$legacy=Plugins::set($legacy,'google-maps',true);
+expect(Plugins::enabled($legacy,'google-maps')&&Plugins::enabled($legacy,'announcements')&&Plugins::enabled($legacy,'events'),'activating a new integration preserves unrecorded legacy plugin defaults');
 rejects(fn()=>Plugins::configure($legacy,['unknown']),'unknown or uploaded plugin identifiers are rejected');
 rejects(fn()=>$store->setPlugins([],0),'stale activation requests are rejected');

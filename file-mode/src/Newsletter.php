@@ -43,7 +43,7 @@ final class Newsletter
     public static function head(array $site,array $page,bool $preview=false): string
     {
         $settings=$site['newsletter']??self::defaults();
-        if($preview||empty($settings['enabled']))return '';
+        if($preview||empty($settings['enabled'])||!Plugins::enabled($site,'newsletter'))return '';
         $lang=str_starts_with($page['locale'],'en')?'en':'de';
         if($page['path']!==$settings['paths'][$lang]['signup']&&!( !empty($settings['popup'])&&in_array($page['path'],['/','/en/'],true)))return '';
         $config=['formId'=>$settings['formId'],'paths'=>$settings['paths'][$lang],'copy'=>$settings['copy'][$lang]??self::defaults()['copy'][$lang],'popup'=>!empty($settings['popup'])&&in_array($page['path'],['/','/en/'],true),'requireMarketingConsent'=>$settings['requireMarketingConsent'],'consentField'=>$settings['consentField'],'lang'=>$lang];

@@ -1,6 +1,6 @@
 # Third-party software and inherited source
 
-The inherited Care CMS/Symfony source MIT notice is retained in LICENSE. This repository is private; no new licence grant is being selected as part of extraction. Review existing source and dependency obligations before commercial redistribution.
+The inherited Care CMS/Symfony source MIT notice is retained in LICENSE. Third-party components retain their own licences; review their obligations before redistribution.
 
 Exact PHP dependency versions are in composer.lock; their licences are in dependency metadata after Composer installation. No Doctrine, database driver or SQL application code is required by this edition.
 

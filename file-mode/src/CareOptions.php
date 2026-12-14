@@ -18,8 +18,19 @@ final class CareOptions
         foreach(self::SOCIAL as $key=>$name){$v=$input['social'][$key]??[];if(!is_array($v))throw new \InvalidArgumentException('Invalid social link.');$url=Store::field($v,'url',500);$enabled=($v['enabled']??'')==='1';if($url!==''&&(!filter_var($url,FILTER_VALIDATE_URL)||parse_url($url,PHP_URL_SCHEME)!=='https'||parse_url($url,PHP_URL_USER)!==null||parse_url($url,PHP_URL_PASS)!==null))throw new \InvalidArgumentException('Social links must use a complete HTTPS address.');if($enabled&&$url==='')throw new \InvalidArgumentException('Enter the '.$name.' profile URL before enabling it.');$out['social'][$key]=['enabled'=>$enabled,'url'=>$url];}
         return $out;
     }
+
+    public static function frontendSettings(array $site): array
+    {
+        $settings = array_replace(self::defaults(), $site['careOptions']??[]);
+        $settings['googleFonts'] = Plugins::enabled($site,'google-fonts');
+        $settings['maps'] = Plugins::enabled($site,'google-maps') && $settings['mapsKey']!=='';
+        if (!$settings['maps']) $settings['mapsKey'] = '';
+        return $settings;
+    }
     public static function apply(string $html,array $site,bool $preview=false): string {
-        if(!isset($site['careOptions']))return $html;$o=array_replace(self::defaults(),$site['careOptions']);$esc=Renderer::escape(...);$head='';
+        $o=self::frontendSettings($site);
+        if(!isset($site['careOptions'])&&!$o['googleFonts'])return $html;
+        $esc=Renderer::escape(...);$head='';
         if($o['googleFonts']){
             $head.='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">';
             $selector='html body'.str_repeat(':is(#top,body)',14);$family='"Inter",Arial,sans-serif';

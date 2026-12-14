@@ -1,72 +1,179 @@
 <?php
 use CareFile\Renderer as View;
-$screenTitle = $t('Connect frontend','Frontend verbinden');
-$active = 'connect';
+
+/**
+ * @var callable(string, string): string $t
+ * @var string $origin
+ * @var string $token
+ * @var string $newKey
+ * @var string $newAiKey
+ * @var string $error
+ * @var mixed $status
+ * @var bool $advancedRequest
+ * @var array<string, array{name: string, prefix: string}> $aiKeys
+ * @var array{enabled: bool, origins: list<string>, keys: array<string, array{name?: string, prefix?: string, lastUsed?: string}>} $config
+ * @var null|array{errors: list<string>, files: int} $check
+ * @var string $prompt
+ */
+$screenTitle = $t('Connect AI','KI verbinden');
+$active = 'plugins';
 $base = $origin !== '' ? $origin : '';
 require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
 ?>
-<main class="file-workspace-content care-connect-screen"><section class="cms-settings"><h1><?= $screenTitle ?></h1>
-<section class="cms-settings-panel"><h2><?= $t('Choose how to connect','Verbindung auswählen') ?></h2>
-<p><?= $t('Want AI to build pages you can still edit visually? Use AI editing connection below. It works with VITA and the same modules as your page editor.','Soll die KI Seiten erstellen, die visuell bearbeitbar bleiben? Nutzen Sie die KI-Bearbeitungsverbindung unten. Sie funktioniert mit VITA und denselben Modulen wie Ihr Seiteneditor.') ?></p>
-<p><?= $t('Building a separate Svelte or other frontend? Use the read-only Content API. Its content can stay in Care CMS, but custom layouts need a developer adapter for visual editing. Connecting a key does not upload or replace your frontend.','Erstellen Sie ein separates Svelte- oder anderes Frontend? Nutzen Sie die schreibgeschützte Content-API. Inhalte bleiben in Care CMS; eigene Layouts benötigen einen Entwickler-Adapter für visuelle Bearbeitung. Ein Schlüssel lädt kein Frontend hoch und ersetzt es nicht.') ?></p></section>
-<?php if ($error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>
-<?php if ($status==='saved'): ?><p class="notice" role="status"><?= $t('Changes saved.','Änderungen gespeichert.') ?></p><?php endif ?>
+<main class="file-workspace-content care-connect-screen"><section class="cms-settings">
+<header class="care-ai-heading">
+  <div><h1><?= $screenTitle ?></h1>
+    <p><?= $t('Create with AI. Stay in control.','Mit KI gestalten. Die Kontrolle behalten.') ?></p></div>
+  <div class="care-ai-heading-actions">
+    <a href="/manage/plugins/"><?= $t('Back to Plugins','Zurück zu Plugins') ?></a>
+    <span class="care-ai-badge"><?= studioIcon('lock') ?> <?= $t('Draft access only','Nur Entwurfszugriff') ?></span>
+  </div>
+</header>
+<?php if (!$advancedRequest && $error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>
+<?php if (!$advancedRequest && $status==='saved'): ?><p class="notice" role="status"><?= $t('Changes saved.','Änderungen gespeichert.') ?></p><?php endif ?>
 
-<section class="cms-settings-panel"><h2><?= $t('AI editing connection','KI-Bearbeitungsverbindung') ?></h2>
-<p><?= $t('An AI editing key can create, edit and publish pages and blog designs without approval. Use it only with a trusted tool; keep it private and revoke it if compromised. It is separate from the read-only frontend keys.','Ein KI-Bearbeitungsschlüssel kann Seiten und Blogdesigns ohne Freigabe erstellen, bearbeiten und veröffentlichen. Verwenden Sie ihn nur mit vertrauenswürdigen Werkzeugen, halten Sie ihn geheim und widerrufen Sie ihn bei Missbrauch. Er ist von schreibgeschützten Frontend-Schlüsseln getrennt.') ?></p>
-<?php if ($newAiKey!==''): ?><p class="notice" role="status"><?= $t('Copy this key now. It is shown only once.','Kopieren Sie diesen Schlüssel jetzt. Er wird nur einmal angezeigt.') ?></p><p><code><?= View::escape($newAiKey) ?></code></p><?php endif ?>
-<?php foreach ($aiKeys as $id=>$key): ?>
-<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="id" value="<?= View::escape((string)$id) ?>">
-<p><strong><?= View::escape($key['name']) ?></strong> · <code><?= View::escape($key['prefix']) ?>…</code></p><button name="action" value="ai-revoke" class="cms-outline-button"><?= $t('Revoke','Widerrufen') ?></button></form>
-<?php endforeach ?>
-<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><label><?= $t('AI key name','KI-Schlüsselname') ?><input name="name" maxlength="60" required></label><button name="action" value="ai-create" class="submit"><?= $t('Create AI editing key','KI-Bearbeitungsschlüssel erstellen') ?></button></form>
-<p><?= $t('API instructions:','API-Anleitung:') ?> <code><?= View::escape($base) ?>/api/ai/v1/</code> · <?= $t('Send the key in an Authorization: Bearer header from a tool that can make HTTP requests.','Senden Sie den Schlüssel über Authorization: Bearer mit einem Werkzeug, das HTTP-Anfragen unterstützt.') ?></p>
-<textarea id="care-ai-edit-prompt" rows="10" readonly><?= View::escape(\CareFile\AiApi::prompt($base)) ?></textarea>
-<p><button type="button" class="submit" data-copy-target="care-ai-edit-prompt"><?= $t('Copy AI editing instructions','KI-Bearbeitungsanleitung kopieren') ?></button></p></section>
+<div class="care-ai-layout">
+<section class="care-ai-setup" aria-labelledby="care-ai-setup-title">
+  <div class="care-ai-card-heading"><div>
+    <h2 id="care-ai-setup-title"><?= $t('Set up your AI tool','KI-Werkzeug einrichten') ?></h2></div>
+    <?= studioIcon('arrow-right') ?>
+  </div>
+  <ol class="care-ai-steps">
+    <li class="care-ai-step"><span class="care-ai-step-number" aria-hidden="true">01</span><div class="care-ai-step-content">
+      <h3><?= $t('Create a private key','Privaten Schlüssel erstellen') ?></h3>
+      <p><?= $t('For your trusted AI tool.','Für Ihr vertrauenswürdiges KI-Werkzeug.') ?></p>
+      <?php if ($newAiKey===''): ?><form method="post" action="/manage/plugins/connect/" class="care-ai-create-form">
+        <input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+        <label for="care-ai-name"><?= $t('Name your AI tool','Name Ihres KI-Werkzeugs') ?></label>
+        <div><input id="care-ai-name" name="name" maxlength="60" required placeholder="<?= $t('For example, my AI assistant','Zum Beispiel mein KI-Assistent') ?>">
+          <button name="action" value="ai-create" class="submit"><?= $t('Create AI editing key','KI-Bearbeitungsschlüssel erstellen') ?> <?= studioIcon('arrow-right') ?></button></div>
+      </form><?php endif ?>
+      <?php if ($newAiKey!==''): ?><div class="care-ai-new-key" role="status">
+        <strong><?= $t('Your key is ready','Ihr Schlüssel ist bereit') ?></strong>
+        <p><?= $t('Copy now; shown only once. Never share in chats or public code.','Jetzt kopieren; nur einmal sichtbar. Nie in Chats oder öffentlichem Code teilen.') ?></p>
+        <label for="care-ai-key"><?= $t('Your private key','Ihr privater Schlüssel') ?></label>
+        <div class="care-ai-copy-row"><input id="care-ai-key" class="care-connect-key" value="<?= View::escape($newAiKey) ?>" readonly>
+          <button type="button" class="cms-outline-button" aria-live="polite" data-copy-target="care-ai-key" data-copy-success="<?= $t('Copied','Kopiert') ?>" data-copy-error="<?= $t('Copy failed. Select and copy the key.','Kopieren fehlgeschlagen. Markieren und kopieren Sie den Schlüssel.') ?>"><?= $t('Copy key','Schlüssel kopieren') ?></button></div>
+      </div><?php endif ?>
+    </div></li>
+    <li class="care-ai-step"><span class="care-ai-step-number" aria-hidden="true">02</span><div class="care-ai-step-content">
+      <h3><?= $t('Add the key and instructions','Schlüssel und Anleitung hinzufügen') ?></h3>
+      <p><?= $t('Add the key to your tool’s private settings, then copy the instructions.','Fügen Sie den Schlüssel in die privaten Zugangsdaten ein und kopieren Sie die Anleitung.') ?></p>
+      <button type="button" class="cms-outline-button care-ai-instructions-copy" aria-live="polite" data-copy-target="care-ai-edit-prompt" data-copy-success="<?= $t('Copied','Kopiert') ?>" data-copy-error="<?= $t('Copy failed. Select and copy the instructions.','Kopieren fehlgeschlagen. Markieren und kopieren Sie die Anleitung.') ?>"><?= studioIcon('copy') ?> <?= $t('Copy AI editing instructions','KI-Bearbeitungsanleitung kopieren') ?></button>
+      <details class="care-ai-instructions"><summary><?= $t('View instructions','Anleitung ansehen') ?> <?= studioIcon('chevron-down') ?></summary>
+        <textarea id="care-ai-edit-prompt" aria-label="<?= $t('AI editing instructions','KI-Bearbeitungsanleitung') ?>" rows="8" readonly><?= View::escape(\CareFile\AiApi::prompt($base)) ?></textarea>
+      </details>
+      <p class="care-ai-note"><?= $t('Key not included.','Ohne Schlüssel.') ?></p>
+    </div></li>
+    <li class="care-ai-step"><span class="care-ai-step-number" aria-hidden="true">03</span><div class="care-ai-step-content">
+      <h3><?= $t('Create, review, publish','Erstellen, prüfen, veröffentlichen') ?></h3>
+      <p><?= $t('Ask your AI to create a draft. Review it in Care CMS before publishing.','Bitten Sie Ihre KI um einen Entwurf. Prüfen Sie ihn vor der Veröffentlichung in Care CMS.') ?></p>
+    </div></li>
+  </ol>
+</section>
+<aside class="care-ai-sidebar">
+  <section class="care-ai-info" aria-labelledby="care-ai-safety-title">
+    <div class="care-ai-info-heading"><span class="care-ai-info-icon"><?= studioIcon('lock') ?></span>
+    <h2 id="care-ai-safety-title"><?= $t('You’re in control','Sie behalten die Kontrolle') ?></h2></div>
+    <ul><li><?= $t('Changes are saved as drafts','Änderungen bleiben Entwürfe') ?></li>
+      <li><?= $t('Only you can publish','Nur Sie können veröffentlichen') ?></li>
+      <li><?= $t('Site settings stay protected','Website-Einstellungen bleiben geschützt') ?></li></ul>
+  </section>
+  <section class="care-ai-keys" aria-labelledby="care-ai-keys-title">
+    <div class="care-ai-keys-heading"><h2 id="care-ai-keys-title"><?= $t('Your AI keys','Ihre KI-Schlüssel') ?></h2><span><?= count($aiKeys) ?></span></div>
+    <p><?= $t('Revoke access when you no longer need it.','Widerrufen Sie den Zugriff, wenn Sie ihn nicht mehr benötigen.') ?></p>
+    <?php if (!$aiKeys): ?><p class="care-ai-empty"><?= $t('No keys created yet.','Noch keine Schlüssel erstellt.') ?></p><?php endif ?>
+    <?php foreach ($aiKeys as $id=>$key): ?>
+    <form method="post" action="/manage/plugins/connect/" class="care-ai-key-item"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="id" value="<?= View::escape((string)$id) ?>">
+      <div><strong><?= View::escape($key['name']) ?></strong><code><?= View::escape($key['prefix']) ?>…</code></div>
+      <button name="action" value="ai-revoke" class="cms-outline-button"><?= $t('Revoke','Widerrufen') ?></button>
+    </form>
+    <?php endforeach ?>
+  </section>
+  <p class="care-ai-compatibility"><?= $t('For trusted tools with server-side HTTP and private keys. They can read your drafts. Creating a key does not connect or test the tool.','Für vertrauenswürdige Werkzeuge mit serverseitigem HTTP und privaten Schlüsseln. Sie können Ihre Entwürfe lesen. Das Erstellen eines Schlüssels verbindet oder prüft das Werkzeug nicht.') ?></p>
+</aside>
+</div>
 
-<section class="cms-settings-panel"><h2><?= $t('Content API','Content-API') ?></h2>
-<p><?= $t('A read-only JSON API lets a separate frontend show published content: template fields or visual-builder documents, including VITA text, images and links. Drafts are not included. Changes use the dashboard or the separate AI editing connection.','Eine schreibgeschützte JSON-API liefert veröffentlichte Inhalte für ein separates Frontend: Vorlagenfelder oder visuelle Seitendokumente einschließlich VITA-Texten, Bildern und Links. Entwürfe sind nicht enthalten. Änderungen erfolgen im Dashboard oder über die separate KI-Bearbeitungsverbindung.') ?></p>
-<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
-<p><strong><?= $config['enabled']?$t('The API is on.','Die API ist aktiv.'):$t('The API is off.','Die API ist ausgeschaltet.') ?></strong></p>
-<button name="action" value="<?= $config['enabled']?'disable':'enable' ?>" class="<?= $config['enabled']?'cms-outline-button':'submit' ?>"><?= $config['enabled']?$t('Switch off','Ausschalten'):$t('Switch on','Einschalten') ?></button></form></section>
-
-<section class="cms-settings-panel"><h2><?= $t('API keys','API-Schlüssel') ?></h2>
-<?php if ($newKey!==''): ?><p class="notice" role="status"><?= $t('Copy this key now. It is shown only once.','Kopieren Sie diesen Schlüssel jetzt. Er wird nur einmal angezeigt.') ?></p><p><code><?= View::escape($newKey) ?></code></p><?php endif ?>
-<?php if (!$config['keys']): ?><p><?= $t('No keys yet. Create one for each frontend.','Noch keine Schlüssel. Erstellen Sie je Frontend einen.') ?></p><?php endif ?>
-<?php foreach ($config['keys'] as $id=>$key): ?>
-<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="id" value="<?= View::escape((string)$id) ?>">
-<p><strong><?= View::escape($key['name']??'') ?></strong> · <code><?= View::escape($key['prefix']??'') ?>…</code> · <?= $t('Last used','Zuletzt verwendet') ?>: <?= isset($key['lastUsed'])?View::escape(substr((string)$key['lastUsed'],0,16)):$t('never','nie') ?></p>
-<button name="action" value="revoke" class="cms-outline-button"><?= $t('Revoke','Widerrufen') ?></button></form>
-<?php endforeach ?>
-<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
-<label><?= $t('Key name','Schlüsselname') ?><input name="name" maxlength="60" required placeholder="<?= $t('Marketing site','Marketing-Website') ?>"></label>
-<button name="action" value="create" class="submit"><?= $t('Create API key','API-Schlüssel erstellen') ?></button></form></section>
-
-<section class="cms-settings-panel"><h2><?= $t('Allowed origins','Erlaubte Ursprünge') ?></h2>
-<p><?= $t('Websites that may call the API from a browser, one per line, for example https://example.com. Server-side requests with a key do not need an origin.','Websites, die die API im Browser aufrufen dürfen, eine pro Zeile, zum Beispiel https://example.com. Serverseitige Anfragen mit Schlüssel brauchen keinen Ursprung.') ?></p>
-<form method="post" action="/manage/connect/" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
-<label><?= $t('Origins','Ursprünge') ?><textarea name="origins" rows="4" maxlength="2000"><?= View::escape(implode("\n",$config['origins'])) ?></textarea></label>
-<button name="action" value="origins" class="submit"><?= $t('Save origins','Ursprünge speichern') ?></button></form></section>
-
-<section class="cms-settings-panel"><h2><?= $t('Endpoints','Endpunkte') ?></h2>
-<p><?= $t('Send the key as','Senden Sie den Schlüssel als') ?> <code>Authorization: Bearer YOUR_KEY</code></p>
-<ul>
-<li><code><?= View::escape($base) ?>/api/v1/schema/</code> · <?= $t('templates, fields and rules','Vorlagen, Felder und Regeln') ?></li>
-<li><code><?= View::escape($base) ?>/api/v1/pages/</code> · <?= $t('list of pages','Liste der Seiten') ?> (<code>?locale=</code>, <code>?kind=</code>)</li>
-<li><code><?= View::escape($base) ?>/api/v1/pages/?path=/example/</code> · <?= $t('one page with its fields','eine Seite mit ihren Feldern') ?></li>
-<li><code><?= View::escape($base) ?>/api/v1/menus/</code> · <?= $t('navigation menus','Navigationsmenüs') ?></li>
-</ul></section>
-
-<section class="cms-settings-panel"><h2><?= $t('AI instructions','KI-Anweisungen') ?></h2>
-<p><?= $t('Paste this into ChatGPT or any AI tool. It contains your live schema and the rules the frontend must follow.','Fügen Sie dies in ChatGPT oder ein anderes KI-Tool ein. Es enthält Ihr aktuelles Schema und die Regeln für das Frontend.') ?></p>
-<textarea id="care-ai-prompt" rows="10" readonly><?= View::escape($prompt) ?></textarea>
-<p><button type="button" class="submit" data-copy-target="care-ai-prompt"><?= $t('Copy AI instructions','KI-Anweisungen kopieren') ?></button></p></section>
-
-<section class="cms-settings-panel"><h2><?= $t('Check a frontend','Frontend prüfen') ?></h2>
-<p><?= $t('Upload the frontend source as a ZIP. It is scanned, never run or installed.','Laden Sie den Frontend-Quellcode als ZIP hoch. Er wird nur geprüft, nie ausgeführt oder installiert.') ?></p>
-<?php if ($check!==null): ?><?php if ($check['errors']): ?><p class="notice" role="alert"><?= $t('Not passed','Nicht bestanden') ?> · <?= (int)$check['files'] ?> <?= $t('files scanned','Dateien geprüft') ?></p><ul><?php foreach ($check['errors'] as $problem): ?><li><?= View::escape($problem) ?></li><?php endforeach ?></ul><?php else: ?><p class="notice" role="status"><?= $t('Passed','Bestanden') ?> · <?= (int)$check['files'] ?> <?= $t('files scanned','Dateien geprüft') ?></p><?php endif ?><?php endif ?>
-<form method="post" action="/manage/connect/" enctype="multipart/form-data" class="cms-settings-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
-<label><?= $t('Frontend ZIP','Frontend-ZIP') ?><input type="file" name="frontend" accept=".zip" required></label>
-<button name="action" value="check" class="submit"><?= $t('Check frontend','Frontend prüfen') ?></button></form></section></section>
+<details id="care-connect-advanced" class="care-connect-advanced"<?= ($advancedRequest||$newKey!==''||$check!==null)?' open':'' ?>>
+<summary><span><?= $t('Advanced: connect a separate frontend','Erweitert: separates Frontend verbinden') ?></span><?= studioIcon('chevron-down') ?></summary>
+<div class="care-frontend">
+  <header class="care-frontend-heading"><div><h2><?= $t('Separate frontend','Separates Frontend') ?></h2>
+    <p><?= $t('Connect a custom website to your published Care CMS content.','Verbinden Sie eine eigene Website mit Ihren veröffentlichten Care-CMS-Inhalten.') ?></p></div>
+    <span class="care-ai-badge"><?= studioIcon('lock') ?> <?= $t('Published content only','Nur veröffentlichte Inhalte') ?></span>
+  </header>
+  <?php if ($advancedRequest && $error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>
+  <?php if ($advancedRequest && $status==='saved'): ?><p class="notice" role="status"><?= $t('Changes saved.','Änderungen gespeichert.') ?></p><?php endif ?>
+  <div class="care-frontend-grid">
+    <section class="care-frontend-card" aria-labelledby="frontend-api-title">
+      <div class="care-frontend-card-heading"><h3 id="frontend-api-title"><?= $t('Content API','Content-API') ?></h3>
+        <span class="care-frontend-status<?= $config['enabled']?' is-on':'' ?>"><?= $config['enabled']?$t('On','Aktiv'):$t('Off','Aus') ?></span></div>
+      <p><?= $t('Allow a separate frontend to read published content. It cannot edit your site or read drafts.','Erlaubt einem separaten Frontend, veröffentlichte Inhalte zu lesen. Entwürfe und Änderungen sind nicht möglich.') ?></p>
+      <form method="post" action="/manage/plugins/connect/#care-connect-advanced" class="care-frontend-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+        <button name="action" value="<?= $config['enabled']?'disable':'enable' ?>" class="<?= $config['enabled']?'cms-outline-button':'submit' ?>"><?= $config['enabled']?$t('Switch off','Ausschalten'):$t('Switch on','Einschalten') ?></button>
+      </form>
+    </section>
+    <section class="care-frontend-card" aria-labelledby="frontend-keys-title">
+      <div class="care-frontend-card-heading"><h3 id="frontend-keys-title"><?= $t('Frontend API keys','Frontend-API-Schlüssel') ?></h3><span class="care-frontend-count"><?= count($config['keys']) ?></span></div>
+      <p><?= $t('Create a separate key for each frontend. Keep it private and use it server-side.','Erstellen Sie je Frontend einen Schlüssel. Halten Sie ihn geheim und verwenden Sie ihn serverseitig.') ?></p>
+      <?php if ($newKey!==''): ?><div class="care-frontend-new-key" role="status">
+        <strong><?= $t('Your frontend key is ready','Ihr Frontend-Schlüssel ist bereit') ?></strong>
+        <p><?= $t('Copy now; shown only once. Do not share in chats or public code.','Jetzt kopieren; nur einmal sichtbar. Nicht in Chats oder öffentlichem Code teilen.') ?></p>
+        <label for="care-frontend-key"><?= $t('Frontend API key','Frontend-API-Schlüssel') ?></label>
+        <div class="care-frontend-key-copy"><input id="care-frontend-key" value="<?= View::escape($newKey) ?>" readonly>
+          <button type="button" class="cms-outline-button" aria-live="polite" data-copy-target="care-frontend-key" data-copy-success="<?= $t('Copied','Kopiert') ?>" data-copy-error="<?= $t('Copy failed. Select and copy the key.','Kopieren fehlgeschlagen. Markieren und kopieren Sie den Schlüssel.') ?>"><?= $t('Copy key','Schlüssel kopieren') ?></button></div>
+      </div><?php endif ?>
+      <?php if (!$config['keys']): ?><p class="care-frontend-empty"><?= $t('No frontend keys yet.','Noch keine Frontend-Schlüssel.') ?></p><?php endif ?>
+      <?php foreach ($config['keys'] as $id=>$key): ?>
+      <form method="post" action="/manage/plugins/connect/#care-connect-advanced" class="care-frontend-key-item"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="id" value="<?= View::escape((string)$id) ?>">
+        <div><strong><?= View::escape($key['name']??'') ?></strong><span><code><?= View::escape($key['prefix']??'') ?>…</code> · <?= $t('Last used','Zuletzt verwendet') ?>: <?= isset($key['lastUsed'])?View::escape(substr((string)$key['lastUsed'],0,16)):$t('never','nie') ?></span></div>
+        <button name="action" value="revoke" class="cms-outline-button"><?= $t('Revoke','Widerrufen') ?></button>
+      </form><?php endforeach ?>
+      <form method="post" action="/manage/plugins/connect/#care-connect-advanced" class="care-frontend-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+        <label for="care-frontend-name"><?= $t('Key name','Schlüsselname') ?></label>
+        <div class="care-frontend-inline"><input id="care-frontend-name" name="name" maxlength="60" required value="<?= View::escape($error!=='' && ($_POST['action']??'')==='create' && is_string($_POST['name']??null)?$_POST['name']:'') ?>" placeholder="<?= $t('For example, my website','Zum Beispiel meine Website') ?>">
+          <button name="action" value="create" class="submit"><?= $t('Create API key','API-Schlüssel erstellen') ?></button></div>
+      </form>
+    </section>
+    <section class="care-frontend-card" aria-labelledby="frontend-origins-title">
+      <h3 id="frontend-origins-title"><?= $t('Browser access','Browserzugriff') ?></h3>
+      <p><?= $t('Allow websites to request content from a browser. Add one origin per line. Server-side requests do not need an origin.','Erlauben Sie Websites, Inhalte im Browser abzurufen. Ein Ursprung pro Zeile. Serverseitige Anfragen benötigen keinen Ursprung.') ?></p>
+      <form method="post" action="/manage/plugins/connect/#care-connect-advanced" class="care-frontend-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+        <label for="care-frontend-origins"><?= $t('Allowed origins','Erlaubte Ursprünge') ?></label>
+        <textarea id="care-frontend-origins" name="origins" rows="3" maxlength="2000" placeholder="https://example.com"><?= View::escape($error!=='' && ($_POST['action']??'')==='origins' && is_string($_POST['origins']??null)?$_POST['origins']:implode("\n",$config['origins'])) ?></textarea>
+        <button name="action" value="origins" class="cms-outline-button"><?= $t('Save origins','Ursprünge speichern') ?></button>
+      </form>
+    </section>
+    <section class="care-frontend-card" aria-labelledby="frontend-check-title">
+      <h3 id="frontend-check-title"><?= $t('Check frontend source','Frontend-Quellcode prüfen') ?></h3>
+      <p><?= $t('Scan a source ZIP for common API issues. It is not run or installed; this does not test the connection.','Prüfen Sie eine Quellcode-ZIP auf häufige API-Probleme. Sie wird nicht ausgeführt oder installiert; die Verbindung wird nicht getestet.') ?></p>
+      <?php if ($check!==null): ?><?php if ($check['errors']): ?><p class="notice" role="alert"><?= $t('Issues found','Probleme gefunden') ?> · <?= (int)$check['files'] ?> <?= $t('files scanned','Dateien geprüft') ?></p><ul class="care-frontend-results"><?php foreach ($check['errors'] as $problem): ?><li><?= View::escape($problem) ?></li><?php endforeach ?></ul><?php else: ?><p class="notice" role="status"><?= $t('No issues found','Keine Probleme gefunden') ?> · <?= (int)$check['files'] ?> <?= $t('files scanned','Dateien geprüft') ?></p><?php endif ?><?php endif ?>
+      <form method="post" action="/manage/plugins/connect/#care-connect-advanced" enctype="multipart/form-data" class="care-frontend-form"><input type="hidden" name="_token" value="<?= View::escape($token) ?>">
+        <label for="care-frontend-zip"><?= $t('Frontend ZIP (up to 10 MB)','Frontend-ZIP (bis 10 MB)') ?></label>
+        <input id="care-frontend-zip" type="file" name="frontend" accept=".zip" required>
+        <button name="action" value="check" class="cms-outline-button"><?= $t('Check frontend','Frontend prüfen') ?></button>
+      </form>
+    </section>
+  </div>
+  <section class="care-frontend-card care-frontend-developer" aria-labelledby="frontend-developer-title">
+    <h3 id="frontend-developer-title"><?= $t('Developer details','Details für Entwickler') ?></h3>
+    <p><?= $t('Share these details with your developer or trusted AI tool. Do not share your key in chat.','Teilen Sie diese Angaben mit Ihrem Entwickler oder vertrauenswürdigen KI-Werkzeug. Teilen Sie Ihren Schlüssel nicht im Chat.') ?></p>
+    <div class="care-frontend-developer-grid">
+      <div><h4><?= $t('Read-only endpoints','Schreibgeschützte Endpunkte') ?></h4>
+        <p><?= $t('Send the key as','Senden Sie den Schlüssel als') ?> <code>Authorization: Bearer YOUR_KEY</code></p>
+        <ul class="care-frontend-endpoints">
+          <li><code><?= View::escape($base) ?>/api/v1/schema/</code><span><?= $t('Templates, fields and rules','Vorlagen, Felder und Regeln') ?></span></li>
+          <li><code><?= View::escape($base) ?>/api/v1/pages/</code><span><?= $t('Page list; filter with locale or kind','Seitenliste; Filter nach Sprache oder Typ') ?></span></li>
+          <li><code><?= View::escape($base) ?>/api/v1/pages/?path=/example/</code><span><?= $t('A page and its fields','Eine Seite mit ihren Feldern') ?></span></li>
+          <li><code><?= View::escape($base) ?>/api/v1/menus/</code><span><?= $t('Navigation menus','Navigationsmenüs') ?></span></li>
+        </ul>
+      </div>
+      <div><h4><?= $t('Frontend AI instructions','Frontend-KI-Anleitung') ?></h4>
+        <p><?= $t('Instructions based on your published schema.','Anleitung auf Basis Ihres veröffentlichten Schemas.') ?></p>
+        <textarea id="care-ai-prompt" aria-label="<?= $t('Frontend AI instructions','Frontend-KI-Anleitung') ?>" rows="8" readonly><?= View::escape($prompt) ?></textarea>
+        <button type="button" class="cms-outline-button" aria-live="polite" data-copy-target="care-ai-prompt" data-copy-success="<?= $t('Copied','Kopiert') ?>" data-copy-error="<?= $t('Copy failed. Select and copy the instructions.','Kopieren fehlgeschlagen. Markieren und kopieren Sie die Anleitung.') ?>"><?= $t('Copy AI instructions','KI-Anweisungen kopieren') ?></button>
+      </div>
+    </div>
+  </section>
+</div></details></section>
 <?php require __DIR__.'/footer.php'; ?></main></body></html>

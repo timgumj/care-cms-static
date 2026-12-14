@@ -28,8 +28,8 @@ See the README for commands. Tests use fictional content, temporary storage and 
 
 ## Access and demonstrations
 
-This source repository remains private. Named reviewers may be invited to inspect it; no client or production credentials are needed. A private-repository invitation permits a recipient to view and clone the code. Removing access later cannot recall copies already downloaded.
+The source is available under the MIT licence. No client or production credentials are needed to review or test it.
 
 The public VITA demonstration is a separate PHP deployment. Its public editor must not be a production administrator account. See [demo deployment](PUBLIC_DEMO.md). GitHub Pages can present screenshots or documentation, but cannot execute this PHP backend.
 
-The current licensing terms are in [`LICENSE`](../LICENSE), with inherited notices in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md). Private access is not a replacement for a licensing policy.
+The licensing terms are in [`LICENSE`](../LICENSE), with inherited notices in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).

@@ -1,12 +1,14 @@
 <?php
 use CareFile\Renderer as View;
-$active='settings';$screenTitle=$t('Favicon / Website icon','Favicon / Website-Icon');require __DIR__.'/head.php';require __DIR__.'/chrome.php';
+$active='settings';$section='icon';$screenTitle=$t('Website icon','Website-Icon');require __DIR__.'/head.php';require __DIR__.'/chrome.php';
 ?>
-<main class="file-workspace-content"><section class="cms-settings site-icon-settings"><h1><?= View::escape($screenTitle) ?></h1>
-<p><a href="/manage/settings/general/"><?= $t('Back to general settings','Zurück zu den allgemeinen Einstellungen') ?></a></p>
-<p><?= $t('Upload an image, then zoom and position it inside the square. A clear symbol works best at small sizes. Recommended source: at least 512 × 512 pixels.','Lade ein Bild hoch und passe Ausschnitt und Zoom im Quadrat an. Ein klares Symbol ist in kleinen Größen am besten erkennbar. Empfohlene Vorlage: mindestens 512 × 512 Pixel.') ?></p>
+<main class="file-workspace-content care-admin-screen care-settings-screen"><div class="care-admin-shell site-icon-settings">
+<header class="care-admin-heading"><div><h1><?= View::escape($screenTitle) ?></h1><p><?= $t('Choose the image visitors see in their browser tabs.','Wählen Sie das Bild, das Besucher in ihren Browser-Tabs sehen.') ?></p></div></header>
+<?php require __DIR__.'/settings-nav.php'; ?>
 <?php if($status==='saved'): ?><p role="status"><?= $t('Website icon published on all pages.','Website-Icon auf allen Seiten veröffentlicht.') ?></p><?php endif ?>
-<section class="cms-settings-panel"><form data-site-icon-form enctype="multipart/form-data" method="post">
+<section class="care-admin-card"><h2><?= $t('Upload and crop','Hochladen und zuschneiden') ?></h2>
+<p><?= $t('Choose a square image of at least 512 × 512 pixels for a clear icon at small sizes.','Wählen Sie ein quadratisches Bild mit mindestens 512 × 512 Pixeln, damit das Icon auch klein erkennbar ist.') ?></p>
+<form data-site-icon-form enctype="multipart/form-data" method="post">
 <input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="version" value="<?= (int)$site['configVersion'] ?>">
 <?php if(!empty($site['favicon'])): ?><div class="site-icon-current"><span><?= $t('Current icon','Aktuelles Icon') ?></span><img src="<?= View::escape($site['favicon']) ?>" width="48" height="48" alt="<?= $t('Current website icon','Aktuelles Website-Icon') ?>"></div><?php endif ?>
 <label for="site-icon-file"><?= $t('Upload image · PNG, JPG or WebP (up to 25 MB)','Bild hochladen · PNG, JPG oder WebP (bis 25 MB)') ?></label>
@@ -23,4 +25,4 @@ $active='settings';$screenTitle=$t('Favicon / Website icon','Favicon / Website-I
 <div class="site-icon-actions"><button type="submit" name="action" value="save" data-icon-save disabled><?= $t('Save and publish icon','Icon speichern und veröffentlichen') ?></button>
 <?php if(!empty($site['favicon'])): ?><button type="submit" name="action" value="remove" class="site-icon-remove"><?= $t('Remove icon','Icon entfernen') ?></button><?php endif ?></div>
 <noscript><?= $t('Enable JavaScript to crop and upload the icon.','Aktiviere JavaScript, um das Icon zuzuschneiden und hochzuladen.') ?></noscript>
-</form></section></section><?php require __DIR__.'/footer.php'; ?></main></body></html>
+</form></section></div><?php require __DIR__.'/footer.php'; ?></main></body></html>

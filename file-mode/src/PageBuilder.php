@@ -137,7 +137,7 @@ final class PageBuilder
         $css='';$walk=function($nodes,$parentModule=null,$parentTag=null)use(&$walk,&$css,$sources,$context,$editing):string{$out='';foreach($nodes as $position=>$n){$id=$n['id'];$type=$n['type'];
             if($type==='text'){$text=Renderer::escape($n['text']);if(!$editing&&in_array($parentTag,['p','h1','h2','h3','h4','h5','h6','span','strong','em','b','i','u','s','sub','sup','small','a','li','blockquote'],true)&&str_contains($n['text'],"\n"))$text=str_replace("\n",'<br>',$text);$out.=($editing&&trim($n['text'])!=='')?'<span data-care-builder-text="'.$id.'">'.$text.'</span>':$text;continue;}
             if($type==='locked'){$html=$sources[$n['source']]['html'];$out.=$editing?'<div data-care-builder-node="'.$id.'" data-care-builder-locked>'.$html.'</div>':$html;continue;}
-            if($type==='binding'){if($n['binding']==='inquiry'){$html=self::inquiryForm((string)($context['__id']??''),(string)($context['__locale']??'en-AT'));$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}$value=$context[$n['binding']]??'';if(str_starts_with($n['binding'],'field:')){$html=Fields::html($context['__fieldTypes'][substr($n['binding'],6)]??'text',(string)$value);$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}$html=$n['binding']==='content'?$value:($n['binding']==='featuredImage'?($value!==''?'<img src="'.Renderer::escape($value).'" alt="'.Renderer::escape($context['featuredAlt']??'').'">':''):Renderer::escape($value));$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}
+            if($type==='binding'){if($n['binding']==='inquiry'){if(isset($context['__site'])&&!Plugins::enabled($context['__site'],'forms'))continue;$html=self::inquiryForm((string)($context['__id']??''),(string)($context['__locale']??'en-AT'));$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}$value=$context[$n['binding']]??'';if(str_starts_with($n['binding'],'field:')){$html=Fields::html($context['__fieldTypes'][substr($n['binding'],6)]??'text',(string)$value);$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}$html=$n['binding']==='content'?$value:($n['binding']==='featuredImage'?($value!==''?'<img src="'.Renderer::escape($value).'" alt="'.Renderer::escape($context['featuredAlt']??'').'">':''):Renderer::escape($value));$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}
             $tag=$n['tag'];$attrs=isset($n['source'])?$sources[$n['source']]['attrs']:[];$attrs=array_replace($attrs,$n['props']??[]);
             $attrs['data-care-builder-id']=$id;if(($n['module']??'')==='richtext')$attrs['class']=trim(($attrs['class']??'').' care-rich-text');if(($n['module']??'')==='slider')$attrs['data-care-builder-slider']='';if(($n['module']??'')==='slide'&&$parentModule==='slider'){$attrs['data-care-builder-slide']='';$attrs['hidden']=!$editing&&$position>0;}if(($n['motion']??'none')!=='none')$attrs['data-care-builder-motion']=$n['motion'];if($tag==='section')$attrs['data-care-builder-section']='';if($editing)$attrs['data-care-builder-node']=$id;
             if(($attrs['target']??'')==='_blank')$attrs['rel']='noopener noreferrer';
@@ -225,14 +225,7 @@ final class PageBuilder
         return $list;
     }
     public static function inquiryForm(string $postId,string $locale): string {
-        $de=!str_starts_with($locale,'en');$t=static fn(string $en,string $deText):string=>Renderer::escape($de?$deText:$en);
-        return '<form class="care-inquiry" method="post" action="/inquiry/" id="inquiry"><h2>'.$t('Interested? Send an inquiry','Interesse? Anfrage senden').'</h2><input type="hidden" name="post" value="'.Renderer::escape($postId).'">'
-            .'<div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>'
-            .'<label>'.$t('Name','Name').'<input name="name" required maxlength="120" autocomplete="name"></label>'
-            .'<label>'.$t('Email','E-Mail').'<input name="email" type="email" required maxlength="254" autocomplete="email"></label>'
-            .'<label>'.$t('Phone (optional)','Telefon (optional)').'<input name="phone" maxlength="40" autocomplete="tel"></label>'
-            .'<label>'.$t('Message','Nachricht').'<textarea name="message" rows="5" required maxlength="4000"></textarea></label>'
-            .'<button type="submit">'.$t('Send inquiry','Anfrage senden').'</button></form>';
+        return InquiryForm::markup($postId,$locale);
     }
     public static function article(array $page,array $site,string $body): ?string {
         $id=Categories::template($site,(string)($page['category']??''));$layout=$site['builderLibrary'][$id??'']??null;if(!$layout||$layout['kind']!=='template')return null;

@@ -38,15 +38,15 @@ try {
     $tree($root.'/public/assets', 'app/public/assets');
     $tree($root.'/public/assets', 'public/assets');
     $tree($root.'/examples/vita/theme', 'public/theme');
-    foreach (['composer.json', 'composer.lock', 'LICENSE', 'file-mode/private.htaccess', 'file-mode/hosting.htaccess'] as $file) $add($root.'/'.$file, 'app/'.$file);
+    foreach (['composer.json', 'composer.lock', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'file-mode/private.htaccess', 'file-mode/hosting.htaccess'] as $file) $add($root.'/'.$file, 'app/'.$file);
+    $add($root.'/INSTALLATION.txt', 'INSTALLATION.txt');
     $add($root.'/file-mode/private.htaccess', 'app/.htaccess');
     $add($root.'/file-mode/private.htaccess', 'data/.htaccess');
     $add($root.'/file-mode/hosting.htaccess', 'public/.htaccess');
     $settings = "<?php\nreturn [\n 'origin'=>'auto',\n 'dataRoot'=>dirname(__DIR__,2).'/data',\n 'themeRoot'=>dirname(__DIR__,2).'/public/theme',\n 'discourageIndexing'=>true,\n];\n";
     if (!$zip->addFromString('app/file-mode/config.php', $settings)) throw new RuntimeException('Cannot add installation settings.');
     if (!$zip->addFromString('public/index.php', "<?php\n\$root=dirname(__DIR__);\nif(!is_file(\$root.'/data/installed')) require \$root.'/app/file-mode/public/install.php';\nrequire \$root.'/app/file-mode/public/index.php';\n")) throw new RuntimeException('Cannot add installer entry point.');
-    $instructions = "Care CMS installation\n\n1. Extract the package into a new directory using your hosting File Manager.\n2. Set the domain document root to the public/ directory and enable HTTPS.\n3. Make the private data/ directory writable by PHP.\n4. Open your domain, retrieve the installation code from data/installation-code.txt in File Manager and follow the setup screen.\n5. Keep app/ and data/ outside every public web root. Remove the uploaded ZIP from the server after extraction.\n6. Back up app/ and data/ regularly. Never overwrite data/ during updates.\n\nThe included .htaccess requires Apache URL rewriting; other web servers need equivalent routing.\n";
-    if (!$zip->addFromString('INSTALLATION.txt', $instructions) || !$zip->close()) throw new RuntimeException('Cannot finish installer ZIP.');
+    if (!$zip->close()) throw new RuntimeException('Cannot finish installer ZIP.');
     if (!rename($temporary, $output)) throw new RuntimeException('Cannot save installer ZIP.');
     echo "Created installer ZIP: $output\n";
 } catch (Throwable $error) {

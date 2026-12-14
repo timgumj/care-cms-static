@@ -4,6 +4,22 @@ body { margin:0; }
 .file-blog-list article { border-bottom:1px solid #c9dbe7; padding-bottom:16px; }
 .file-blog-list a { color:inherit; }
 
+.care-contact-form { padding-block:clamp(24px, 5vw, 64px); }
+.care-inquiry { display:grid; gap:16px; max-width:40rem; }
+.care-inquiry h2 { margin:0; }
+.care-inquiry label { display:grid; gap:6px; }
+.care-inquiry input:not([type=hidden]), .care-inquiry textarea {
+    width:100%; min-width:0; padding:10px 12px; border:1px solid currentColor;
+    border-radius:4px; background:var(--wp--preset--color--paper, #fff); color:inherit;
+}
+.care-inquiry textarea { resize:vertical; }
+.care-inquiry button { justify-self:start; cursor:pointer; }
+
+.care-not-found { padding-block:clamp(64px, 12vw, 150px); text-align:center; }
+.care-not-found-code { margin:0; font-size:clamp(2rem, 6vw, 4rem); font-weight:700; line-height:1; }
+.care-not-found h1 { margin:16px 0 8px; }
+.care-not-found .vh-button { margin-top:14px; }
+
 .file-announcement { position: relative !important; margin: 12px auto; max-width: min(90%, 44rem); }
 .file-account-menu { margin: 0; }
 .file-account-menu button { border: 0; padding: 10px 14px; color: #fff; background: transparent; cursor: pointer; font: inherit; }

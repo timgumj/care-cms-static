@@ -13,8 +13,8 @@ final class AiApi
         return "Connect to this Care CMS website using its AI editing API, not the read-only Content API. Keep the AI editing key in private tool/environment settings and send it only in an Authorization: Bearer header over HTTPS. Never paste it into frontend code or logs.\n\n"
             ."1. GET {$base}/api/ai/v1/ and GET {$base}/api/ai/v1/site/. Edit the existing defaultHomepage at / when asked to build a homepage; do not create an alternative homepage unless requested. GET /api/ai/v1/pages/{id}/ for its current version, document and immutable sources. Existing pages, including VITA, already have builder documents; do not turn off VITA or replace its content with hard-coded HTML.\n"
             ."2. Modify the returned document using supported nodes and existing source references. Preserve unrelated nodes, source references and locked widgets. Text is stored in text nodes; image/link changes use supported props; typography, image focus, spacing and responsive layout must follow the catalog. For new modules use supported element nodes or the patterns in GET /api/ai/v1/library/.\n"
-            ."3. POST /api/ai/v1/pages/{id}/ with the current version, fields object, document and publish=false to save a draft. Read it again to verify. On 409, reread and reconcile changes; never blindly overwrite. Publish=true only when the user explicitly asks to publish that change. Changes saved through this API remain in the same visual builder used by the dashboard.\n"
-            ."4. Use the site languages requested by the user; do not generate translations automatically. POST /api/ai/v1/site/ can configure languages, homepage selection and shared design with the current site version and publish=true. Site settings are immediate, not drafts. Use GET/POST /api/ai/v1/layouts/{locale}/{header|footer}/ for shared header/footer documents (draft or publish). These replace the shared shell across all pages; do not duplicate them inside each page body. Read existing source references before editing.\n"
+            ."3. POST /api/ai/v1/pages/{id}/ with the current version, fields object, document and publish=false to save a draft. Read it again to verify. On 409, reread and reconcile changes; never blindly overwrite. Only a person using Care CMS can publish. Changes saved through this API remain in the same visual builder used by the dashboard.\n"
+            ."4. Read the site settings and use the existing languages; do not generate translations automatically. Only a person using Care CMS can change site settings. Use GET/POST /api/ai/v1/layouts/{locale}/{header|footer}/ for shared header/footer drafts with publish=false. A person must review and publish them. Do not duplicate shared layouts inside each page body. Read existing source references before editing.\n"
             ."5. Prototype on a draft first. This connection edits CMS content and global builder layouts; it does not deploy arbitrary Svelte/GSAP code or upload media. Use existing media. Arbitrary framework layouts need an adapter and separate deployment to remain editable. Do not promise automatic conversion or deployment.\n";
     }
 
@@ -158,23 +158,21 @@ final class AiApi
                     'protocol'=>1,
                     'instructions'=>[
                         'Use this API only from a trusted server-side tool. Do not put the editing key in browser code.',
-                        'Save with publish=false while prototyping. Use publish=true only when the user requests publication.',
+                        'Save with publish=false. A person must review and publish changes in Care CMS.',
                         'Read a page before editing and send its current version. A 409 means it changed; read it again.',
                         'Builder nodes use the catalog and the document returned by the page endpoint. Existing source references must come from that page or its library.',
                         'Only CMS content and builder designs are supported. This API does not deploy arbitrary code or upload media.',
                     ],
                     'operations'=>[
                         'readSite'=>['method'=>'GET','path'=>'/api/ai/v1/site/'],
-                        'saveSite'=>['method'=>'POST','path'=>'/api/ai/v1/site/','body'=>['version'=>1,'fields'=>['languages'=>['de-AT'],'homepage'=>'theme'],'publish'=>true]],
                         'readGlobalLayout'=>['method'=>'GET','path'=>'/api/ai/v1/layouts/{locale}/{header|footer}/'],
                         'saveGlobalLayout'=>['method'=>'POST','path'=>'/api/ai/v1/layouts/{locale}/{header|footer}/','body'=>['version'=>1,'document'=>['version'=>1,'nodes'=>[]],'publish'=>false]],
                         'listPages'=>['method'=>'GET','path'=>'/api/ai/v1/pages/'],
                         'createPage'=>['method'=>'POST','path'=>'/api/ai/v1/pages/','body'=>['title'=>'Title','slug'=>'optional-slug','locale'=>'en-AT','kind'=>'page']],
                         'readPage'=>['method'=>'GET','path'=>'/api/ai/v1/pages/{id}/'],
-                        'savePage'=>['method'=>'POST','path'=>'/api/ai/v1/pages/{id}/','body'=>['version'=>1,'fields'=>['title'=>'Title'],'document'=>['version'=>1,'nodes'=>[]],'publish'=>true]],
+                        'savePage'=>['method'=>'POST','path'=>'/api/ai/v1/pages/{id}/','body'=>['version'=>1,'fields'=>['title'=>'Title'],'document'=>['version'=>1,'nodes'=>[]],'publish'=>false]],
                         'readLibrary'=>['method'=>'GET','path'=>'/api/ai/v1/library/'],
-                        'saveTemplate'=>['method'=>'POST','path'=>'/api/ai/v1/library/','body'=>['version'=>1,'operation'=>'save','kind'=>'template','name'=>'Blog design','document'=>['version'=>1,'nodes'=>[['id'=>'title','type'=>'binding','binding'=>'title'],['id'=>'body','type'=>'binding','binding'=>'content']]],'publish'=>true]],
-                        'defaultTemplate'=>['method'=>'POST','path'=>'/api/ai/v1/library/','body'=>['version'=>1,'operation'=>'default','id'=>'template-id']],
+                        'saveTemplate'=>['method'=>'POST','path'=>'/api/ai/v1/library/','body'=>['version'=>1,'operation'=>'save','kind'=>'template','name'=>'Blog design','document'=>['version'=>1,'nodes'=>[['id'=>'title','type'=>'binding','binding'=>'title'],['id'=>'body','type'=>'binding','binding'=>'content']]],'publish'=>false]],
                     ],
                     'catalog'=>PageBuilder::catalog(), 'textControls'=>\App\Service\TextDefinitions::catalog(), 'categories'=>Categories::options($site), 'customFields'=>Fields::schema($site),
                 ]);
@@ -184,24 +182,13 @@ final class AiApi
                     $default=null;foreach($site['pages'] as $candidate)if($candidate['path']==='/'&&!isset($candidate['trashedAt'])){$default=array_intersect_key($candidate,array_flip(['id','path','title','locale','version']));break;}
                     \jsonOut(['version'=>$site['configVersion'],'defaultHomepage'=>$default,'languages'=>SiteOptions::languages($site),'homepage'=>$site['homepage']??'theme','home_de'=>$site['home_de']??'','home_en'=>$site['home_en']??'','name'=>$site['name'],'tagline'=>$site['tagline']??'','design'=>$site['builderDesign']??new \stdClass(),'globalLayouts'=>['read'=>'/api/ai/v1/layouts/{locale}/{header|footer}/','editor'=>'/manage/builder/care-global-{de|en}-{header|footer}/']]);
                 }
-                $input=self::input();self::only($input,['version','fields','publish']);
-                if(!is_int($input['version']??null)||!is_array($input['fields']??null)||($input['publish']??null)!==true)throw new \InvalidArgumentException('Site configuration is immediate: provide version, fields and publish=true.');
-                $fields=$input['fields'];self::only($fields,['name','tagline','languages','homepage','home_de','home_en','design']);
-                $live=$this->store->published();$values=[];
-                if(array_intersect(['languages','homepage','home_de','home_en'],array_keys($fields))){
-                    $languages=SiteOptions::languageInput($fields['languages']??SiteOptions::languages($live));
-                    $reading=['homepage'=>$fields['homepage']??$live['homepage']??'theme','home_de'=>$fields['home_de']??$live['home_de']??'','home_en'=>$fields['home_en']??$live['home_en']??'','posts_per_page'=>$live['posts_per_page']??9,'discourage_indexing'=>($live['discourage_indexing']??true)?'1':'0','website_languages'=>implode(',',array_map(static fn($v)=>substr($v,0,2),$languages))];
-                    $values=SiteOptions::readInput('reading',$reading,$live,[]);
-                }
-                if(isset($fields['name']))$values['name']=Store::field($fields,'name',120,true);
-                if(isset($fields['tagline']))$values['tagline']=Store::field($fields,'tagline',200);
-                if(isset($fields['design'])){if(!is_array($fields['design']))throw new \InvalidArgumentException('Invalid shared design.');$values['builderDesign']=PageBuilder::designInput($fields['design']);}
-                $this->audit($id,$method,$path);$this->store->updateSiteSettings($values,$input['version']);
-                \jsonOut(['version'=>$this->store->workspace()['configVersion'],'published'=>true]);
+                \jsonOut(['error'=>'Site settings can only be changed in Care CMS.'],403);
             }
             if(preg_match('~^/api/ai/v1/layouts/(de-AT|en-AT)/(header|footer)/$~D',$path,$layoutMatch)){
                 if($method==='GET')\jsonOut(SiteLayout::load($site,$layoutMatch[1],$layoutMatch[2]));
-                $input=self::input();$this->audit($id,$method,$path);
+                $input=self::input();
+                if(($input['publish']??null)===true)\jsonOut(['error'=>'Only a person using Care CMS can publish.'],403);
+                $this->audit($id,$method,$path);
                 \jsonOut($this->store->updateGlobalLayout($layoutMatch[1],$layoutMatch[2],$input,'owner'));
             }
             if ($method === 'GET' && $path === '/api/ai/v1/pages/') {
@@ -225,6 +212,7 @@ final class AiApi
                 $input = self::input();
                 self::only($input, ['version','fields','document','publish']);
                 if (!is_int($input['version'] ?? null) || !is_array($input['fields'] ?? null) || !is_bool($input['publish'] ?? null)) throw new \InvalidArgumentException('Provide version, fields and publish.');
+                if ($input['publish']) \jsonOut(['error'=>'Only a person using Care CMS can publish.'], 403);
                 self::only($input['fields'], ['title','seoTitle','description','category','featuredImage','featuredAlt','path','fields']);
                 $values = array_replace(array_intersect_key($page, array_flip(['title','seoTitle','description','content','category','featuredImage','featuredAlt','path'])), $input['fields']);
                 if (array_key_exists('document', $input)) {
@@ -240,6 +228,7 @@ final class AiApi
                 $input = self::input();
                 self::only($input, ['version','operation','id','name','kind','document','pageId','publish']);
                 if (!is_int($input['version'] ?? null)) throw new \InvalidArgumentException('Provide the library version.');
+                if (($input['operation'] ?? 'save') !== 'save' || ($input['publish'] ?? false) !== false) \jsonOut(['error'=>'Only a person using Care CMS can publish, assign or delete a layout.'], 403);
                 $this->audit($id, $method, $path);
                 \jsonOut($this->store->updateBuilderLibrary($input, 'owner'));
             }

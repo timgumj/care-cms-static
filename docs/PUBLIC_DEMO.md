@@ -2,7 +2,7 @@
 
 The intended demonstration address is `https://care-demo.zorawebdesign.com/`. Do not describe it as live until installation, HTTPS, restrictions and isolation have been verified there.
 
-GitHub Pages is static hosting and cannot execute the PHP backend. Use it only for a public presentation that links to this PHP deployment. The full source repository remains private; individually invited employers can use the review guide without receiving production credentials.
+GitHub Pages is static hosting and cannot execute the PHP backend. Use it only for a public presentation that links to this PHP deployment. Reviewers can use the review guide without receiving production credentials.
 
 The public demo must use fictional VITA content and a dedicated private data directory, separate from the installer, the portfolio website and all client installations. Visitors should be able to edit content and try the shared builder, while account management, integrations, secrets, exports, hosting settings and other administration remain server-restricted with an **Admin Only** explanation.
 
@@ -16,6 +16,6 @@ Run `START-VITA-DEMO.cmd` or `php bin/serve-demo.php` from the repository. Open 
 
 Install the single installer into a **new empty** website directory on the selected subdomain, choosing the VITA starter. Only its `public/` directory may be the document root; keep `app/` and `data/` private. Enable HTTPS. After installation add `'publicDemo'=>true` to the private `app/file-mode/config.php` array and keep `'discourageIndexing'=>true`. Do not enable this on client installations or an existing site. Leave email/integration credentials unset.
 
-Verify `/demo/`, editing/publishing, isolation in a second browser, reset, and direct 403 responses on `/manage/accounts/`, `/manage/connect/`, `/manage/plugins/` and `/api/v1/schema/`. The public entry is `/demo/`, not the private installation administrator account. Run `npm run test:public-demo` before deploying updates. Update application code/assets without overwriting runtime `data/`.
+Verify `/demo/`, editing/publishing, isolation in a second browser, reset, and direct 403 responses on `/manage/accounts/`, `/manage/plugins/connect/`, `/manage/plugins/` and `/api/v1/schema/`. Use `/demo/` as the public entry. Run `npm run test:public-demo` before deploying updates. Preserve runtime `data/` when updating application code and assets.
 
 The Zora demo should launch the same maintained demo implementation rather than maintain another outdated copy of the CMS. Changes to the Zora website are reviewed separately from Care CMS source changes; a source pull request does not deploy the portfolio website.

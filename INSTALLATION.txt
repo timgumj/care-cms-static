@@ -1,0 +1,65 @@
+CARE CMS - HOSTING INSTALLATION
+
+Before you begin
+----------------
+Download the hosting installer ZIP from the Care CMS GitHub releases page.
+You need hosting with PHP 8.2 or newer, HTTPS, and permission to change the
+domain's document root. PHP needs ctype, curl, DOM, fileinfo, GD with WebP,
+iconv, mbstring, OpenSSL and zip. Encrypted backups also require ZipArchive
+with AES support. Ask your host if you are unsure. No database, Composer, or
+Node.js is needed on the server.
+
+The supplied routing configuration is for Apache with rewrite support and
+.htaccess enabled. Other web servers need equivalent routing and access rules.
+
+1. Prepare the hosting
+----------------------
+In your hosting file manager, create a new directory outside all public web
+roots. Upload and extract the ZIP there. It contains app/, data/, and public/.
+Set your domain's document root to the extracted public/ directory, not its
+parent. Keep app/ and data/ outside EVERY publicly accessible document root,
+including other domains and subdomains. Enable HTTPS for the domain.
+
+Make the private data/ directory writable by PHP, without making it public.
+Use a new empty data/ directory; do not use an existing site's data. After
+extraction, remove the uploaded ZIP from the server.
+
+2. Install
+----------
+Open your HTTPS domain. The installer creates a one-time ownership code at
+data/installation-code.txt. Read that file using the private hosting file
+manager and enter the code on the setup screen. The code expires after 24
+hours; after 10 incorrect attempts it is replaced. Reload the page and read
+the new code if needed.
+
+Enter the website name, administrator email and a unique password of 12 to 72
+bytes. Choose the clean website (the default) or the fictional VITA demo,
+and optionally enable plugins. Complete installation, then sign in at
+https://YOUR-DOMAIN/manage/ using your administrator email and password.
+Store the credentials securely. No default administrator password is supplied.
+
+3. Before launch
+----------------
+Under Plugins > Contact forms, set the recipient and send a test email. Ask
+your host about PHP mail delivery if the test fails. Indexing starts
+discouraged; review site settings, content and legal pages before launch.
+The VITA content is fictional and must be replaced for a real website.
+
+Back up the private data/ directory and app/file-mode/config.php securely and
+test your backups. Preserve data/, uploads, and private configuration during
+updates; never extract a fresh installer over an existing installation. There
+is no automatic signed update service: consult the deployment guide for the
+current update procedure and back up first.
+
+Troubleshooting
+---------------
+* Setup reports a document-root or permissions error: point the domain to
+  public/ and ask your host to make the private data/ writable by PHP.
+* Setup reports missing PHP extensions: ask your host to enable them.
+* Setup reports an existing or interrupted installation: do not overwrite or
+  delete data. Inspect the private data directory and server error logs.
+* Pages do not open: check Apache rewrite and .htaccess support, or ask your
+  host to configure equivalent server routing.
+* Email fails: check the contact form recipient and hosting mail settings.
+
+Further guidance: https://github.com/timgumj/care-cms-static/blob/main/docs/DEPLOYMENT.md

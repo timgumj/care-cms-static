@@ -5,9 +5,8 @@ namespace CareFile;
 final class EditorAccess {
     public const KEYS=['text','images','links','design','settings','shared','publish','posts'];
     public static function resolve(array $account): array {
-        $full=($account['role']??'editor')==='admin';$caps=array_fill_keys(self::KEYS,$full);
-        if(!$full)$caps=array_replace($caps,['text'=>true,'images'=>true,'publish'=>true]);
-        foreach($account['editorPermissions']??[] as $key=>$value)if(in_array($key,self::KEYS,true)&&is_bool($value))$caps[$key]=$value;
+        $caps=[];
+        foreach (self::KEYS as $key) $caps[$key]=Access::enabled($account,'editor:'.$key);
         return $caps;
     }
     public static function input(array $input): array {

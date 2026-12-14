@@ -33,8 +33,8 @@
   let active = null;
   let savedFields = '';
   let needsRefresh = false;
-  let mode = 'grid';
-  try { if (localStorage.getItem('care-media-view') === 'list') mode = 'list'; } catch {}
+  let mode = root.dataset.picker === 'true' ? 'grid' : 'list';
+  try { const saved = localStorage.getItem('care-media-view'); if (saved === 'grid' || saved === 'list') mode = saved; } catch {}
 
   const title = file => file.metadata?.title || file.name;
   const month = file => {
@@ -153,7 +153,9 @@
       meta.className = 'media-row-info';
       meta.textContent = [typeLabels[file.type], fileSize(file.bytes), formatter.format(file.date * 1000)].join(' · ');
       if(mode==='list'){
-        const summary=document.createElement('span');summary.className='media-file-summary';const filename=document.createElement('small');filename.className='media-file-name';filename.textContent=file.name;summary.append(name,filename);button.append(visual,summary);
+        const summary=document.createElement('span');summary.className='media-file-summary';summary.append(name);
+        if(title(file)!==file.name){const filename=document.createElement('small');filename.className='media-file-name';filename.textContent=file.name;summary.append(filename);}
+        button.append(visual,summary);
       }else button.append(visual,name,meta);
       button.addEventListener('click', () => {
         if (!bulk || mode === 'list') {
@@ -170,7 +172,18 @@
         const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.fileSelect=file.src;checkbox.setAttribute('aria-label',label('Select: ','Auswählen: ')+title(file));
         checkbox.addEventListener('change',()=>{if(checkbox.checked&&selected.size<50)selected.add(file.src);else selected.delete(file.src);refreshBulk();});
         selectionCell.append(checkbox);card.append(selectionCell);
-        const cell=document.createElement('td');cell.append(button);card.append(cell);
+        const cell=document.createElement('td'),entry=document.createElement('div'),actions=document.createElement('nav');
+        entry.className='media-list-entry';actions.className='media-file-actions';actions.setAttribute('aria-label',label('File actions: ','Dateiaktionen: ')+title(file));
+        const detailButton=document.createElement('button');detailButton.type='button';detailButton.textContent=label('View details','Details ansehen');detailButton.addEventListener('click',()=>openDetails(file));actions.append(detailButton);
+        if(file.type==='image'){
+          const url=new URL(imageUrl(file),location.origin).href;
+          const view=document.createElement('a');view.href=url;view.target='_blank';view.rel='noopener noreferrer';view.textContent=label('View image','Bild ansehen');actions.append(view);
+          const copy=document.createElement('button');copy.type='button';copy.textContent=label('Copy URL','URL kopieren');copy.addEventListener('click',async()=>{
+            try{await navigator.clipboard.writeText(url);status.textContent=label('URL copied.','URL kopiert.');}
+            catch{status.textContent=label('Copy failed. Copy this URL: ','Kopieren fehlgeschlagen. Kopieren Sie diese URL: ')+url;}
+          });actions.append(copy);
+        }
+        entry.append(button,actions);cell.append(entry);card.append(cell);
         for(const text of [typeLabels[file.type]||file.mime,fileSize(file.bytes),pixelSize(file)||'—',formatter.format(file.date*1000)]){const td=document.createElement('td');td.textContent=text;card.append(td);}
       }else card.append(button);
       card.classList.toggle('is-selected',selected.has(file.src));target.append(card);
@@ -186,7 +199,8 @@
   }
 
   const uploadInput=root.querySelector('input[type=file][multiple]');
-  if(uploadInput){const summary=document.createElement('p');summary.setAttribute('role','status');uploadInput.after(summary);uploadInput.addEventListener('change',()=>{summary.textContent=label(uploadInput.files.length+' files selected. You can select several files together.',uploadInput.files.length+' Dateien ausgewählt. Mehrere Dateien können gemeinsam ausgewählt werden.');});}
+  const uploadStatus=get('[data-upload-status]');
+  if(uploadInput)uploadInput.addEventListener('change',()=>{const count=uploadInput.files.length;uploadStatus.textContent=count?label(count+(count===1?' file selected.':' files selected.'),count+(count===1?' Datei ausgewählt.':' Dateien ausgewählt.')):'';});
 
   async function load() {
     const response = await fetch(root.dataset.listUrl, {headers:{Accept:'application/json'}});
@@ -235,7 +249,9 @@
       const dd = document.createElement('dd');
       dt.textContent = key;
       dd.textContent = value;
-      info.append(dt, dd);
+      const item = document.createElement('div');
+      item.append(dt, dd);
+      info.append(item);
     }
     for (const name of ['alt_text', 'title', 'caption', 'description']) form.elements[name].value = file.metadata?.[name] || '';
     savedFields = fields();
@@ -298,6 +314,7 @@
   async function bulkAction(operation, sources) {
     if (busy) return;
     if (operation === 'delete' && !window.confirm(label('Permanently delete the selected files?', 'Ausgewählte Dateien endgültig löschen?'))) return;
+    if (operation === 'optimize' && !window.confirm(label('Create WebP versions and update the published website? WebP, SVG and GIF files are skipped.', 'WebP-Versionen erstellen und die veröffentlichte Website aktualisieren? WebP-, SVG- und GIF-Dateien werden übersprungen.'))) return;
     setBusy(true);
     const feedback = details.open ? detailStatus : status;
     feedback.textContent = label('Working…', 'Wird verarbeitet …');
@@ -392,7 +409,7 @@
     try {
       await navigator.clipboard.writeText(input.value);
       detailStatus.textContent = label('URL copied.', 'URL kopiert.');
-    } catch { input.focus(); input.select(); }
+    } catch { input.focus(); input.select(); detailStatus.textContent = label('Copy failed. Select and copy the URL.', 'Kopieren fehlgeschlagen. Markieren und kopieren Sie die URL.'); }
   });
   variant.addEventListener('submit', async event => {
     event.preventDefault();
@@ -413,11 +430,15 @@
   });
   function openUpload() {
     upload.hidden = false;
+    get('[data-open-upload]').setAttribute('aria-expanded','true');
     get('#media-files').focus();
   }
   get('[data-open-upload]').addEventListener('click', openUpload);
   get('[data-close-upload]').addEventListener('click', () => {
     upload.hidden = true;
+    upload.reset();
+    uploadStatus.textContent = '';
+    get('[data-open-upload]').setAttribute('aria-expanded','false');
     if (location.hash === '#media-upload') history.replaceState(null, '', location.pathname + location.search);
     get('[data-open-upload]').focus();
   });
@@ -428,7 +449,7 @@
     event.preventDefault();
     const submit = upload.querySelector('[type="submit"]');
     submit.disabled = true;
-    status.textContent = label('Uploading…', 'Wird hochgeladen …');
+    uploadStatus.textContent = label('Uploading…', 'Wird hochgeladen …');
     try {
       let data=new FormData(upload);
       if(window.CareImageUpload)data=await window.CareImageUpload.prepare(data);
@@ -437,13 +458,15 @@
       if (!response.ok) throw new Error(payload.error || failed);
       upload.reset();
       upload.hidden = true;
+      uploadStatus.textContent = '';
+      get('[data-open-upload]').setAttribute('aria-expanded','false');
       if (location.hash === '#media-upload') history.replaceState(null, '', location.pathname + location.search);
       for (const filter of [search, type, date, size, dimensions]) filter.value = '';
       limit = 60;
       await load();
       get('[data-open-upload]').focus();
       status.textContent = label('Files uploaded.', 'Dateien hochgeladen.');
-    } catch (error) { status.textContent = error.message || failed; }
+    } catch (error) { uploadStatus.textContent = error.message || failed; }
     finally { submit.disabled = false; }
   });
   status.textContent = label('Loading files…', 'Dateien werden geladen …');

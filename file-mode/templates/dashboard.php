@@ -8,7 +8,8 @@ use CareFile\Renderer as View;
  * @var array<int, int|float> $analytics
  */
 $screenTitle = $t('Dashboard','Übersicht');
-$content = array_filter($site['pages'], static fn(array $page): bool => in_array($page['kind'],['page','article'],true) && !isset($page['trashedAt']));
+$content = array_filter($site['pages'], static fn(array $page): bool => in_array($page['kind'],['page','article'],true) && !isset($page['trashedAt'])
+    && $can(\CareFile\Access::contentFeature($page)) && \CareFile\Plugins::visible($site,$page));
 $pages = count(array_filter($content, static fn(array $page): bool => $page['kind']==='page'));
 $german = count(array_filter($content, static fn(array $page): bool => $page['locale']==='de-AT'));
 $english = count($content)-$german;
@@ -41,20 +42,21 @@ require __DIR__.'/chrome.php';
     <section class="cms-panel cms-dashboard-welcome" aria-labelledby="cms-dashboard-welcome">
       <header><h2 id="cms-dashboard-welcome"><?= $t('Welcome to Care CMS','Willkommen bei Care CMS') ?></h2></header>
       <div class="cms-dashboard-welcome-actions">
-        <a href="/manage/pages/"><?= studioIcon('nav-pages') ?><span><?= $t('Manage pages','Seiten verwalten') ?></span></a>
-        <a href="/manage/library/"><?= studioIcon('nav-media') ?><span><?= $t('Manage images','Bilder verwalten') ?></span></a>
-        <?php if ($admin): ?><a href="/manage/menus/"><?= studioIcon('nav-navigation') ?><span><?= $t('Manage menu','Menü verwalten') ?></span></a><?php endif ?>
+        <?php if ($can('pages')): ?><a href="/manage/pages/"><?= studioIcon('nav-pages') ?><span><?= $t('Manage pages','Seiten verwalten') ?></span></a><?php endif ?>
+        <?php if ($can('articles')&&!$can('pages')): ?><a href="/manage/articles/"><?= studioIcon('nav-articles') ?><span><?= $t('Manage articles','Artikel verwalten') ?></span></a><?php endif ?>
+        <?php if ($can('media')): ?><a href="/manage/library/"><?= studioIcon('nav-media') ?><span><?= $t('Manage images','Bilder verwalten') ?></span></a><?php endif ?>
+        <?php if ($can('menus')): ?><a href="/manage/menus/"><?= studioIcon('nav-navigation') ?><span><?= $t('Manage menu','Menü verwalten') ?></span></a><?php endif ?>
       </div>
     </section>
-    <section class="cms-panel cms-dashboard-compose" aria-labelledby="cms-dashboard-compose">
+    <?php if ($canCreatePage||$canCreateArticle): ?><section class="cms-panel cms-dashboard-compose" aria-labelledby="cms-dashboard-compose">
       <header><h2 id="cms-dashboard-compose"><?= $t('Add content','Inhalte erstellen') ?></h2></header>
       <div class="cms-dashboard-compose-actions">
-        <a class="is-primary" href="<?= $newPage ?>"><?= studioIcon('nav-pages') ?><span><?= $t('New page','Neue Seite') ?></span><?= studioIcon('arrow-right') ?></a>
-        <?php if ($admin || ($editingPermissions['design'] ?? false) || ($editingPermissions['posts'] ?? false)): ?>
+        <?php if ($canCreatePage): ?><a class="is-primary" href="<?= $newPage ?>"><?= studioIcon('nav-pages') ?><span><?= $t('New page','Neue Seite') ?></span><?= studioIcon('arrow-right') ?></a><?php endif ?>
+        <?php if ($canCreateArticle): ?>
           <a href="<?= $newArticle ?>"><?= studioIcon('nav-articles') ?><span><?= $t('New article','Neuer Artikel') ?></span><?= studioIcon('arrow-right') ?></a>
         <?php endif ?>
       </div>
-    </section>
+    </section><?php endif ?>
   </div>
   <div class="cms-dashboard-bottom-row">
     <section class="cms-panel cms-dashboard-quick-info" aria-labelledby="cms-quick-info">

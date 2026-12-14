@@ -40,7 +40,7 @@ require __DIR__.'/chrome.php';
 
 <?php endif?>
 
-<?php if(\CareFile\PageBuilder::enabled()):$requestedPattern=(string)($_GET['pattern']??''); ?>
+<?php if(\CareFile\PageBuilder::enabled()&&$can('workspace:layouts')):$requestedPattern=(string)($_GET['pattern']??''); ?>
 <fieldset class="care-layout-picker"><legend><?=$t('Choose a starting layout','Startlayout auswählen')?></legend>
 <p><?=$t('Start empty or choose a saved page. Each layout creates an independent draft.','Leer beginnen oder eine gespeicherte Seite auswählen. Jedes Layout erstellt einen unabhängigen Entwurf.')?> <a href="/manage/layouts/"><?=$t('Open layout library','Layout-Bibliothek öffnen')?></a></p>
 <label><?=$t('Reusable layout','Wiederverwendbares Layout')?><select name="builderPattern"><option value=""><?=$t('Start empty / use the standard blog design','Leer beginnen / Standard-Blogdesign verwenden')?></option><?php foreach($site['builderLibrary']??[] as $pattern):if(!in_array($pattern['kind'],['page','post'],true)||(!$editingPermissions['design']&&$pattern['kind']!=='post'))continue; $patternKind=$pattern['kind']==='post'?'article':'page';?><option data-kind="<?=$patternKind?>" value="<?=View::escape($pattern['id'])?>" <?=$patternKind!==$kind?'disabled':''?> <?=$patternKind===$kind&&$requestedPattern===$pattern['id']?'selected':''?>><?=View::escape($pattern['name'])?></option><?php endforeach?></select></label>
@@ -50,9 +50,9 @@ require __DIR__.'/chrome.php';
 
 <?php if(!empty($eventScreen)):?><input type="hidden" name="kind" value="article"><?php else:?><label><?= $t('Type','Typ') ?><select name="kind">
 
-  <option value="page" <?= !$editingPermissions['design']?'disabled':'' ?><?= $kind==='page'?' selected':'' ?>><?= $t('Page','Seite') ?></option>
+  <option value="page" <?= !$canCreatePage?'disabled':'' ?><?= $kind==='page'?' selected':'' ?>><?= $t('Page','Seite') ?></option>
 
-  <option value="article"<?= $kind==='article'?' selected':'' ?>><?= $t('Article','Artikel') ?></option>
+  <option value="article" <?= !$canCreateArticle?'disabled':'' ?><?= $kind==='article'?' selected':'' ?>><?= $t('Article','Artikel') ?></option>
 
 </select></label><?php endif?>
 
