@@ -18,13 +18,13 @@ $address = stream_socket_get_name($socket, false);
 fclose($socket);
 $server = proc_open([PHP_BINARY, '-S', $address, '-t', 'public', 'public/index.php'], [0=>['pipe','r'],1=>['file',$fixture['work'].'/ai-server.log','a'],2=>['file',$fixture['work'].'/ai-server.log','a']], $pipes, $fixture['root']);
 fclose($pipes[0]);
-$request = static function (string $path, string $method = 'GET', ?array $input = null, string $token = '', array $extra = []) use ($address): array {
+$request = static function (string $path, string $method = 'GET', ?array $input = null, string $token = '', array $extra = []) use ($address, $fixture): array {
     $headers = ['Accept: application/json'];
     if ($token !== '') $headers[] = 'Authorization: Bearer '.$token;
     if ($input !== null) $headers[] = 'Content-Type: application/json';
     $headers = array_merge($headers, $extra);
     $stream = fopen('http://'.$address.$path, 'r', false, stream_context_create(['http'=>['method'=>$method,'header'=>implode("\r\n", $headers),'content'=>$input === null ? '' : json_encode($input, JSON_THROW_ON_ERROR),'ignore_errors'=>true,'follow_location'=>0,'timeout'=>30]]));
-    if (!$stream) throw new RuntimeException('AI request failed.');
+    if (!$stream) throw new RuntimeException('AI request failed for '.$path."\n".file_get_contents($fixture['work'].'/ai-server.log'));
     $meta = stream_get_meta_data($stream); $body = stream_get_contents($stream); fclose($stream);
     return [(int)substr($meta['wrapper_data'][0], 9, 3), $body];
 };

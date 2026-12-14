@@ -6,9 +6,10 @@ require $fixture['root'].'/file-mode/src/bootstrap.php';
 $store=careFileStore();$ai=new CareFile\AiApi($store);$key=$ai->createKey('Site layout test');
 $socket=stream_socket_server('tcp://127.0.0.1:0',$errno,$error);$address=stream_socket_get_name($socket,false);fclose($socket);
 $process=proc_open([PHP_BINARY,'-S',$address,'-t','public','public/index.php'],[0=>['pipe','r'],1=>['file',$fixture['work'].'/site.log','a'],2=>['file',$fixture['work'].'/site.log','a']],$pipes,$fixture['root']);fclose($pipes[0]);
-$request=static function(string $path,?array $body=null)use($address,$key):array{
+$request=static function(string $path,?array $body=null)use($address,$key,$fixture):array{
  $headers=['Authorization: Bearer '.$key];if($body!==null)$headers[]='Content-Type: application/json';
  $text=file_get_contents('http://'.$address.$path,false,stream_context_create(['http'=>['method'=>$body===null?'GET':'POST','header'=>implode("\r\n",$headers),'content'=>$body===null?'':json_encode($body,JSON_THROW_ON_ERROR),'ignore_errors'=>true,'follow_location'=>0,'timeout'=>30]]));
+ if($text===false||empty($http_response_header[0]))throw new RuntimeException('Request failed for '.$path."\n".file_get_contents($fixture['work'].'/site.log'));
  return [(int)substr($http_response_header[0],9,3),$text];
 };
 $json=static function(array $response):array{if($response[0]!==200)throw new RuntimeException('Request failed: '.$response[0].' '.$response[1]);return json_decode($response[1],true,128,JSON_THROW_ON_ERROR);};
