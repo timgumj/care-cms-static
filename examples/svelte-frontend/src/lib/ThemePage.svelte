@@ -53,4 +53,4 @@
 {#if data.studio?.edit}<nav class="care-frontend-toolbar" aria-label="Care Studio"><a href={data.cmsOrigin+'/manage/'}>Care Studio</a><a href={data.cmsOrigin+'/manage/'}>Dashboard</a><a href={data.cmsOrigin+data.studio.edit}>Edit page</a><span>{data.studio.name}</span></nav>{/if}
 <a class="skip-link" href="#main">Zum Inhalt</a>
 <div data-sveltekit-reload style="display:contents">{#each data.template.nodes as node}<ContentNode {node} {fields} {imageSettings} {hiddenSections} preview={data.preview}/>{/each}</div>
-<style>.care-frontend-toolbar{height:32px;position:relative;z-index:100000;display:flex;align-items:center;gap:20px;background:#111;color:white;padding:0 14px;font:13px Arial,sans-serif}.care-frontend-toolbar a{color:white;text-decoration:none}.care-frontend-toolbar span{margin-left:auto}</style>
+<style>.care-frontend-toolbar{height:32px;position:relative;z-index:100000;display:flex;align-items:center;gap:20px;background:#111;color:white;padding:0 14px;font:13px 'Inter', Arial, sans-serif}.care-frontend-toolbar a{color:white;text-decoration:none}.care-frontend-toolbar span{margin-left:auto}</style>

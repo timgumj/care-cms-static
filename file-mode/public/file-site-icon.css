@@ -5,5 +5,5 @@
 .site-icon-controls label{display:block;margin:16px 0}.site-icon-controls input[type=range]{width:100%;accent-color:#111}.site-icon-tab-preview{display:flex;align-items:center;gap:12px;border:1px solid #ddd;padding:12px}
 .site-icon-actions{display:flex;gap:16px;flex-wrap:wrap}.file-workspace .site-icon-settings button[data-icon-save]{background:#E2F755;color:#111;font-weight:700}.site-icon-settings button:disabled{opacity:.5;cursor:not-allowed}
 .site-icon-settings button{padding:12px 20px;font:inherit;font-weight:600;border:1px solid #111;border-radius:0;background:white;color:#111;cursor:pointer}
-.site-icon-settings [data-icon-message]{min-height:1.6em}.site-icon-settings [data-icon-message][data-error=true]{color:#a50000}
+.site-icon-settings [data-icon-message]{min-height:1.6em}.site-icon-settings [data-icon-message][data-error=true]{color:#111111}
 @media(max-width:650px){.site-icon-crop-layout{grid-template-columns:1fr;gap:16px}.site-icon-crop-layout>canvas{max-width:320px}}

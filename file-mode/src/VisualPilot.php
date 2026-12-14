@@ -29,7 +29,7 @@ final class VisualPilot
     public static function seed(): array {
         $section=static fn($id,$type,$title,$text,$image)=>['id'=>$id,'type'=>$type,'title'=>$title,'text'=>$text,'image'=>$image,'alt'=>'VITA practice','button'=>'Discover our care','href'=>'/pilot-site/about/','layout'=>['columns'=>'equal','imageSide'=>'right','align'=>'center','spacing'=>'large'],'animation'=>'none'];
         return ['schema'=>1,'revision'=>1,'site'=>['name'=>'VITA','tagline'=>'Your health. Our care.','footer'=>'Personal care, every step of the way.'],
-            'design'=>['primary'=>'#234c4d','background'=>'#ffffff','text'=>'#172d33','font'=>'Hanken Grotesk','spacing'=>'comfortable','bodySize'=>17],
+            'design'=>['primary'=>'#234c4d','background'=>'#ffffff','text'=>'#172d33','font'=>'Inter','spacing'=>'comfortable','bodySize'=>17],
             'pages'=>[
                 ['id'=>'home','title'=>'Home','sections'=>[
                     $section('hero-home','hero','Care that starts with you.','A welcoming practice with time to listen, understand and find the right care for you.','/assets/starters/team.webp'),
@@ -105,7 +105,7 @@ final class VisualPilot
         self::only($doc,['schema','revision','site','design','pages']);if(($doc['schema']??null)!==1||!is_int($doc['revision']??null))throw new \InvalidArgumentException('Unsupported pilot document.');
         $site=$doc['site']??[];self::only($site,['name','tagline','footer']);foreach(['name','tagline','footer'] as $key)self::text($site[$key]??null,300);
         $d=$doc['design']??[];self::only($d,['primary','background','text','font','spacing','bodySize']);foreach(['primary','background','text'] as $key)if(!preg_match('/^#[a-f0-9]{6}$/iD',$d[$key]??''))throw new \InvalidArgumentException('Use a six-digit colour.');
-        self::choice($d['font']??null,['Hanken Grotesk','Georgia','Arial']);self::choice($d['spacing']??null,['compact','comfortable','spacious']);if(!is_int($d['bodySize']??null)||$d['bodySize']<14||$d['bodySize']>22)throw new \InvalidArgumentException('Body text must be 14–22 px.');
+        self::choice($d['font']??null,['Inter','Hanken Grotesk','Georgia','Arial']);self::choice($d['spacing']??null,['compact','comfortable','spacious']);if(!is_int($d['bodySize']??null)||$d['bodySize']<14||$d['bodySize']>22)throw new \InvalidArgumentException('Body text must be 14–22 px.');
         $pages=$doc['pages']??[];if(!is_array($pages)||count($pages)!==2||!array_is_list($pages))throw new \InvalidArgumentException('The pilot contains Home and About.');
         $images=array_keys((new FileMedia($this->store,dirname(__DIR__,2).'/public'))->files(false));$ids=[];
         $content=function(array $item)use($images):void{

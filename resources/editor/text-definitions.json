@@ -83,24 +83,10 @@
           }
         },
         {
-          "value": "Hanken Grotesk",
+          "value": "Inter",
           "label": {
-            "en": "Hanken Grotesk",
-            "de": "Hanken Grotesk"
-          }
-        },
-        {
-          "value": "Georgia",
-          "label": {
-            "en": "Georgia",
-            "de": "Georgia"
-          }
-        },
-        {
-          "value": "Arial",
-          "label": {
-            "en": "Arial",
-            "de": "Arial"
+            "en": "Inter",
+            "de": "Inter"
           }
         }
       ]
@@ -267,6 +253,413 @@
       "permission": "design",
       "format": "hex6",
       "emptyInherits": true
+    },
+    "variableWeight": {
+      "control": "number",
+      "label": {
+        "en": "Variable font weight",
+        "de": "Variable Schriftstärke"
+      },
+      "permission": "design",
+      "min": 100,
+      "max": 900,
+      "step": 1,
+      "unit": ""
+    },
+    "letterSpacing": {
+      "control": "number",
+      "label": {
+        "en": "Letter spacing",
+        "de": "Zeichenabstand"
+      },
+      "permission": "design",
+      "min": -5,
+      "max": 20,
+      "step": 0.1,
+      "unit": "px"
+    },
+    "transform": {
+      "control": "select",
+      "label": {
+        "en": "Capitalisation",
+        "de": "Groß- und Kleinschreibung"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "en": "Original",
+            "de": "Original"
+          }
+        },
+        {
+          "value": "uppercase",
+          "label": {
+            "en": "UPPERCASE",
+            "de": "GROSSBUCHSTABEN"
+          }
+        },
+        {
+          "value": "lowercase",
+          "label": {
+            "en": "lowercase",
+            "de": "kleinbuchstaben"
+          }
+        },
+        {
+          "value": "capitalize",
+          "label": {
+            "en": "Title Case",
+            "de": "Wortanfänge groß"
+          }
+        }
+      ]
+    },
+    "fontStyle": {
+      "control": "select",
+      "label": {
+        "en": "Font style",
+        "de": "Schriftstil"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "normal",
+          "label": {
+            "en": "Normal",
+            "de": "Normal"
+          }
+        },
+        {
+          "value": "italic",
+          "label": {
+            "en": "Italic",
+            "de": "Kursiv"
+          }
+        },
+        {
+          "value": "oblique",
+          "label": {
+            "en": "Oblique",
+            "de": "Schräg"
+          }
+        }
+      ]
+    },
+    "decoration": {
+      "control": "select",
+      "label": {
+        "en": "Text decoration",
+        "de": "Textdekoration"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "en": "None",
+            "de": "Keine"
+          }
+        },
+        {
+          "value": "underline",
+          "label": {
+            "en": "Underline",
+            "de": "Unterstrichen"
+          }
+        },
+        {
+          "value": "line-through",
+          "label": {
+            "en": "Strikethrough",
+            "de": "Durchgestrichen"
+          }
+        },
+        {
+          "value": "overline",
+          "label": {
+            "en": "Overline",
+            "de": "Überstrichen"
+          }
+        }
+      ]
+    },
+    "direction": {
+      "control": "select",
+      "label": {
+        "en": "Text direction",
+        "de": "Textrichtung"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "ltr",
+          "label": {
+            "en": "Left to right",
+            "de": "Links nach rechts"
+          }
+        },
+        {
+          "value": "rtl",
+          "label": {
+            "en": "Right to left",
+            "de": "Rechts nach links"
+          }
+        }
+      ]
+    },
+    "wrap": {
+      "control": "select",
+      "label": {
+        "en": "Line wrapping",
+        "de": "Zeilenumbruch"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "wrap",
+          "label": {
+            "en": "Wrap normally",
+            "de": "Normal umbrechen"
+          }
+        },
+        {
+          "value": "nowrap",
+          "label": {
+            "en": "Single line",
+            "de": "Eine Zeile"
+          }
+        },
+        {
+          "value": "balance",
+          "label": {
+            "en": "Balanced lines",
+            "de": "Ausgeglichene Zeilen"
+          }
+        },
+        {
+          "value": "pretty",
+          "label": {
+            "en": "Optimised paragraphs",
+            "de": "Optimierte Absätze"
+          }
+        }
+      ]
+    },
+    "hyphens": {
+      "control": "select",
+      "label": {
+        "en": "Hyphenation",
+        "de": "Silbentrennung"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "en": "Off",
+            "de": "Aus"
+          }
+        },
+        {
+          "value": "manual",
+          "label": {
+            "en": "Manual",
+            "de": "Manuell"
+          }
+        },
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "de": "Automatisch"
+          }
+        }
+      ]
+    },
+    "opticalSizing": {
+      "control": "select",
+      "label": {
+        "en": "Optical sizing",
+        "de": "Optische Größenanpassung"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "de": "Automatisch"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "en": "Off",
+            "de": "Aus"
+          }
+        }
+      ]
+    },
+    "columns": {
+      "control": "select",
+      "label": {
+        "en": "Text columns",
+        "de": "Textspalten"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": 1,
+          "label": {
+            "en": "1",
+            "de": "1"
+          }
+        },
+        {
+          "value": 2,
+          "label": {
+            "en": "2",
+            "de": "2"
+          }
+        },
+        {
+          "value": 3,
+          "label": {
+            "en": "3",
+            "de": "3"
+          }
+        },
+        {
+          "value": 4,
+          "label": {
+            "en": "4",
+            "de": "4"
+          }
+        }
+      ]
+    },
+    "shadow": {
+      "control": "select",
+      "label": {
+        "en": "Text shadow",
+        "de": "Textschatten"
+      },
+      "permission": "design",
+      "options": [
+        {
+          "value": null,
+          "label": {
+            "en": "Website default",
+            "de": "Website-Standard"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "en": "None",
+            "de": "Keiner"
+          }
+        },
+        {
+          "value": "soft",
+          "label": {
+            "en": "Soft",
+            "de": "Weich"
+          }
+        },
+        {
+          "value": "strong",
+          "label": {
+            "en": "Strong",
+            "de": "Stark"
+          }
+        },
+        {
+          "value": "outline",
+          "label": {
+            "en": "Outline",
+            "de": "Kontur"
+          }
+        }
+      ]
+    },
+    "strokeWidth": {
+      "control": "number",
+      "label": {
+        "en": "Text stroke width",
+        "de": "Text-Konturstärke"
+      },
+      "permission": "design",
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "unit": "px"
+    },
+    "strokeColor": {
+      "control": "color",
+      "label": {
+        "en": "Text stroke colour",
+        "de": "Text-Konturfarbe"
+      },
+      "permission": "design"
     }
   },
   "boxRanges": {

@@ -234,6 +234,7 @@ final class Store
             if ($page['kind']==='article' && ($publish || array_key_exists('fields',$input))) {
                 $page['fields'] = Fields::clean($site,$page['category']??SiteOptions::defaults($site)['default_category'],array_key_exists('fields',$input)?$input['fields']:[],$page['fields']??[],$publish);
             }
+            if($publish&&!(Workspace::rules($this->accounts()[$author])['publishing']??true))throw new \InvalidArgumentException('Publishing is locked for this account.');
             EditorAccess::assertPage($previous,$page,$caps,$publish);
             Workspace::assertPage($previous,$page,Workspace::rules($this->accounts()[$author]));
             $page['version']++;
@@ -309,7 +310,8 @@ final class Store
         }
         if(array_key_exists('builderDocument',$input)){
             if(!is_array($input['builderDocument']))throw new \InvalidArgumentException('Invalid visual page.');
-            $site=$this->workspace();$base=PageBuilder::load($page,$site);$sources=PageBuilder::sources($base['sources'],$site);
+            $site=$this->workspace();$base=PageBuilder::load($page,$site);
+            $sources=PageBuilder::sources($base['sources'],$site);
             $images=array_keys((new FileMedia($this,dirname(__DIR__,2).'/public'))->files(false));
             PageBuilder::validate($input['builderDocument'],$sources,false,$images);
             $page['builderDocument']=$input['builderDocument'];$page['builderSources']=$base['sources']+PageBuilder::usedSources($page['builderDocument'],$sources);if(strlen(json_encode($page['builderSources'],JSON_THROW_ON_ERROR))>4000000)throw new \InvalidArgumentException('This page contains too many original components.');
@@ -634,6 +636,7 @@ final class Store
             if($base['version']!==$input['version'])throw new Conflict('The global layout changed. Read it again before saving.');
             $account=$this->accounts()[$author]??throw new \InvalidArgumentException('Unknown editing account.');$caps=EditorAccess::resolve($account);
             if(!$caps['design']||!$caps['shared']||($input['publish']&&!$caps['publish']))throw new \InvalidArgumentException('Global layout editing is locked for this account.');
+            if($input['publish']&&!(Workspace::rules($account)['publishing']??true))throw new \InvalidArgumentException('Publishing is locked for this account.');
             $sources=PageBuilder::sources($base['sources'],$site);
             PageBuilder::validate($input['document'],$sources,false,array_keys((new FileMedia($this,dirname(__DIR__,2).'/public'))->files(false)));
             if(count($input['document']['nodes'])!==1||($input['document']['nodes'][0]['tag']??'')!==$slot)throw new \InvalidArgumentException('A global layout needs one matching header or footer root.');
@@ -898,6 +901,19 @@ final class Store
     {
         $file = $this->root.'/profiles.json';
         return is_file($file)?($this->read($file)[$id]??[]):[];
+    }
+
+    public function showWelcomeGuideOnce(string $id): bool
+    {
+        return $this->locked(function()use($id):bool {
+            if(!isset($this->accounts()[$id]))return false;
+            $file=$this->root.'/profiles.json';
+            $profiles=is_file($file)?$this->read($file):[];
+            if(!empty($profiles[$id]['welcomeGuideShownAt']))return false;
+            $profiles[$id]['welcomeGuideShownAt']=gmdate('c');
+            $this->write($file,$profiles);
+            return true;
+        });
     }
 
     public function saveWorkspacePreferences(string $id,array $input,int $version): array

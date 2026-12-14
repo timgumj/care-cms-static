@@ -1,5 +1,5 @@
 /* Standalone Care CMS integration for the Vita styles. */
-body.care-pack-vita { margin: 0; font-family: Inter, Arial, sans-serif; }
+body.care-pack-vita { margin: 0; font-family: 'Inter', Arial, sans-serif; }
 .care-pack-vita .vh-header-shell .cp-shell { width: min(1296px, calc(100% - 88px)); margin-inline: auto; }
 .care-pack-vita .vh-header-shell .cp-header { position: static; }
 .care-pack-vita.cms-has-toolbar:has(.vh-hero) .vh-header-shell { top: var(--cms-toolbar-height, 36px); }

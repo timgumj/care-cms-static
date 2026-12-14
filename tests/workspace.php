@@ -27,4 +27,7 @@ $changed=$before;array_pop($changed['builderDocument']['nodes'][0]['children']);
 $format=$all;$format['modules']=false;$format['reorder']=false;$changed=$before;$text=&$changed['builderDocument']['nodes'][0]['children'][1]['children'][0];$text=['id'=>'formatting-wrapper','type'=>'element','tag'=>'strong','props'=>[],'children'=>[$text]];Workspace::assertPage($before,$changed,$format);expect(true,'formatting can remain enabled independently of adding or moving modules');
 rejects(fn()=>Workspace::assertPage($before,$changed,$basic),'forged inline formatting is rejected');
 rejects(fn()=>$store->updateBuilderLibrary(['version'=>1,'name'=>'Forbidden layout','kind'=>'page','document'=>$import['document']],$client),'layout permissions are enforced in the storage layer');
+$changed=$before;$changed['title']='Blocked title';rejects(fn()=>Workspace::assertPage($before,$changed,$basic),'client metadata restrictions are enforced when saving');
+$changed=$before;$changed['builderDocument']['nodes'][0]['children'][1]['children']=[['id'=>'blockedlink','type'=>'element','tag'=>'a','props'=>['href'=>'/contact/'],'children'=>[['id'=>'linktext','type'=>'text','text'=>'Link']]]];rejects(fn()=>Workspace::assertPage($before,$changed,array_replace($all,['links'=>false])),'forged link changes are rejected');
+$page=$store->workspace()['pages']['vita-en-about'];rejects(fn()=>$store->updatePage($page['id'],$page['version'],[],true,$client),'publishing restrictions are enforced in storage');
 echo "Workspace policy checks passed.\n";

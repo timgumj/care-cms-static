@@ -1,23 +1,28 @@
 <?php
 use CareFile\Renderer as View;
 
-$screenTitle = $t('Overview','Übersicht');
+/**
+ * @var callable(string, string): string $t
+ * @var array<string, mixed> $site
+ * @var array<string, mixed> $live
+ * @var array<int, int|float> $analytics
+ */
+$screenTitle = $t('Dashboard','Übersicht');
 $content = array_filter($site['pages'], static fn(array $page): bool => in_array($page['kind'],['page','article'],true) && !isset($page['trashedAt']));
 $pages = count(array_filter($content, static fn(array $page): bool => $page['kind']==='page'));
 $german = count(array_filter($content, static fn(array $page): bool => $page['locale']==='de-AT'));
+$english = count($content)-$german;
 $published = count(array_intersect_key($content,$live['pages']));
+$publishedPercent = count($content) ? round($published/count($content)*100,1) : 0;
 $stats = [
-  [$t('Pages','Seiten'),$pages,$t('Website pages','Website-Seiten')],
-  [$t('Articles','Artikel'),count($content)-$pages,$t('Journal entries','Journal-Beiträge')],
-  [$t('Published','Veröffentlicht'),$published,$t('Content items online','Inhalte online')],
-  [$t('Drafts','Entwürfe'),count($content)-$published,$t('Not yet published','Noch nicht veröffentlicht')],
-  ['DE',$german,$t('German content items','Deutsche Inhalte')],
-  ['EN',count($content)-$german,$t('English content items','Englische Inhalte')],
-  [$t('Total content','Inhalte gesamt'),count($content),$t('Pages and articles','Seiten und Artikel')],
-  [$t('Content languages','Inhaltssprachen'),count(array_unique(array_column($content,'locale'))),$t('Languages with content','Sprachen mit Inhalten')],
+  ['published',$t('Published','Veröffentlicht'),$published],
+  ['drafts',$t('Drafts','Entwürfe'),count($content)-$published],
+  ['pages',$t('Pages','Seiten'),$pages],
+  ['articles',$t('Articles','Artikel'),count($content)-$pages],
 ];
 uasort($content,static fn(array $a,array $b): int => strcmp($b['updatedAt'],$a['updatedAt']));
-$entries = array_slice($content,0,5);
+$entries = array_slice($content,0,3);
+$displayName = trim((string) ($_SESSION['displayName'] ?? ''));
 
 require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
@@ -25,45 +30,82 @@ require __DIR__.'/chrome.php';
 <main class="file-workspace-content">
 <div class="cms-dashboard">
   <div class="cms-overview-heading">
-    <div class="cms-overview-title"><h1><?= $screenTitle ?></h1><p><?= $t('Manage your website, content and practice.','Website, Inhalte und Praxis verwalten.') ?></p></div>
-    <div><button type="button" class="cms-outline-button" data-care-guide-open><?= $t('Quick guide','Kurzanleitung') ?></button> <a class="cms-outline-button" href="<?= View::escape($homepageUrl) ?>" target="_blank" rel="noopener noreferrer"><?= $t('Visit site','Website ansehen') ?> <?= studioIcon('arrow-up-right') ?></a>
-      <a class="cms-solid-button" href="<?= $newPage ?>">+ <?= $t('New page','Neue Seite') ?></a></div>
+    <div class="cms-overview-title cms-dashboard-greeting">
+      <h1><strong><?= $t('Welcome!','Willkommen!') ?></strong><span><?= View::escape($displayName) ?></span></h1>
+    </div>
+    <div><button type="button" class="cms-outline-button" data-care-guide-open><?= $t('Quick guide','Kurzanleitung') ?></button>
+      <a class="cms-outline-button" href="<?= View::escape($homepageUrl) ?>" target="_blank" rel="noopener noreferrer"><?= $t('Visit site','Website ansehen') ?> <?= studioIcon('arrow-up-right') ?></a></div>
   </div>
   <?php require __DIR__.'/guide.php'; ?>
-  <section class="cms-dashboard-band" aria-labelledby="cms-publishing">
-    <h2 id="cms-publishing"><?= $t('Languages & publishing','Sprachen & Veröffentlichung') ?></h2>
-    <div class="cms-overview-stats cms-publishing-stats">
-      <?php foreach ($stats as [$label,$number,$detail]): ?><div><span><?= View::escape($label) ?></span><strong><?= $number ?></strong><small><?= View::escape($detail) ?></small></div><?php endforeach ?>
-    </div>
-  </section>
-  <section class="cms-panel cms-dashboard-band" aria-labelledby="cms-page-views">
-    <header class="cms-analytics-header">
-      <h3 id="cms-page-views"><?= $t('Website analytics · Last 30 days','Website-Statistik · Letzte 30 Tage') ?></h3>
-      <p class="cms-analytics-note"><?= $t('Counts public page requests, including repeat visits. No analytics cookies or visitor profiles.','Zählt öffentliche Seitenaufrufe einschließlich wiederholter Besuche. Ohne Analyse-Cookies oder Besucherprofile.') ?></p>
+  <div class="cms-dashboard-top-row">
+    <section class="cms-panel cms-dashboard-welcome" aria-labelledby="cms-dashboard-welcome">
+      <header><h2 id="cms-dashboard-welcome"><?= $t('Welcome to Care CMS','Willkommen bei Care CMS') ?></h2></header>
+      <div class="cms-dashboard-welcome-actions">
+        <a href="/manage/pages/"><?= studioIcon('nav-pages') ?><span><?= $t('Manage pages','Seiten verwalten') ?></span></a>
+        <a href="/manage/library/"><?= studioIcon('nav-media') ?><span><?= $t('Manage images','Bilder verwalten') ?></span></a>
+        <?php if ($admin): ?><a href="/manage/menus/"><?= studioIcon('nav-navigation') ?><span><?= $t('Manage menu','Menü verwalten') ?></span></a><?php endif ?>
+      </div>
+    </section>
+    <section class="cms-panel cms-dashboard-compose" aria-labelledby="cms-dashboard-compose">
+      <header><h2 id="cms-dashboard-compose"><?= $t('Add content','Inhalte erstellen') ?></h2></header>
+      <div class="cms-dashboard-compose-actions">
+        <a class="is-primary" href="<?= $newPage ?>"><?= studioIcon('nav-pages') ?><span><?= $t('New page','Neue Seite') ?></span><?= studioIcon('arrow-right') ?></a>
+        <?php if ($admin || ($editingPermissions['design'] ?? false) || ($editingPermissions['posts'] ?? false)): ?>
+          <a href="<?= $newArticle ?>"><?= studioIcon('nav-articles') ?><span><?= $t('New article','Neuer Artikel') ?></span><?= studioIcon('arrow-right') ?></a>
+        <?php endif ?>
+      </div>
+    </section>
+  </div>
+  <div class="cms-dashboard-bottom-row">
+    <section class="cms-panel cms-dashboard-quick-info" aria-labelledby="cms-quick-info">
+      <header>
+        <h2 id="cms-quick-info"><?= $t('Quick info','Kurzübersicht') ?></h2>
+        <div class="cms-dashboard-languages" aria-label="<?= $t('Content by language','Inhalte nach Sprache') ?>">
+          <span><b>DE</b><?= $german ?></span><span><b>EN</b><?= $english ?></span>
+        </div>
+      </header>
+      <div class="cms-dashboard-quick-info-body">
+        <ul class="cms-dashboard-quick-info-list">
+          <?php foreach ($stats as [$kind,$label,$number]): ?>
+            <li class="is-<?= $kind ?>"><span><i aria-hidden="true"></i><?= View::escape($label) ?></span><strong><?= $number ?></strong></li>
+          <?php endforeach ?>
+        </ul>
+        <div class="cms-dashboard-chart" role="img" aria-label="<?= View::escape($t('Published content','Veröffentlichte Inhalte')) ?>: <?= $publishedPercent ?>%">
+          <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <circle class="cms-dashboard-chart-track" cx="50" cy="50" r="40" pathLength="100"></circle>
+            <circle class="cms-dashboard-chart-value" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="<?= number_format($publishedPercent,1,'.','') ?> <?= number_format(100-$publishedPercent,1,'.','') ?>"></circle>
+          </svg>
+          <span><strong><?= number_format($publishedPercent,0) ?>%</strong><small><?= $t('published','veröffentlicht') ?></small></span>
+        </div>
+      </div>
+      </section>
+    <section class="cms-panel cms-dashboard-activity" aria-labelledby="cms-activity">
+      <header><h2 id="cms-activity"><?= $t('Recent activities','Letzte Aktivitäten') ?></h2><a href="/manage/pages/"><?= $t('View all','Alle anzeigen') ?> <?= studioIcon('arrow-right') ?></a></header>
+      <div class="cms-dashboard-activity-list">
+        <?php foreach ($entries as $page): ?>
+          <a href="/manage/edit/<?= rawurlencode($page['id']) ?>/">
+            <span class="cms-dashboard-activity-icon"><?= studioIcon($page['kind']==='article'?'nav-articles':'nav-pages') ?></span>
+            <span class="cms-dashboard-activity-copy">
+              <strong><?= View::escape($page['title']) ?></strong>
+              <small><?= $page['kind']==='article'?$t('Article','Artikel'):$t('Page','Seite') ?> · <?= View::escape(\CareFile\SiteOptions::formatDate($site,$page['updatedAt'])) ?></small>
+            </span>
+          </a>
+        <?php endforeach ?>
+        <?php if (!$entries): ?><p class="cms-dashboard-empty"><?= $t('Nothing here yet.','Noch keine Einträge.') ?></p><?php endif ?>
+      </div>
+    </section>
+  </div>
+  <section class="cms-panel cms-dashboard-traffic" aria-labelledby="cms-traffic">
+    <header class="cms-dashboard-traffic-heading">
+      <h2 id="cms-traffic"><?= $t('Traffic','Besuche') ?></h2>
+      <p><?= $t('Last 30 days · no cookies','30 Tage · ohne Cookies') ?></p>
     </header>
     <div class="cms-overview-stats cms-analytics-stats">
-      <?php foreach ([$t('Total views','Aufrufe insgesamt'),$t('Active days','Aktive Tage'),$t('Distinct pages viewed','Aufgerufene Seiten'),$t('Average per day','Durchschnitt pro Tag'),$t('Today','Heute')] as $i=>$label): ?>
-      <div><span><?= $label ?></span><strong><?= $i===3?number_format($analytics[$i],1,$t('.',','),''):$analytics[$i] ?></strong></div>
-      <?php endforeach ?>
+      <?php foreach ([$t('Views','Aufrufe'),$t('Active days','Aktive Tage'),$t('Unique pages','Einzigartige Seiten'),$t('Average per day','Ø pro Tag'),$t('Today','Heute')] as $i=>$label): ?>
+        <div><span><?= $label ?></span><strong><?= $i===3?number_format($analytics[$i],1,$t('.',','),''):$analytics[$i] ?></strong></div>
+          <?php endforeach ?>
     </div>
   </section>
-  <div class="cms-dashboard-grid">
-    <div class="cms-dashboard-column">
-      <section class="cms-panel"><header><h3><?= $t('Recent content','Zuletzt bearbeitet') ?></h3><a href="/manage/pages/"><?= $t('View all pages','Alle Seiten') ?></a></header>
-        <?php require __DIR__.'/content-table.php'; ?>
-      </section>
-    </div>
-    <div class="cms-dashboard-column">
-      <section class="cms-panel"><header><h3><?= $t('Quick links','Direktzugriff') ?></h3><?= studioIcon('link') ?></header>
-        <div class="cms-quick-links">
-          <a href="/manage/library/"><?= $t('Manage images','Bilder verwalten') ?><?= studioIcon('arrow-right') ?></a>
-          <a href="/manage/announcements/"><?= $t('Post an announcement','Ankündigung erstellen') ?><?= studioIcon('arrow-right') ?></a>
-          <?php if ($admin): ?><a href="/manage/menus/"><?= $t('Edit navigation menus','Menüs bearbeiten') ?><?= studioIcon('arrow-right') ?></a>
-          <a href="/manage/booking/"><?= $t('Booking settings','Terminbuchung') ?><?= studioIcon('arrow-right') ?></a><?php endif ?>
-        </div>
-      </section>
-    </div>
-  </div>
   <?php require __DIR__.'/footer.php'; ?>
 </div>
 </main></body></html>

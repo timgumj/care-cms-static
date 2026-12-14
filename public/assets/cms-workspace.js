@@ -3,6 +3,11 @@
  document.body.classList.remove('ea-dark-scheme');
  document.body.classList.add('ea-light-scheme');
  document.body.setAttribute('data-bs-theme','light');
+ // Backend destinations stay in this workspace; frontend previews keep their own tab.
+ for(const link of document.querySelectorAll('a[href]')){
+  const url=new URL(link.href,location.href);
+  if(url.origin===location.origin&&url.pathname.startsWith('/manage/')&&!/^\/manage\/(?:content-view|media\/download)\//.test(url.pathname))link.target='_self';
+ }
  const collapse=document.querySelector('[data-sidebar-collapse]');
  const userFilter=document.querySelector('[data-cms-user-filter]');
  if(userFilter){

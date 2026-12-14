@@ -1,0 +1,46 @@
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {execFileSync,spawn}=require('node:child_process'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),work=fs.mkdtempSync(path.join(os.tmpdir(),'care-settings-ui-')),data=path.join(work,'data'),php=process.env.PHP_BINARY||'php',origin='http://127.0.0.1:8088';
+const username='test-'+crypto.randomBytes(5).toString('hex'),password=crypto.randomBytes(20).toString('hex');
+const output=process.env.CARE_TEST_OUTPUT||work;fs.mkdirSync(output,{recursive:true});
+execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--origin='+origin,'--starter=vita'],{cwd:root,input:password+'\n'});
+const env={...process.env,CARE_FILE_ROOT:data,CARE_THEME_MEDIA_ROOT:path.join(root,'examples/vita/theme'),CARE_FRONTEND_ORIGIN:origin};
+const server=spawn(php,['-S','127.0.0.1:8088','-t','public','public/index.php'],{cwd:root,env,windowsHide:true,stdio:['ignore','ignore','pipe']});
+server.stderr.on('data',d=>fs.appendFileSync(path.join(work,'server.log'),d));
+(async()=>{let browser,page;try{
+  for(let i=0;i<80;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(r=>setTimeout(r,150));}
+  browser=await chromium.launch(process.env.CARE_BROWSER_CHANNEL?{channel:process.env.CARE_BROWSER_CHANNEL}:{});
+  page=await browser.newPage({viewport:{width:1600,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
+  await page.goto(origin+'/manage/login/');await page.locator('[name=username]').fill(username);await page.locator('[name=password]').fill(password);
+  await Promise.all([page.waitForURL('**/manage/'),page.locator('button[type=submit]').click()]);await page.goto(origin+'/manage/care-options/');
+  const tab=name=>page.getByRole('tab',{name,exact:true});
+  assert.equal(await page.getByRole('tab').count(),6);assert.deepEqual(await tab('General').evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundImage,s.borderBottomColor,s.fontWeight];}),['rgb(0, 0, 0)','none','rgba(0, 0, 0, 0)','700'],'active tab uses bold black text with no underline');assert.equal(await page.getByRole('tabpanel').filter({visible:true}).count(),1);
+  await page.locator('[name=smoothScrolling]').check();await page.locator('[name=date_format]').selectOption('Y-m-d');
+  assert.equal(await page.locator('[name=smoothScrolling]').evaluate(el=>Math.round(el.getBoundingClientRect().width)),42,'switch keeps its proper track width');
+  assert.equal(await page.locator('[name=smoothScrolling]').evaluate(el=>getComputedStyle(el,'::before').borderRadius),'50%','switch thumb remains round');
+  await page.screenshot({path:path.join(output,'settings-general.png'),fullPage:true});
+  await tab('Typography').click();await page.locator('[name=googleFonts]').check();await page.locator('[name=font]').selectOption('Inter');
+  await tab('Social links').click();await page.locator('[name="social[facebook][enabled]"]').check();await page.locator('[name="social[facebook][url]"]').fill('https://facebook.com/example');
+  await tab('Google Maps').click();await page.locator('[name=maps]').check();
+  await tab('General').click();await page.getByRole('button',{name:'Publish Care Options',exact:true}).click();
+  await page.locator('[name=mapsKey]').waitFor();
+  assert.equal(await tab('Google Maps').getAttribute('aria-selected'),'true','invalid hidden field is revealed');
+  await page.locator('[name=maps]').uncheck();
+  await tab('Custom code').click();await page.locator('[name=css]').fill('body{--settings-test:1}');await page.locator('[name=js]').fill('document.documentElement.dataset.settingsTest="active";');
+  assert.equal(await page.locator('[name=css]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(17, 17, 17)','code surface stays dark');
+  await page.locator('[data-code-expand]').first().click();assert.equal(await page.locator('[data-code-expand]').first().getAttribute('aria-expanded'),'true');
+  await page.screenshot({path:path.join(output,'settings-code.png'),fullPage:true});
+  await page.getByRole('button',{name:'Publish Care Options',exact:true}).click();await page.waitForURL('**status=saved');
+  await page.goto(origin+'/en/');await page.waitForFunction(()=>document.documentElement.dataset.settingsTest==='active');assert.equal(await page.locator('[data-care-smooth-scroll]').count(),1);assert.equal(await page.locator('[data-care-custom-css]').count(),1);assert.equal(await page.locator('a[href="https://facebook.com/example"]').count(),1);
+  await page.goto(origin+'/manage/care-options/');await tab('Custom code').click();await page.locator('[name=cssEnabled]').uncheck();await page.locator('[name=jsEnabled]').uncheck();
+  await page.getByRole('button',{name:'Save changes',exact:true}).click();await page.waitForURL('**status=saved');assert.equal(await page.locator('[name=js]').inputValue(),'document.documentElement.dataset.settingsTest="active";');
+  await page.goto(origin+'/en/');await page.waitForLoadState('networkidle');assert.equal(await page.locator('[data-care-custom-css]').count(),0);assert.equal(await page.evaluate(()=>document.documentElement.dataset.settingsTest),undefined);
+  await page.goto(origin+'/manage/care-options/');await tab('General').click();await tab('General').focus();await page.keyboard.press('ArrowRight');assert.equal(await tab('Typography').getAttribute('aria-selected'),'true');
+  await page.setViewportSize({width:390,height:844});await tab('Social links').click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile options must fit');await page.screenshot({path:path.join(output,'settings-mobile.png'),fullPage:true});
+  await page.setViewportSize({width:1600,height:1000});await page.goto(origin+'/manage/settings/general/');
+  const before=await page.locator('[name=title]').inputValue();await page.locator('[name=tagline]').fill('Settings UI test');await page.getByRole('button',{name:'Save settings',exact:true}).click();await page.waitForURL('**status=saved');assert.equal(await page.locator('[name=title]').inputValue(),before);assert.equal(await page.locator('[name=tagline]').inputValue(),'Settings UI test');
+  await page.screenshot({path:path.join(output,'settings-website.png'),fullPage:true});
+  for(const section of ['general','reading','writing']){await page.setViewportSize({width:390,height:844});await page.goto(origin+'/manage/settings/'+section+'/');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile '+section+' must fit');}
+  assert.deepEqual(errors,[]);console.log('PASS: settings tabs, keyboard navigation, validation, publication, preserved disabled code, smooth scrolling, general settings and mobile layouts');console.log('Screenshots: '+output);
+}catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});console.error(error);console.error('Fixture: '+work);process.exitCode=1;}finally{await browser?.close();server.kill();}})();

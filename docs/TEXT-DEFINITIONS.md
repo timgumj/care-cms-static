@@ -20,3 +20,10 @@ Image, button and section definitions can be consolidated later, one type at a t
 ## Provenance and licensing
 
 These definitions and their loader are original Care implementation based on Care's existing values and workflows. No Grav source files, themes or dependencies were added in this change. Grav's blueprint concept was discussed as an architectural reference. Existing Care and third-party dependency licenses remain applicable and unchanged. Future third-party code reuse must retain the notices required by its own license; renaming or restyling copied code is not a substitute for compliance.
+
+
+## Optional text design fields
+
+The shared version-1 contract now accepts optional variable font weight, letter spacing, capitalisation, font style, decoration, text direction, wrapping, hyphenation, optical sizing, columns, shadow presets and stroke width/colour. They default to inheritance when absent; the existing defaultStyle object stays unchanged. PHP validates finite numeric ranges, registered choices and hex colours before producing CSS. Native page rendering and the structured frontend both support these values.
+
+The native rich-text toolbar preserves validated inline elements, including subscript and superscript. Lists, headings, quotes and dividers require block-capable design access and use an internal richtext module with a div root. Imported paragraph/heading sources can promote to this module; arbitrary original components cannot change their element identity. All published output still goes through the normal page validator and renderer. Authored newlines are preserved inside text content without converting layout indentation into visible breaks.

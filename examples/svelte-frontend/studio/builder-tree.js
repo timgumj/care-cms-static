@@ -8,7 +8,7 @@ export function treeIndex(document){
 export function moduleRecord(index,id){
  let record=index.byId.get(id);if(!record)return null;
  if(record.node.type==='text'&&record.parent)record=index.byId.get(record.parent.id);
- while(record?.parent&&['span','strong','em','b','i','u','s','small','time'].includes(record.node.tag)&&['p','a','h1','h2','h3','h4','h5','h6','span','strong','em','b','i','u','s','li'].includes(record.parent.tag))record=index.byId.get(record.parent.id);
+ while(record?.parent&&['span','strong','em','b','i','u','s','sub','sup','small','time'].includes(record.node.tag)&&['p','a','h1','h2','h3','h4','h5','h6','span','strong','em','b','i','u','s','sub','sup','li'].includes(record.parent.tag))record=index.byId.get(record.parent.id);
  return record;
 }
 function below(index,id,ancestor){let record=index.byId.get(id);while(record){if(record.node.id===ancestor)return true;record=record.parent?index.byId.get(record.parent.id):null;}return false;}

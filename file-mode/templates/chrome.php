@@ -1,5 +1,13 @@
 <?php
 use CareFile\Renderer as View;
+
+/**
+ * @var callable(string, string): string $t
+ * @var string $view
+ * @var string $language
+ * @var array<string, mixed> $languageQuery
+ * @var array<string, bool> $editingPermissions
+ */
 $site??=careFileStore()->workspace();
 
 $active = $active ?? $view;
@@ -57,6 +65,7 @@ if($admin||\CareFile\PublicDemo::enabled())$groups[3][1][]=['plugins',$t('Plugin
     <button type="button" class="cms-mobile-sidebar-toggle" data-cms-sidebar-toggle aria-controls="cms-admin-sidebar" aria-expanded="false" aria-label="<?= $t('Navigation','Navigation') ?>"><?= studioIcon('menu') ?></button>
     <div class="cms-toolbar-brand"><span class="cms-mark" aria-hidden="true">C</span><span>Care Studio</span></div>
     <a href="<?= View::escape($homepageUrl) ?>" target="_blank" rel="noopener noreferrer"><?= studioIcon('arrow-up-right') ?><span><?= $t('Visit site','Website ansehen') ?></span></a>
+    <?php if (\CareFile\Plugins::enabled($site,'announcements')): ?><a class="cms-toolbar-secondary" href="/manage/announcements/"><?= studioIcon('nav-announcements') ?><span><?= $t('News','Neuigkeiten') ?></span></a><?php endif ?>
     <details class="cms-toolbar-dropdown">
       <summary><?= studioIcon('plus') ?><?= $t('New','Neu') ?><span class="cms-chevron"><?= studioIcon('chevron-down') ?></span></summary>
       <div class="cms-toolbar-dropdown-panel">
@@ -70,14 +79,13 @@ if($admin||\CareFile\PublicDemo::enabled())$groups[3][1][]=['plugins',$t('Plugin
   <div class="cms-toolbar-right">
     <div class="cms-toolbar-languages">
       <?php foreach (['de','en'] as $locale): ?>
-      <a href="?<?= View::escape(http_build_query(array_merge($languageQuery,['_locale'=>$locale]))) ?>" lang="<?= $locale ?>"<?= $language===$locale?' aria-current="true"':'' ?>><?= strtoupper($locale) ?></a>
+      <a href="?<?= View::escape(http_build_query(array_merge($languageQuery,['_locale'=>$locale]))) ?>" target="_self" lang="<?= $locale ?>"<?= $language===$locale?' aria-current="true"':'' ?>><?= strtoupper($locale) ?></a>
       <?php endforeach ?>
     </div>
     <?php $accountId = $_SESSION['accountId']; $accountName = $_SESSION['displayName']; $accountAdmin = $admin; require __DIR__.'/account-menu.php'; ?>
   </div>
 </nav>
 <aside class="cms-custom-sidebar" id="cms-admin-sidebar">
-  <div class="cms-sidebar-brand"><span class="cms-brand-square">C</span><span>Care CMS</span></div>
   <nav class="cms-sidebar-nav" aria-label="<?= $t('Main administration navigation','Hauptnavigation Verwaltung') ?>">
     <?php foreach ($groups as [$group,$groupItems]): ?>
     <div class="cms-sidebar-group"><span class="cms-sidebar-label"><?= View::escape($group) ?></span>

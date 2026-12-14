@@ -21,13 +21,37 @@ final class ContentMap {
                 if(!isset($allowed[$id]))throw new \InvalidArgumentException('This field is locked for your account.');
                 if($f['type']==='image'){$images??=array_keys((new FileMedia(careFileStore(),dirname(__DIR__,2).'/public'))->files(false));if(!in_array($value,$images,true))throw new \InvalidArgumentException('Choose an image from the media library.');}
                 if($f['type']==='link'&&!preg_match('~^(?:/(?!/)|https://|mailto:|tel:|#)[^\x00-\x20<>"\x7f]*$~iD',$value))throw new \InvalidArgumentException('Use a safe link.');
-                [$attr,$node]=$bindings[$id];if($attr==='text')$node->data=$value;else {$node->setAttribute($attr,$value);if($attr==='src'){$node->removeAttribute('srcset');if(strtolower($node->parentNode->nodeName)==='picture')foreach($node->parentNode->getElementsByTagName('source') as $source)$source->removeAttribute('srcset');}}
+                [$attr,$node]=$bindings[$id];
+                if($attr==='text'){
+                    if(!$node instanceof \DOMText)throw new \LogicException('Invalid text binding.');
+                    $node->data=$value;
+                }else{
+                    if(!$node instanceof \DOMElement)throw new \LogicException('Invalid element binding.');
+                    $node->setAttribute($attr,$value);
+                    if($attr==='src'){
+                        $node->removeAttribute('srcset');
+                        $parent=$node->parentNode;
+                        if($parent instanceof \DOMElement&&strtolower($parent->tagName)==='picture')
+                            foreach($parent->getElementsByTagName('source') as $source)if($source instanceof \DOMElement)$source->removeAttribute('srcset');
+                    }
+                }
             }
         }else{
             foreach($bindings as $id=>[$attr,$node]){
-                if($attr==='text'){$parent=$node->parentNode;if($parent instanceof \DOMElement&&$parent->childNodes->length===1)$parent->setAttribute('data-care-field',$id);else{$span=$node->ownerDocument->createElement('span');$span->setAttribute('data-care-field',$id);$span->setAttribute('style','display:contents');$parent->replaceChild($span,$node);$span->appendChild($node);}}
-                elseif($attr==='src'){$node->setAttribute('data-care-field',$id);$node->setAttribute('data-care-alt',$fields[$id]['altField']);}
-                elseif($attr==='alt')continue;else $node->setAttribute('data-care-link',$id);
+                if($attr==='text'){
+                    if(!$node instanceof \DOMText)throw new \LogicException('Invalid text binding.');
+                    $parent=$node->parentNode;
+                    if(!$parent instanceof \DOMElement)throw new \LogicException('Text binding has no element parent.');
+                    if($parent->childNodes->length===1)$parent->setAttribute('data-care-field',$id);
+                    else{$document=$node->ownerDocument;if(!$document instanceof \DOMDocument)throw new \LogicException('Text binding has no owner document.');$span=$document->createElement('span');$span->setAttribute('data-care-field',$id);$span->setAttribute('style','display:contents');$parent->replaceChild($span,$node);$span->appendChild($node);}
+                }elseif($attr==='src'){
+                    if(!$node instanceof \DOMElement)throw new \LogicException('Invalid image binding.');
+                    $node->setAttribute('data-care-field',$id);$node->setAttribute('data-care-alt',$fields[$id]['altField']);
+                }elseif($attr==='alt')continue;
+                else{
+                    if(!$node instanceof \DOMElement)throw new \LogicException('Invalid link binding.');
+                    $node->setAttribute('data-care-link',$id);
+                }
             }
         }
         return ['html'=>$parser->saveHTML($fragment),'fields'=>$fields,'nodes'=>[],'sections'=>[],'repeaters'=>[]];

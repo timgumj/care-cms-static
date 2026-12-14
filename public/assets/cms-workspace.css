@@ -34,8 +34,8 @@ body[data-cms-backend],body.cms-workspace{background:#fff;font-size:13px;color:#
 @media(max-width:991px){[data-cms-backend] .ea-sidebar,.cms-custom-sidebar{top:60px;inset-block-start:60px;height:calc(100dvh - 60px)}.cms-workspace .cms-toolbar,[data-cms-backend] .cms-toolbar{flex-wrap:wrap}.cms-workspace .auth-main{padding:24px 18px}.cms-toolbar .cms-account-name{max-width:180px;overflow:hidden;text-overflow:ellipsis}}
 .cms-workspace.cms-has-toolbar,[data-cms-backend]{padding-top:60px!important}.cms-workspace .cms-toolbar-dropdown-panel,[data-cms-backend] .cms-toolbar-dropdown-panel{background:#fff;border-color:#ddd;color:#171717;box-shadow:none}.cms-workspace .cms-account-role,[data-cms-backend] .cms-account-role{color:#555;border-color:#ddd}.cms-workspace .cms-toolbar .studio-icon,[data-cms-backend] .cms-toolbar .studio-icon{color:#555}.cms-workspace .cms-mark,[data-cms-backend] .cms-mark{border-color:#777}.cms-workspace .cms-toolbar .cms-toolbar-edit,[data-cms-backend] .cms-toolbar .cms-toolbar-edit{background:#f2f2f2}.cms-sidebar-brand,.cms-sidebar-brand small{line-height:1.5!important}
 /* Humanist admin font and explicit minimum sizes, including theme-generated controls. */
-.cms-workspace,[data-cms-backend]{--studio-font:'Segoe UI','Trebuchet MS',sans-serif;--font-family-base:'Segoe UI','Trebuchet MS',sans-serif;font-family:'Segoe UI','Trebuchet MS',sans-serif!important}
-.cms-workspace *, [data-cms-backend] *{font-family:inherit}.cms-workspace :is(a,p,span,small,label,button,input,select,textarea,th,td,summary,.badge),[data-cms-backend] :is(a,p,span,small,label,button,input,select,textarea,th,td,summary,.badge){font-size:max(14px,1em)!important}.cms-workspace .cms-sidebar-link,[data-cms-backend] .cms-sidebar-link{font-size:14px!important;min-height:36px;padding:7px 12px!important}.cms-sidebar-group{margin-bottom:10px}.cms-overview-stats>div{padding:14px 18px}.cms-panel>header{padding:12px 16px}.cms-dashboard-grid{gap:18px}[data-cms-backend] .cms-toolbar,.cms-workspace .cms-toolbar{min-height:60px;padding-block:10px!important}[data-cms-backend] .cms-toolbar-right,.cms-workspace .cms-toolbar-right{align-items:center;padding-block:2px}
+.cms-workspace,[data-cms-backend]{--studio-font:'Inter', Arial, sans-serif;--font-family-base:'Inter', Arial, sans-serif;font-family:'Inter', Arial, sans-serif!important}
+.cms-workspace *, [data-cms-backend] *{font-family:'Inter', Arial, sans-serif}.cms-workspace :is(a,p,span,small,label,button,input,select,textarea,th,td,summary,.badge),[data-cms-backend] :is(a,p,span,small,label,button,input,select,textarea,th,td,summary,.badge){font-size:max(14px,1em)!important}.cms-workspace .cms-sidebar-link,[data-cms-backend] .cms-sidebar-link{font-size:14px!important;min-height:36px;padding:7px 12px!important}.cms-sidebar-group{margin-bottom:10px}.cms-overview-stats>div{padding:14px 18px}.cms-panel>header{padding:12px 16px}.cms-dashboard-grid{gap:18px}[data-cms-backend] .cms-toolbar,.cms-workspace .cms-toolbar{min-height:60px;padding-block:10px!important}[data-cms-backend] .cms-toolbar-right,.cms-workspace .cms-toolbar-right{align-items:center;padding-block:2px}
 
 /* EasyAdmin child pages override body_class: bind the shell to a stable body attribute. */
 body[data-cms-backend]{padding-top:60px!important;font-size:14px!important}
@@ -44,8 +44,8 @@ body[data-cms-backend] .content-top.ea-search-enabled{position:relative;top:auto
 body[data-cms-backend] .ea-sidebar{top:60px!important;inset-block-start:60px!important;height:calc(100dvh - 60px)!important;block-size:calc(100dvh - 60px)!important}
 body[data-cms-backend] .ea-sidebar-logo{padding-block:18px!important;min-height:82px}
 body[data-cms-backend] .content-wrapper{padding-top:24px!important}
-:root{--studio-font:'Inter',sans-serif;--font-family-base:'Inter',sans-serif;--font-family-sans-serif:'Inter',sans-serif}
-[data-cms-backend],.cms-workspace,.studio-auth{font-family:'Inter',sans-serif!important;--studio-font:'Inter',sans-serif;--font-family-base:'Inter',sans-serif}
+:root{--studio-font:'Inter', Arial, sans-serif;--font-family-base:'Inter', Arial, sans-serif;--font-family-sans-serif:'Inter', Arial, sans-serif}
+[data-cms-backend],.cms-workspace,.studio-auth{font-family:'Inter', Arial, sans-serif!important;--studio-font:'Inter', Arial, sans-serif;--font-family-base:'Inter', Arial, sans-serif}
 [data-cms-backend] :is(a,p,span,small,label,button,input,select,textarea,th,td,summary,.badge),.cms-workspace :is(a,p,span,small,label,button,input,select,textarea,th,td,summary,.badge),.studio-auth :is(a,p,span,small,label,button,input,select,textarea){font-size:max(14px,1em)!important}
 .cms-theme-toggle{display:inline-flex;align-items:center;gap:6px;background:transparent;color:inherit;border:1px solid var(--studio-line);min-height:36px;padding:6px 9px}
 .cms-theme-toggle .studio-icon{width:16px;height:16px;flex:none}
@@ -121,8 +121,8 @@ body[data-cms-backend] .content-wrapper:has(.cms-dashboard){padding-top:12px!imp
   display: inline-grid;
   place-items: center;
   flex: none;
-  background: #ffd16a;
-  color: #201709;
+  background: #dddddd;
+  color: #111111;
   min-width: 18px;
   height: 18px;
   font-size: 12px;

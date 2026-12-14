@@ -79,6 +79,12 @@
   }
 
   function refreshBulk() {
+    get('[data-bulk-controls]').hidden = !bulk && selected.size === 0;
+    for (const checkbox of grid.querySelectorAll('[data-file-select]')) {
+      checkbox.checked = selected.has(checkbox.dataset.fileSelect);
+      checkbox.disabled = busy || (!checkbox.checked && selected.size >= 50);
+      checkbox.closest('tr').classList.toggle('is-selected', checkbox.checked);
+    }
     get('[data-selection-count]').textContent = label(selected.size + ' selected', selected.size + ' ausgewählt');
     get('[data-select-visible]').disabled = busy || !shown.length;
     const selectedFiles = files.filter(file => selected.has(file.src));
@@ -113,14 +119,23 @@
     grid.classList.toggle('media-selecting', bulk);
     for (const button of root.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed', String(button.dataset.view === mode));
     grid.replaceChildren();
+    const count=get('[data-media-count]');if(count)count.textContent=label(shown.length+' items',shown.length+' Dateien')+(shown.length>limit?label(' · Showing '+limit,' · '+limit+' angezeigt'):'');
+    let target=grid;
+    if(mode==='list'){
+      const table=document.createElement('table');table.className='media-file-table';table.setAttribute('aria-label',label('Media files','Mediendateien'));
+      const thead=document.createElement('thead'),row=document.createElement('tr');
+      const selectionHeading=document.createElement('th');selectionHeading.scope='col';selectionHeading.className='media-checkbox-cell';selectionHeading.setAttribute('aria-label',label('Selection','Auswahl'));row.append(selectionHeading);
+      for(const text of [label('File','Datei'),label('Type','Typ'),label('Size','Größe'),label('Dimensions','Abmessungen'),label('Date','Datum')]){const th=document.createElement('th');th.scope='col';th.textContent=text;row.append(th);}
+      thead.append(row);target=document.createElement('tbody');table.append(thead,target);grid.append(table);
+    }
     for (const file of shown.slice(0, limit)) {
-      const card = document.createElement('div');
+      const card = document.createElement(mode==='list'?'tr':'div');
       card.className = 'media-item';
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'media-tile';
       button.dataset.source = file.src;
-      if (bulk) {
+      if (bulk && mode !== 'list') {
         button.setAttribute('aria-pressed', String(selected.has(file.src)));
         const selection = document.createElement('span');
         selection.className = 'media-selection-mark';
@@ -133,28 +148,32 @@
       const name = document.createElement('strong');
       name.className = 'media-name';
       name.textContent = title(file);
+      button.title=title(file);button.setAttribute('aria-label',label('Open details: ','Details öffnen: ')+title(file));
       const meta = document.createElement('span');
       meta.className = 'media-row-info';
       meta.textContent = [typeLabels[file.type], fileSize(file.bytes), formatter.format(file.date * 1000)].join(' · ');
-      button.append(visual, name, meta);
+      if(mode==='list'){
+        const summary=document.createElement('span');summary.className='media-file-summary';const filename=document.createElement('small');filename.className='media-file-name';filename.textContent=file.name;summary.append(name,filename);button.append(visual,summary);
+      }else button.append(visual,name,meta);
       button.addEventListener('click', () => {
-        if (!bulk) {
+        if (!bulk || mode === 'list') {
           openDetails(file);
           return;
         }
         if (selected.has(file.src)) selected.delete(file.src);
         else if (selected.size < 50) selected.add(file.src);
-        button.setAttribute('aria-pressed', String(selected.has(file.src)));
+        button.setAttribute('aria-pressed', String(selected.has(file.src)));card.classList.toggle('is-selected',selected.has(file.src));
         refreshBulk();
       });
-      card.append(button);
-      const remove = document.createElement('button');
-      remove.type='button';remove.className='media-card-delete';
-      remove.textContent=label('Delete','Löschen');remove.disabled=!file.removable;
-      remove.title=file.removable?label('Delete this file','Diese Datei löschen'):label('Included theme asset — protected','Mitgelieferte Theme-Datei — geschützt');
-      remove.addEventListener('click',()=>bulkAction('delete',[file.src]));
-      if(get('[data-detail-delete]'))card.append(remove);
-      grid.append(card);
+      if(mode==='list'){
+        const selectionCell=document.createElement('td');selectionCell.className='media-checkbox-cell';
+        const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.fileSelect=file.src;checkbox.setAttribute('aria-label',label('Select: ','Auswählen: ')+title(file));
+        checkbox.addEventListener('change',()=>{if(checkbox.checked&&selected.size<50)selected.add(file.src);else selected.delete(file.src);refreshBulk();});
+        selectionCell.append(checkbox);card.append(selectionCell);
+        const cell=document.createElement('td');cell.append(button);card.append(cell);
+        for(const text of [typeLabels[file.type]||file.mime,fileSize(file.bytes),pixelSize(file)||'—',formatter.format(file.date*1000)]){const td=document.createElement('td');td.textContent=text;card.append(td);}
+      }else card.append(button);
+      card.classList.toggle('is-selected',selected.has(file.src));target.append(card);
     }
     if (!shown.length) {
       const empty = document.createElement('p');
@@ -189,7 +208,7 @@
     preview.replaceChildren();
     if (file.type === 'image') {
       const img = thumbnail(file);
-      if(file.thumbnail)img.src=file.thumbnail.replace('/320.webp','/960.webp');
+      img.src=imageUrl(file);
       img.loading = 'eager';
       img.alt = file.metadata?.alt_text || title(file);
       preview.append(img);
@@ -229,7 +248,7 @@
     const select=get('[data-media-select]');if(select)select.hidden=file.type!=='image';
     syncDetailNavigation();
     if (!details.open) details.showModal();
-    details.scrollTop=0;
+    details.scrollTop=0;const inspector=get('.media-inspector');if(inspector)inspector.scrollTop=0;
   }
 
   function syncDetailNavigation() {

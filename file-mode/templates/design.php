@@ -1,5 +1,15 @@
 <?php
 use CareFile\Renderer as View;
+
+/**
+ * @var callable(string, string): string $t
+ * @var array<string, mixed> $site
+ * @var string $locale
+ * @var string $status
+ * @var string $token
+ * @var array<string, mixed> $layout
+ * @var list<string> $footerText
+ */
 $screenTitle = $t('Design','Design');
 require __DIR__.'/head.php';
 require __DIR__.'/chrome.php';
@@ -28,7 +38,7 @@ require __DIR__.'/chrome.php';
   </section><?php if(\CareFile\PageBuilder::enabled()):$shared=\CareFile\PageBuilder::designInput($layout['builderDesign']??[]);?><section class="care-design-card">
   <h2><?=$t('Shared visual styles','Gemeinsame visuelle Stile')?></h2><p><?=$t('Applies across the website. Blank values inherit the current theme. Local module overrides take precedence.','Gilt auf der gesamten Website. Leere Werte übernehmen das aktuelle Theme. Lokale Modulwerte haben Vorrang.')?></p>
   <?php foreach(['primary'=>['Accent colour','Akzentfarbe'],'background'=>['Page background','Seitenhintergrund'],'text'=>['Default text colour','Standard-Textfarbe']] as $key=>$label):?><label><?=$t(...$label)?><input name="builderDesign[<?=$key?>]" value="<?=View::escape($shared[$key])?>" pattern="#[a-fA-F0-9]{6}" placeholder="<?=$t('Theme default','Theme-Standard')?>"></label><?php endforeach?>
-  <?php foreach(['font'=>['Body font','Textschrift'],'headingFont'=>['Heading font','Überschriftenschrift']] as $key=>$label):?><label><?=$t(...$label)?><select name="builderDesign[<?=$key?>]"><?php foreach(['global','Hanken Grotesk','Georgia','Arial'] as $font):?><option value="<?=View::escape($font)?>" <?=$shared[$key]===$font?'selected':''?>><?=$font==='global'?$t('Inherit theme font','Theme-Schrift übernehmen'):$font?></option><?php endforeach?></select></label><?php endforeach?>
+  <?php foreach(['font'=>['Body font','Textschrift'],'headingFont'=>['Heading font','Überschriftenschrift']] as $key=>$label):?><label><?=$t(...$label)?><select name="builderDesign[<?=$key?>]"><?php foreach(['global','Inter'] as $font):?><option value="<?=View::escape($font)?>" <?=$shared[$key]===$font?'selected':''?>><?=$font==='global'?$t('Inherit theme font','Theme-Schrift übernehmen'):$font?></option><?php endforeach?></select></label><?php endforeach?>
   <label><?=$t('Paragraph line height','Zeilenhöhe für Absätze')?><input name="builderDesign[lineHeight]" type="number" min="0.9" max="2.5" step="0.05" value="<?=View::escape((string)($shared['lineHeight']??''))?>" placeholder="Auto"></label>
   <label><?=$t('Section top and bottom padding · px','Abschnitt-Abstand innen oben und unten · px')?><input name="builderDesign[sectionSpace]" type="number" min="0" max="160" value="<?=View::escape((string)($shared['sectionSpace']??''))?>" placeholder="Auto"></label>
   <details><summary><?=$t('Responsive shared text sizes','Gemeinsame Textgrößen je Gerät')?></summary><table><thead><tr><th><?=$t('Text type','Texttyp')?></th><th>Desktop</th><th>Tablet</th><th>Mobile</th></tr></thead><tbody><?php foreach($shared['sizes'] as $tag=>$sizes):?><tr><th><?=strtoupper($tag)?></th><?php foreach($sizes as $device=>$value):?><td><input aria-label="<?=strtoupper($tag).' '.$device?>" name="builderDesign[sizes][<?=$tag?>][<?=$device?>]" type="number" min="10" max="160" value="<?=View::escape((string)($value??''))?>" placeholder="Auto"></td><?php endforeach?></tr><?php endforeach?></tbody></table></details>

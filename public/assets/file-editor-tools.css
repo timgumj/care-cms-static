@@ -15,12 +15,12 @@
 .editor-media-dialog [data-upload-actions],.editor-media-dialog [data-alt-actions]{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
 .editor-media-dialog [hidden],.editor-save-toast[hidden]{display:none!important}
 .editor-media-dialog .media-grid{max-height:58vh;overflow:auto;padding:2px}
-.editor-media-dialog .media-tile[aria-current=true]{outline:2px solid #586600;outline-offset:-2px}
+.editor-media-dialog .media-tile[aria-current=true]{outline:2px solid #666666;outline-offset:-2px}
 .editor-media-dialog .editor-media-alt{width:100%;margin:4px 0;padding:5px;font-size:12px}
 .editor-link-dialog label{display:block;margin:10px 0}
 .editor-link-dialog button{margin-right:8px}
 .editor-save-toast{position:fixed;z-index:2147483647;inset:60px 16px auto auto;max-width:min(400px,calc(100vw - 32px));padding:12px 18px;border:1px solid #000;background:#E2F755;color:#000;font-weight:600;box-shadow:0 3px 12px #0002}
-.editor-save-toast.is-error{background:#fff0ee}
+.editor-save-toast.is-error{background:#f5f5f5}
 
 .editor-image-choice[open]{display:flex!important;flex-wrap:wrap;gap:12px;width:min(560px,90vw);padding:28px;border:1px solid #111;background:#111;color:#fff}
 .editor-image-choice::backdrop{background:#0009}

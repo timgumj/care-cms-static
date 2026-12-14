@@ -1,7 +1,7 @@
 name: Care CMS checks
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -72,8 +72,13 @@ jobs:
       - run: npm run test:builder-parity
       - run: npm run test:editor-interface
       - run: npm run test:editor-usability
+      - run: npm run test:editor-workspace
+      - run: npm run test:text-workspace
       - run: npm run test:ai-connection
       - run: npm run test:all-pages
       - run: npm run test:workspace
       - run: npm run test:care-options
+      - run: npm run test:settings-interface
+      - run: npm run test:backend-palette
       - run: npm run test:public-demo
+      - run: node tests/content-list-browser.cjs

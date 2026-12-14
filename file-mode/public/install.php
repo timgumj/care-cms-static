@@ -13,7 +13,7 @@ function installPage(string $body, int $status = 200): never
 {
     http_response_code($status);
     header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Install Care CMS</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:620px;margin:6vh auto;padding:0 20px;color:#111}label{display:block;margin:16px 0}input,select{box-sizing:border-box;display:block;width:100%;padding:10px;font:inherit;border:1px solid #999}input[type=checkbox]{display:inline-block;width:auto;margin-right:8px}fieldset{border:1px solid #999;margin:20px 0;padding:16px}button{background:#e2f755;border:1px solid #111;padding:10px 18px;font:inherit;cursor:pointer}.error{border:1px solid #999;padding:12px}</style><h1>Install Care CMS</h1>'.$body.'</html>';
+    echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Install Care CMS</title><style>body{font:16px/1.5 Inter, Arial, sans-serif;max-width:620px;margin:6vh auto;padding:0 20px;color:#111}label{display:block;margin:16px 0}input,select{box-sizing:border-box;display:block;width:100%;padding:10px;font:inherit;border:1px solid #999}input[type=checkbox]{display:inline-block;width:auto;margin-right:8px}fieldset{border:1px solid #999;margin:20px 0;padding:16px}button{background:#e2f755;border:1px solid #111;padding:10px 18px;font:inherit;cursor:pointer}.error{border:1px solid #999;padding:12px}</style><h1>Install Care CMS</h1>'.$body.'</html>';
     exit;
 }
 

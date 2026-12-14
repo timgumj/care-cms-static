@@ -18,6 +18,7 @@
     "spomky-labs/otphp": "^11.3",
     "symfony/filesystem": "7.4.*",
     "symfony/html-sanitizer": "7.4.*",
+    "symfony/http-foundation": "7.4.*",
     "symfony/lock": "7.4.*",
     "symfony/mailer": "7.4.*",
     "symfony/password-hasher": "7.4.*",

@@ -1,4 +1,4 @@
-<?php $guideAuto=!empty($_SESSION['showGuide']);unset($_SESSION['showGuide']); ?>
+<?php $guideAuto=!empty($_SESSION['showGuide'])&&careFileStore()->showWelcomeGuideOnce($_SESSION['accountId']);unset($_SESSION['showGuide']); ?>
 <dialog class="care-onboarding-guide" data-care-guide="<?= $guideAuto?'auto':'manual' ?>" aria-labelledby="care-guide-title">
 <h2 id="care-guide-title"><?= $t('Your website, step by step','Ihre Website, Schritt für Schritt') ?></h2>
 <ol>

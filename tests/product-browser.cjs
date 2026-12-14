@@ -21,7 +21,13 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   for(const url of urls)assert.equal((await page.request.get(url)).status(),200,url);
   await page.goto(origin+'/manage/login/');await page.locator('[name=username]').fill(username);await page.locator('[name=password]').fill(password);
   await Promise.all([page.waitForURL('**/manage/'),page.locator('button[type=submit]').click()]);await page.locator('[data-care-guide][open]').waitFor();await page.locator('[data-care-guide] button').click();
-  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(work,'dashboard.png'),fullPage:true});
+  const dashboardColumns=()=>page.locator('.cms-dashboard-bottom-row').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length);
+  assert.equal(await dashboardColumns(),1,'dashboard info and activity stack on mobile');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile dashboard must not overflow');
+  await page.setViewportSize({width:1440,height:1000});
+  assert.equal(await dashboardColumns(),2,'dashboard info and activity sit side by side on desktop');
+  assert.equal(await page.locator('.cms-dashboard-compose-actions .is-primary').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(226, 247, 85)','primary dashboard action uses the existing lime');
+  await page.screenshot({path:path.join(work,'dashboard.png'),fullPage:true});
   await page.goto(origin+'/');assert.equal(await page.locator('.cms-toolbar-edit').count(),1,'signed-in page exposes the pencil edit action');
   const homepageEdit=await page.locator('.cms-toolbar-edit').getAttribute('href');await page.goto(origin+homepageEdit);
   const homeCanvas=page.frameLocator('.gjs-frame');await homeCanvas.locator('h1').first().click();
@@ -123,7 +129,7 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   const audioName='a'.repeat(32)+'-fixture.mp3',audio=Buffer.alloc(4096,23);fs.mkdirSync(path.join(data,'public-audio'),{recursive:true});fs.writeFileSync(path.join(data,'public-audio',audioName),audio);
   const audioURL=origin+'/audio/'+audioName;let response=await page.request.get(audioURL,{headers:{Range:'bytes=10-19'}});assert.equal(response.status(),206);assert.equal((await response.body()).length,10);assert.equal(response.headers()['content-range'],'bytes 10-19/4096');
   response=await page.request.get(audioURL,{headers:{Range:'bytes=4096-'}});assert.equal(response.status(),416);assert.equal((await page.request.head(audioURL)).headers()['content-type'],'audio/mpeg');
-  const german=await browser.newContext(),germanPage=await german.newPage();await germanPage.goto(origin+'/manage/login/?_locale=de');await germanPage.locator('[name=username]').fill(username);await germanPage.locator('[name=password]').fill(password);await germanPage.locator('button[type=submit]').click();await germanPage.locator('[data-care-guide][open]').waitFor();assert.ok((await germanPage.locator('#care-guide-title').textContent()).includes('Ihre Website'),'sign-in language determines the onboarding language');assert.equal((await page.request.get(origin+'/manage/')).status(),200,'another session does not sign out the first user');await german.close();
+  const german=await browser.newContext(),germanPage=await german.newPage();await germanPage.goto(origin+'/manage/login/?_locale=de');await germanPage.locator('[name=username]').fill(username);await germanPage.locator('[name=password]').fill(password);await germanPage.locator('button[type=submit]').click();await germanPage.waitForURL('**/manage/');assert.equal(await germanPage.locator('[data-care-guide][open]').count(),0,'the guide opens automatically only once per account');await germanPage.locator('[data-care-guide-open]').click();await germanPage.locator('[data-care-guide][open]').waitFor();assert.ok((await germanPage.locator('#care-guide-title').textContent()).includes('Ihre Website'),'sign-in language determines the onboarding language');assert.equal((await page.request.get(origin+'/manage/')).status(),200,'another session does not sign out the first user');await german.close();
   assert.deepEqual(errors,[]);assert.deepEqual(failedAssets,[]);
   console.log('PASS: VITA responsive pages, backend onboarding, pencil editing, session settings, real pattern drag/publish, consent-gated inline popup, provider retry/receipt flow and public audio ranges.');
   console.log('Local screenshots and server diagnostics: '+work);

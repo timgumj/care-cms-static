@@ -256,7 +256,7 @@ try {
         } catch (InvalidArgumentException $e) { $ok=false;$message=$e->getMessage();http_response_code(422); }
         header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'");
         header('Content-Type: text/html; charset=UTF-8');
-        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.htmlspecialchars($ok?$copy[$lang][0]:'Error').'</title><style>body{font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:0 24px}a{color:inherit}</style><h1>'.htmlspecialchars($ok?$copy[$lang][0]:'Error').'</h1><p>'.htmlspecialchars($message).'</p><p><a href="'.htmlspecialchars($back).'">'.htmlspecialchars($copy[$lang][2]).'</a></p>';
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.htmlspecialchars($ok?$copy[$lang][0]:'Error').'</title><style>body{font:18px/1.5 Inter, Arial, sans-serif;max-width:560px;margin:15vh auto;padding:0 24px}a{color:inherit}</style><h1>'.htmlspecialchars($ok?$copy[$lang][0]:'Error').'</h1><p>'.htmlspecialchars($message).'</p><p><a href="'.htmlspecialchars($back).'">'.htmlspecialchars($copy[$lang][2]).'</a></p>';
         exit;
     }
     if ($method==='GET' && $path==='/api/content/') {
@@ -514,6 +514,20 @@ try {
         $layouts=array_filter($site['builderLibrary']??[],static fn($layout)=>in_array($layout['kind'],['page','post'],true)&&($editorCaps['design']||$layout['kind']==='post'));
         renderAdmin('layouts',['token'=>$token,'site'=>$site,'layouts'=>$layouts]);
     }
+    if($path==='/manage/builder-design/'){
+        if(!\CareFile\PageBuilder::enabled())fail(404,'The page builder is disabled.');
+        if($account['role']!=='admin'||!$editorCaps['shared']||!$editorCaps['design']||!$workspaceRules['design']||!($workspaceRules['globalStyles']??true))fail(403,'Global styles are locked for this account.');
+        if($method==='GET')jsonOut(['design'=>\CareFile\PageBuilder::designInput($site['builderDesign']??[]),'version'=>$site['configVersion']]);
+        if($method==='POST'){
+            if(!$editorCaps['publish'])fail(403,'Publishing global styles is locked for this account.');
+            try{
+                $input=jsonInput();if(!is_array($input['design']??null))fail(422,'Shared styles must be an object.');
+                $store->updateSiteSettings(['builderDesign'=>\CareFile\PageBuilder::designInput($input['design'])],(int)($input['version']??0));
+                $updated=$store->workspace();jsonOut(['design'=>\CareFile\PageBuilder::designInput($updated['builderDesign']),'version'=>$updated['configVersion']]);
+            }catch(Conflict $error){jsonOut(['error'=>$error->getMessage()],409);}catch(InvalidArgumentException $error){jsonOut(['error'=>$error->getMessage()],422);}
+        }
+        fail(405,'Method not allowed.');
+    }
     if($path==='/manage/builder-library/'){
         if(!\CareFile\PageBuilder::enabled())fail(404,'The local page builder is disabled.');
         if($method==='GET')jsonOut(['library'=>\CareFile\PageBuilder::library($site),'version'=>$site['builderLibraryVersion']??1,'default'=>$site['builderArticleTemplate']??null]);
@@ -535,6 +549,7 @@ try {
             \CareFile\PageBuilder::validate($input['document'],$sources,$isTemplate,array_keys((new \CareFile\FileMedia($store,$public))->files(false)));
             $values=array_replace(array_intersect_key($page,array_flip(['title','seoTitle','description','content','category','featuredImage','featuredAlt','path'])),array_intersect_key($input['fields']??[],array_flip(['title','seoTitle','description','category','featuredImage','featuredAlt','path'])));            $values['builderDocument']=$input['document'];if(is_array($input['fields']['fields']??null))$values['fields']=$input['fields']['fields'];
             if($method==='POST'&&$action==='save/'){
+                if(($input['publish']??false)===true&&!($workspaceRules['publishing']??true))throw new InvalidArgumentException('Publishing is locked for this account.');
                 if($isTemplate)throw new InvalidArgumentException('Save templates in the pattern library.');
                 if($globalTarget)jsonOut($store->updateGlobalLayout($globalTarget['locale'],$globalTarget['slot'],['version'=>(int)($input['version']??0),'document'=>$input['document'],'publish'=>($input['publish']??false)===true],$currentId));
                 $publish=($input['publish']??false)===true;$store->updatePage($id,(int)($input['version']??0),$values,$publish,$currentId);jsonOut(['page'=>$store->workspace()['pages'][$id],'published'=>$publish]);
@@ -551,7 +566,12 @@ try {
             // The editing canvas is inert: retain widgets in storage, never execute their scripts here.
             $parser=new \Masterminds\HTML5(['disable_html_ns'=>true]);$dom=$parser->loadHTML($html);$xpath=new \DOMXPath($dom);
             foreach(iterator_to_array($xpath->query('//script|//iframe|//object|//embed')) as $node)$node->parentNode->removeChild($node);
-            foreach($xpath->query('//*') as $node)foreach(iterator_to_array($node->attributes) as $attr)if(str_starts_with(strtolower($attr->name),'on'))$node->removeAttribute($attr->name);
+            $elements=$xpath->query('//*');
+            if($elements===false)throw new RuntimeException('Could not inspect preview markup.');
+            foreach($elements as $node){
+                if(!$node instanceof DOMElement)continue;
+                foreach(iterator_to_array($node->attributes) as $attr)if(str_starts_with(strtolower($attr->name),'on'))$node->removeAttribute($attr->name);
+            }
             jsonOut(['html'=>$parser->saveHTML($dom)]);
         }
         fail(405,'Method not allowed.');
@@ -659,7 +679,7 @@ try {
             if (is_file($avatar)) serveFile($avatar,'image/webp');
             $letter = Renderer::escape(mb_strtoupper(mb_substr($person['name']?:$person['username'],0,1)));
             header('Content-Type: image/svg+xml');
-            echo '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#e8e8e8"/><text x="48" y="60" text-anchor="middle" font-size="36" font-family="sans-serif" fill="#222">'.$letter.'</text></svg>'; exit;
+            echo '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#e8e8e8"/><text x="48" y="60" text-anchor="middle" font-size="36" font-family="Inter, Arial, sans-serif" fill="#222">'.$letter.'</text></svg>'; exit;
         }
         if ($profileRoute[1]==='profile') {
             $error = null;
@@ -843,7 +863,24 @@ try {
         $entries = array_filter($site['pages'],static fn(array $page):bool=>($page['kind']===$kind || ($kind==='page' && $page['kind']==='booking'))
             && !isset($page['trashedAt']) && \CareFile\Plugins::visible($site,$page) && ($kind!=='article'||\CareFile\Plugins::isEvent($page)===$eventScreen) && ($query==='' || mb_stripos($page['title'].' '.$page['path'],$query)!==false)
             && ($locale==='' || $locale===$page['locale']) && ($publication==='' || isset($live['pages'][$page['id']])===($publication==='yes')));
-        uasort($entries,static function(array $a,array $b)use($live,$sort,$direction):int {
+        $homepageOrder=[];
+        if ($kind==='page') {
+            foreach (['/','/en/'] as $homePath) {
+                foreach ($site['pages'] as $home) {
+                    if ($home['path']!==$homePath) continue;
+                    $resolved=Renderer::homepagePage($home,$site);
+                    if (!isset($homepageOrder[$resolved['id']])) $homepageOrder[$resolved['id']]=count($homepageOrder);
+                }
+            }
+            foreach (['/','/en/'] as $homePath) {
+                foreach ($site['pages'] as $home) {
+                    if ($home['path']===$homePath && !isset($homepageOrder[$home['id']])) $homepageOrder[$home['id']]=count($homepageOrder);
+                }
+            }
+        }
+        uasort($entries,static function(array $a,array $b)use($live,$sort,$direction,$homepageOrder):int {
+            $homeComparison=($homepageOrder[$a['id']]??PHP_INT_MAX)<=>($homepageOrder[$b['id']]??PHP_INT_MAX);
+            if ($homeComparison!==0) return $homeComparison;
             $result = $sort==='published' ? (isset($live['pages'][$a['id']])<=>isset($live['pages'][$b['id']])) : strnatcasecmp($a[$sort],$b[$sort]);
             return ($direction==='desc'?-1:1)*($result ?: strnatcasecmp($a['title'],$b['title']));
         });
@@ -963,7 +1000,7 @@ try {
         catch (Throwable $error) { error_log($error->__toString()); jsonOut(['error'=>'The media operation could not be completed.'],500); }
     }
     if ($method==='GET' && $path==='/manage/trash/') {
-        renderAdmin('trash',['token'=>$token,'entries'=>array_filter($site['pages'],static fn(array $page): bool => isset($page['trashedAt'])),'status'=>$_GET['status']??'']);
+        renderAdmin('trash',['token'=>$token,'site'=>$site,'entries'=>array_filter($site['pages'],static fn(array $page): bool => isset($page['trashedAt'])),'status'=>$_GET['status']??'']);
     }
     if ($method==='POST' && preg_match('~^/manage/content/([a-zA-Z0-9-]+)/(trash|restore|purge)/$~D',$path,$actions)) {
         if($actions[2]==='purge'&&$account['role']!=='admin')fail(403,'Only administrators can permanently remove content.');
@@ -1150,8 +1187,11 @@ try {
         $fragment = $parser->loadHTMLFragment($footer);
         $xpath = new DOMXPath($fragment->ownerDocument);
         $nodes = [];
-        foreach ($xpath->query('.//text()[not(ancestor::script or ancestor::style or ancestor::svg or ancestor::template)]',$fragment) as $node) {
-            if (trim($node->data)!=='' && !str_contains($node->data,'[care:') && mb_strlen(trim($node->data))<=500) $nodes[] = $node;
+        $textNodes=$xpath->query('.//text()[not(ancestor::script or ancestor::style or ancestor::svg or ancestor::template)]',$fragment);
+        if($textNodes===false)throw new RuntimeException('Could not inspect footer text.');
+        foreach($textNodes as $node){
+            if(!$node instanceof DOMText)continue;
+            if(trim($node->data)!==''&&!str_contains($node->data,'[care:')&&mb_strlen(trim($node->data))<=500)$nodes[]=$node;
         }
         if ($method==='POST') {
             $desktopMenu = $_POST['desktopMenu']??'';

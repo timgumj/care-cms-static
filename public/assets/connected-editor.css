@@ -34,7 +34,7 @@
 .connected-workspace .current-image-button span{display:block;padding:8px}
 .connected-workspace .focus-image{position:relative;display:block;width:100%;padding:0}
 .connected-workspace .focus-image img{display:block;width:100%;max-height:180px;object-fit:contain;background:#eee}
-.connected-workspace [data-focus-marker]{position:absolute;width:14px;height:14px;border:2px solid white;border-radius:50%;background:#c91a25;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 1px #222}
+.connected-workspace [data-focus-marker]{position:absolute;width:14px;height:14px;border:2px solid white;border-radius:50%;background:#111;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 1px #222}
 .connected-editor:fullscreen{overflow:auto;background:white}
 .connected-editor [hidden]{display:none!important}
 @media(max-width:850px){.connected-workspace{grid-template-columns:minmax(0,1fr) 280px}}

@@ -71,7 +71,7 @@
 .cp-theme-folio .cp-section-heading>h2{max-width:24ch}
 /* Solace: warmer materials, restrained serif headings and portrait composition. */
 .cp-theme-solace .cp-hero-copy{box-shadow:none;border-left:4px solid #93452f;background:#fffaf4}
-.cp-theme-solace :is(h1,h2){font-family:Georgia,serif!important;font-weight:400!important;letter-spacing:-.03em!important}
+.cp-theme-solace :is(h1,h2){font-family:'Inter', Arial, sans-serif!important;font-weight:400!important;letter-spacing:-.03em!important}
 .cp-theme-solace .cp-hero{background:#eee4d7}
 .cp-theme-solace .cp-services .cp-service-card>div{padding:28px 12px}
 .cp-theme-solace .cp-visit .cp-split>img{box-shadow:none}

@@ -23,7 +23,7 @@
  });
 </script>
 
-<div bind:this={website} class:editing class="care-website" style={`--site-primary:${doc.design.primary};--site-bg:${doc.design.background};--site-text:${doc.design.text};--site-font:'${doc.design.font}';--site-space:${spacing}px;--site-body:${doc.design.bodySize}px`}>
+<div bind:this={website} class:editing class="care-website" style={`--site-primary:${doc.design.primary};--site-bg:${doc.design.background};--site-text:${doc.design.text};--site-font:'Inter',Arial,sans-serif;--site-space:${spacing}px;--site-body:${doc.design.bodySize}px`}>
  <header class="site-header">
   <a class="site-brand" href="/pilot-site/" onclick={e=>choose(e,'header','name')}>{doc.site.name}<small>{doc.site.tagline}</small></a>
   <nav aria-label="Website"><a href="/pilot-site/" aria-current={page==='home'?'page':undefined} onclick={e=>{if(editing){e.preventDefault();onselect('page:home');}}}>Home</a><a href="/pilot-site/about/" aria-current={page==='about'?'page':undefined} onclick={e=>{if(editing){e.preventDefault();onselect('page:about');}}}>About</a></nav>
@@ -51,9 +51,8 @@
 </div>
 
 <style>
- @font-face{font-family:'Hanken Grotesk';src:url('/assets/fonts/hanken-grotesk-variable.ttf') format('truetype');font-weight:100 900;font-display:swap}
- .care-website{background:var(--site-bg);color:var(--site-text);font-family:var(--site-font),Arial,sans-serif;font-size:var(--site-body);line-height:1.5;width:100%;isolation:isolate}
- .care-website *{box-sizing:border-box} .care-website button,.care-website a{font-family:inherit} .site-header{padding:24px 5%;display:flex;align-items:center;gap:24px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--site-text) 18%,transparent)}
+ .care-website{background:var(--site-bg);color:var(--site-text);font-family:'Inter', Arial, sans-serif;font-size:var(--site-body);line-height:1.5;width:100%;isolation:isolate}
+ .care-website *{box-sizing:border-box} .care-website button,.care-website a{font-family:'Inter', Arial, sans-serif} .site-header{padding:24px 5%;display:flex;align-items:center;gap:24px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--site-text) 18%,transparent)}
  .site-brand{font-size:29px;font-weight:700;letter-spacing:-1px;text-decoration:none;color:var(--site-primary)}.site-brand small{display:block;font-size:12px;letter-spacing:0;font-weight:400}.site-header nav{display:flex;gap:20px;margin-left:auto}.site-header nav a{font-size:14px;color:inherit;text-decoration:none}.site-header nav a[aria-current]{text-decoration:underline;text-underline-offset:5px}
  .site-section{position:relative;padding:calc(var(--site-space)*var(--local-space)) 5%}.site-section+.site-section{border-top:1px solid color-mix(in srgb,var(--site-text) 15%,transparent)}.site-section.hero{background:color-mix(in srgb,var(--site-primary) 6%,var(--site-bg))}
  .section-grid{display:grid;grid-template-columns:var(--columns);gap:clamp(20px,4cqw,52px);align-items:var(--align)}.section-grid.image-left .section-media{order:-1}.section-copy,.section-media{min-width:0}.section-media.text-only{display:none}

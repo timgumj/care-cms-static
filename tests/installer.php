@@ -11,10 +11,17 @@ fclose($pipes[0]); $output = stream_get_contents($pipes[1]).stream_get_contents(
 if (proc_close($process) !== 0) throw new RuntimeException($output);
 $zip = new ZipArchive();
 if ($zip->open($zipPath) !== true || !$zip->extractTo($package)) throw new RuntimeException('Cannot extract installer fixture.');
-foreach (['Store.php','Fields.php','Categories.php','Plugins.php','PublicDemo.php'] as $source) {
+foreach (['Store.php','Fields.php','Categories.php','Plugins.php','PublicDemo.php','Workspace.php','PageBuilder.php','CareOptions.php'] as $source) {
     expect($zip->getFromName('app/file-mode/src/'.$source) === file_get_contents($root.'/file-mode/src/'.$source), 'installer includes current '.$source.' fixes');
 }
+foreach(['care-settings.css','care-settings.js'] as $asset)expect($zip->getFromName('public/assets/'.$asset)===file_get_contents($root.'/public/assets/'.$asset),'installer includes current '.$asset);
+expect($zip->getFromName('app/file-mode/templates/care-options.php')===file_get_contents($root.'/file-mode/templates/care-options.php'),'installer includes current tabbed Care Options');
 expect($zip->getFromName('public/assets/page-editor.js') === file_get_contents($root.'/public/assets/page-editor.js'), 'installer includes the current editor drop-area fix');
+$builderManifest=json_decode(file_get_contents($root.'/public/assets/studio-pilot/.vite/manifest.json'),true,32,JSON_THROW_ON_ERROR);
+$builderFile='public/assets/studio-pilot/'.$builderManifest['builder.html']['file'];
+expect($zip->getFromName($builderFile)===file_get_contents($root.'/'.$builderFile),'installer includes the current shared visual editor bundle');
+foreach($builderManifest['builder.html']['css']??[] as $css){$asset='public/assets/studio-pilot/'.$css;expect($zip->getFromName($asset)===file_get_contents($root.'/'.$asset),'installer includes current editor workspace styling');}
+expect($zip->getFromName('app/file-mode/public/index.php')===file_get_contents($root.'/file-mode/public/index.php'),'installer includes current global style controls and access checks');
 expect($zip->getFromName('app/vendor/spomky-labs/otphp/src/OTP.php') === file_get_contents($root.'/vendor/spomky-labs/otphp/src/OTP.php'), 'installer includes the current OTP dependency');
 expect($zip->getFromName('app/plugins/events/Plugin.php')===file_get_contents($root.'/plugins/events/Plugin.php')&&$zip->getFromName('app/plugins/announcements/Plugin.php')===file_get_contents($root.'/plugins/announcements/Plugin.php'),'installer bundles both current plugin implementations');
 $zip->close();

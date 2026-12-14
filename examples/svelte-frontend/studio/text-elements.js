@@ -15,5 +15,7 @@ export function elementCss(element){
  if(s.align&&s.align!=='inherit')rules.push('--text-align:'+s.align);
  if(s.color)rules.push('--text-color:'+s.color);
  if(s.spaceAfter!=null)rules.push('--text-space:'+s.spaceAfter+'px');
+ for(const [key,property] of Object.entries({letterSpacing:'letter-spacing',transform:'text-transform',fontStyle:'font-style',decoration:'text-decoration',direction:'direction',hyphens:'hyphens',wrap:'text-wrap',opticalSizing:'font-optical-sizing',columns:'column-count',variableWeight:'font-weight',strokeWidth:'-webkit-text-stroke-width',strokeColor:'-webkit-text-stroke-color'}))if(s[key]!=null&&s[key]!=='')rules.push(property+':'+s[key]+(['letterSpacing','strokeWidth'].includes(key)?'px':''));
+ if(s.shadow)rules.push('text-shadow:'+({none:'none',soft:'0 2px 6px #0003',strong:'1px 3px 4px #0008',outline:'-1px 0 #0005,1px 0 #0005,0 -1px #0005,0 1px #0005'})[s.shadow]);
  return rules.join(';');
 }

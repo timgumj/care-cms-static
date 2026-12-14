@@ -11,6 +11,12 @@ $site=$store->published();$store->updateSiteSettings(['careOptions'=>$options,'d
 $html=(new CareFile\Renderer())->page($site['pages']['vita-en-home'],$site);expect(str_contains($html,'fonts.googleapis.com/css2?family=Inter')&&str_contains($html,'data-care-font'),'Google font applies to the whole rendered frontend');
 expect(str_contains($html,'data-care-custom-css')&&str_contains($html,'https://facebook.com/example'),'custom CSS and enabled social links are published');
 expect(str_contains(CareOptions::script($site),'window.careCustomWorked=true;'),'administrator JavaScript is delivered separately without inline CSP exceptions');
+$disabled=$site;$disabled['careOptions']=CareOptions::input($input+['codeControls'=>'1','smoothScrolling'=>'1']);
+$disabledHtml=CareOptions::apply('<html><head></head><body></body></html>',$disabled);
+expect(!str_contains($disabledHtml,'data-care-custom-css')&&!str_contains(CareOptions::script($disabled),'window.careCustomWorked=true;'),'custom code switches disable delivery');
+expect($disabled['careOptions']['css']===$input['css']&&$disabled['careOptions']['js']===$input['js'],'disabling code preserves stored content');
+expect(str_contains($disabledHtml,'prefers-reduced-motion:no-preference')&&str_contains($disabledHtml,'scroll-behavior:smooth'),'smooth scrolling respects reduced-motion preferences');
+expect(str_contains(CareOptions::script($site),'window.careCustomWorked=true;')&&str_contains($html,'data-care-custom-css'),'existing options remain enabled without migration');
 expect(CareFile\SiteOptions::formatDate($site,'2026-12-07')==='2026-12-07','existing CMS date formatting uses Care Options');
 $id=$store->createEntry(['title'=>'Permalink test','slug'=>'permalink-test','kind'=>'page','locale'=>'en-AT']);$p=$store->workspace()['pages'][$id];$p['content']='<main><h1>Original heading</h1></main>';$store->updatePage($id,$p['version'],$p,true);$p=$store->workspace()['pages'][$id];
 $draft=$p;$draft['path']='/en/new-permalink/';$store->updatePage($id,$p['version'],$draft,false);expect($store->published()['pages'][$id]['path']==='/en/permalink-test/','saving a draft URL keeps the published address unchanged');

@@ -94,6 +94,14 @@
       },
       "container": true,
       "internal": true
+    },
+    "richtext": {
+      "tag": "div",
+      "label": {
+        "en": "Rich text",
+        "de": "Formatierter Text"
+      },
+      "internal": true
     }
   },
   "bindings": [

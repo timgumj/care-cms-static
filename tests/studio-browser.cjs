@@ -59,7 +59,7 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await page.getByRole('button',{name:'Duplicate text element',exact:true}).click();
  await page.getByLabel('Text content',{exact:true}).fill('Your care, your pace.');
  await page.getByLabel('Text type',{exact:true}).selectOption('h3');
- await page.getByLabel('Text font family',{exact:true}).selectOption('Georgia');
+ await page.getByLabel('Text font family',{exact:true}).selectOption('Inter');
  await page.getByLabel('Text font weight',{exact:true}).selectOption('700');
  for(const [device,size] of [['desktop',48],['tablet',36],['mobile',26]])await page.getByLabel(device+' text size',{exact:true}).fill(String(size));
  await page.getByLabel('Text content',{exact:true}).focus();
@@ -70,7 +70,7 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
   await expect.poll(async()=>await customText.evaluate(n=>getComputedStyle(n).fontSize)).toBe(size+'px');
  }
  await expect.poll(async()=>await customText.evaluate(n=>getComputedStyle(n).fontWeight)).toBe('700');
- assert.ok((await customText.evaluate(n=>getComputedStyle(n).fontFamily)).includes('Georgia'));
+ assert.ok((await customText.evaluate(n=>getComputedStyle(n).fontFamily)).includes('Inter'));
  await page.getByRole('button',{name:'＋ Heading',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('Temporary heading');await page.getByRole('button',{name:'Remove text element',exact:true}).click();
  await page.getByRole('button',{name:'＋ Paragraph',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('Temporary paragraph');await page.getByRole('button',{name:'Remove text element',exact:true}).click();
  await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();
