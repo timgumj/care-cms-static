@@ -17,7 +17,7 @@ const server=spawn(php,['-S','127.0.0.1:8087','-t','public','public/index.php'],
  await login(page,username,password);await page.goto(origin+'/manage/builder/'+id+'/');await page.locator('iframe.canvas-ready').waitFor();
  const canvas=page.frameLocator('iframe[title="Real page builder preview"]');
  await page.getByRole('button',{name:'Open Workspace',exact:true}).click();await expect(page.getByRole('button',{name:'Basic: text and images',exact:true})).toBeVisible();await page.getByRole('button',{name:'Open Workspace',exact:true}).click();
- await expect(page.locator('.builder-toolbar')).toHaveCSS('background-color','rgb(36, 40, 43)');
+ await expect(page.locator('.builder-toolbar')).toHaveCSS('background-color','rgb(17, 17, 17)');
  await expect(page.getByRole('button',{name:'Exit to dashboard',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
  await canvas.locator('h1 [contenteditable=true]').click();await page.getByRole('button',{name:'Page sections',exact:true}).click();
  await expect(page.locator('.navigator')).toBeVisible();await expect(page.locator('.inspector')).toBeVisible();

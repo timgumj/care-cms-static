@@ -932,7 +932,10 @@ body.file-workspace .file-content-datagrid td .care-content-actions a:first-chil
 body.file-workspace .file-content-datagrid .care-content-title{min-height:0;line-height:18px}
 body.file-workspace .file-content-datagrid .care-content-name{display:inline-block}
 body.file-workspace .file-content-datagrid .file-trash-type{margin-inline-start:8px;color:#767676;font-size:12px}
-body.file-workspace .file-content-datagrid .care-content-actions{position:static;margin-top:3px;min-height:18px}
+body.file-workspace .file-content-datagrid .care-content-actions{position:absolute;top:100%;left:0;margin-top:3px;min-height:18px}
+body.file-workspace .file-content-datagrid tr:hover .care-content-title,
+body.file-workspace .file-content-datagrid .care-content-title:focus-within{transform:translateY(-10.5px)}
+@media(hover:none){body.file-workspace .file-content-datagrid .care-content-title{transform:translateY(-10.5px)}}
 body.file-workspace .file-content-datagrid .care-content-actions > form:first-child{border-inline-start:0}
 body.file-workspace .file-content-datagrid .care-content-actions > form:first-child button{padding-inline-start:0}
 body.file-workspace .file-content-datagrid td.file-check-col input{display:block;margin:0}
