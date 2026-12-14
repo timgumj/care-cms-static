@@ -93,6 +93,8 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await page.locator('.drag-patterns summary').click();await page.locator('.drag-patterns button').filter({hasText:'Image & text'}).dragTo(heroLayer);
  await expect.poll(async()=>await canvas.locator('[data-section-id]').count()).toBe(4);await page.getByRole('button',{name:'Remove section',exact:true}).click();
  await heroLayer.click();await page.getByRole('button',{name:'＋ Paragraph',exact:true}).click();await page.getByLabel('Text content',{exact:true}).fill('Canvas drag text.');
+ await canvas.locator('[data-section-id="hero-home"] .text-element.chosen').filter({hasText:'Canvas drag text.'}).waitFor();
+ await page.locator('[data-studio-status]').filter({hasText:'Draft saved'}).waitFor();
  const dragHandle=canvas.getByRole('button',{name:'Drag text element',exact:true});
  async function hoverTextGap(target,edge='before'){
   await dragHandle.scrollIntoViewIfNeeded();const handle=await dragHandle.boundingBox(),box=await target.boundingBox();
