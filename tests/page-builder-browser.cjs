@@ -45,7 +45,7 @@ const server=spawn(php,['-S','127.0.0.1:8069','-t','public','public/index.php'],
  await expect(author.getByRole('heading',{name:'Publishing',exact:true})).toBeVisible();
  await expect(author.getByRole('button',{name:'Open visual editor',exact:true})).toBeVisible();
  await author.getByLabel('Title',{exact:true}).fill('Client-authored article');
- await author.getByLabel('Language',{exact:true}).selectOption('en-AT');
+ await expect(author.getByLabel('Language',{exact:true})).toHaveAttribute('readonly','');
  await body.pressSequentially('A body written with the shared layout locked.');
  await body.press('Enter');
  await body.pressSequentially('Another client-written paragraph.');
@@ -56,20 +56,20 @@ const server=spawn(php,['-S','127.0.0.1:8069','-t','public','public/index.php'],
  await author.getByRole('button',{name:'Save draft',exact:true}).click();
  await author.waitForURL('**/manage/edit/**');
  await expect(author.getByRole('status')).toHaveText('Draft saved.');
- assert.equal((await author.request.get(origin+'/en/articles/client-authored-article/')).status(),404);
+ assert.equal((await author.request.get(origin+'/artikel/client-authored-article/')).status(),404);
  await author.reload();
  await expect(body).toContainText('A body written with the shared layout locked.');
  await expect(body).toContainText('Another client-written paragraph.');
  await author.getByRole('button',{name:'Publish article',exact:true}).click();
  await expect(author.getByRole('status')).toHaveText('Article published.');
- const authorHtml=await(await author.request.get(origin+'/en/articles/client-authored-article/')).text();
+ const authorHtml=await(await author.request.get(origin+'/artikel/client-authored-article/')).text();
  assert.ok(authorHtml.includes('Another client-written paragraph.'));
  assert.ok(authorHtml.includes('Client-authored article'));
  await author.getByRole('button',{name:'Open visual editor',exact:true}).click();
  await author.waitForURL('**/manage/builder/**');
  await expect(author.frameLocator('iframe[title="Real page builder preview"]').getByText('Another client-written paragraph.',{exact:true})).toBeVisible();
  await expect(author.getByRole('button',{name:'Design',exact:true})).toHaveCount(0);
- await author.getByRole('button',{name:'Back to writing',exact:true}).click();
+ await author.getByRole('button',{name:'Exit',exact:true}).click();
  await expect(body).toContainText('Another client-written paragraph.');
 
  await page.goto(origin+'/manage/new/?kind=article');
@@ -84,7 +84,7 @@ const server=spawn(php,['-S','127.0.0.1:8069','-t','public','public/index.php'],
   assert.ok(Math.abs(frame.x+frame.width-form.x-form.width)<=16);
  }
  await expectWideArticle();
- await articleToolbar.getByRole('button',{name:'Full screen',exact:true}).click();
+ await articleToolbar.getByRole('button',{name:'Return to normal view',exact:true}).click();await articleToolbar.getByRole('button',{name:'Full screen',exact:true}).click();
  await expect(page.locator('.article-shell')).toHaveClass(/fullscreen/);
  await expect(page.locator('.cms-custom-sidebar')).toHaveJSProperty('inert',true);
  assert.equal((await articleToolbar.boundingBox()).y,0,'full screen toolbar starts at the top');
@@ -95,7 +95,7 @@ const server=spawn(php,['-S','127.0.0.1:8069','-t','public','public/index.php'],
  await page.setViewportSize({width:1700,height:1100});
  await page.screenshot({path:path.join(work,'article-writing-default.png'),fullPage:true});
  await page.getByLabel('Title',{exact:true}).fill('A formatted article');
- await page.getByLabel('Language',{exact:true}).selectOption('en-AT');
+ await expect(page.getByLabel('Language',{exact:true})).toHaveAttribute('readonly','');
  await page.getByRole('textbox',{name:'Article body',exact:true}).fill('An illustrated story');
  await page.getByRole('textbox',{name:'Article body',exact:true}).press('Control+a');
  await page.getByRole('button',{name:'Bold selected text',exact:true}).click();
@@ -115,7 +115,7 @@ const server=spawn(php,['-S','127.0.0.1:8069','-t','public','public/index.php'],
  await page.getByRole('button',{name:'Publish article',exact:true}).click();
  await page.waitForURL('**/manage/edit/**');
  await expect(page.getByRole('status')).toHaveText('Article published.');
- const illustrated=await(await page.request.get(origin+'/en/articles/a-formatted-article/')).text();
+ const illustrated=await(await page.request.get(origin+'/artikel/a-formatted-article/')).text();
  assert.match(illustrated,/<strong[^>]*>An illustrated story<\/strong>/);
  assert.ok(illustrated.includes('Cover photo'));
  await page.setViewportSize({width:390,height:844});
