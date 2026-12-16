@@ -23,7 +23,7 @@ try {
  expect($missing['status']===404&&str_contains($missing['html'],'Page not found')&&str_contains($missing['html'],'Go to homepage')&&in_array('X-Robots-Tag: noindex, nofollow',$missing['headers'],true),'missing pages return a branded HTML 404');
  expect($anonymous->request('/missing-page/','HEAD')['html']===''&&$anonymous->request('/assets/missing.css')['status']===404,'HEAD and asset errors retain their HTTP behavior');
  $owner=new Browser();$owner->login($fixture['username'],$fixture['password']);
- foreach(['/manage/','/manage/pages/','/manage/media/','/manage/accounts/','/manage/security/','/manage/settings/general/','/manage/settings/sessions/','/manage/plugins/','/manage/plugins/forms/','/manage/media/audio/','/manage/edit/home/','/manage/new/?kind=article'] as $path){$response=$owner->request($path);if($response['status']!==200)throw new RuntimeException($path.' returned '.$response['status'].': '.$response['html'].' Log: '.file_get_contents($fixture['work'].'/server.log'));expect(true,'screen works: '.$path);}
+ foreach(['/manage/','/manage/pages/','/manage/media/','/manage/accounts/','/manage/security/','/manage/settings/general/','/manage/settings/sessions/','/manage/plugins/','/manage/plugins/forms/','/manage/media/audio/','/manage/edit/home/','/manage/new/?kind=article'] as $path){$response=$owner->request($path);if($response['status']===303&&str_starts_with($path,'/manage/new/')){foreach($response['headers'] as $header)if(str_starts_with($header,'Location: ')){$response=$owner->request(substr($header,10));break;}}if($response['status']!==200)throw new RuntimeException($path.' returned '.$response['status'].': '.$response['html'].' Log: '.file_get_contents($fixture['work'].'/server.log'));expect(true,'screen works: '.$path);}
  foreach(['/manage/integrations/','/manage/settings/add-ons/'] as $path)expect(in_array('Location: /manage/plugins/',$owner->request($path)['headers'],true),'old settings bookmark opens Plugins');
  expect(str_contains($owner->request('/manage/plugins/')['html'],'id="plugin-support-email"'),'plugin directory renders its complete catalogue');
  $version=$store->workspace()['configVersion'];
@@ -52,10 +52,10 @@ try {
  expect($owner->request('/manage/plugins/','POST',['plugin'=>'connect','enabled'=>'1','version'=>(int)$currentVersion[1]+1])['status']===303,'the administrator can restore Connect');
  $signed=CareFile\SitePackage::draftUrl($store,$store->workspace()['pages']['home']);$query=parse_url($signed,PHP_URL_QUERY);expect($anonymous->request('/api/content/?path=/&'.$query)['status']===200,'signed API preview works');
  expect($anonymous->request('/api/content/?path=/preview/home/&'.$query)['status']===200,'signed preview routes work for independent frontend adapters');
- $selectedId=$store->createEntry(['title'=>'Selected homepage','slug'=>'selected-homepage','locale'=>'de-AT','kind'=>'page','template'=>'page-pattern']);
+ $selectedId=$store->createEntry(['title'=>'Selected homepage','slug'=>'selected-homepage','locale'=>CareFile\Languages::primary($store->workspace()),'kind'=>'page','template'=>'page-pattern']);
  $selected=$store->workspace()['pages'][$selectedId];
  $store->updatePage($selectedId,$selected['version'],['title'=>$selected['title'],'description'=>$selected['description'],'content'=>$selected['content']],true);
- $site=$store->workspace();$store->updateSiteSettings(['homepage'=>'static','home_de'=>$selectedId,'home_en'=>''],$site['configVersion']);
+ $site=$store->workspace();$store->updateSiteSettings(['homepage'=>'static','home_'.CareFile\Languages::code(CareFile\Languages::primary($site))=>$selectedId],$site['configVersion']);
  $root=$owner->request('/');
  expect($root['status']===200&&str_contains($root['html'],'/manage/edit/'.$selectedId.'/'),'homepage Edit toolbar opens the selected page rather than the old placeholder');
  expect(in_array($editor->request('/manage/builder/care-global-de-header/')['status'],[403,404],true),'content-only editors cannot access global layout editing');

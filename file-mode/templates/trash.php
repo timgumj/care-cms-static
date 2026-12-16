@@ -37,7 +37,7 @@ $bar = function(string $where) use ($t,$canPurge,$canRestore,$total): void { ?>
   <?php if ($status==='bulk-none'): ?><p class="notice" role="status"><?= $t('Choose an action and select at least one item.','Aktion wählen und mindestens einen Eintrag auswählen.') ?></p><?php endif ?>
   <form id="bulk-form" method="post" action="/manage/bulk/" data-bulk-form data-confirm-purge="<?= View::escape($t('Permanently delete the selected items? This cannot be undone.','Ausgewählte Einträge endgültig löschen? Das kann nicht rückgängig gemacht werden.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="source" value="trash"></form>
   <?php $bar('top') ?>
-  <div class="cms-table-scroll"><table class="cms-content-table file-content-datagrid"><thead><tr>
+  <div class="cms-table-scroll"><table class="cms-content-table file-content-datagrid care-data-table"><thead><tr>
     <th scope="col" class="file-check-col"><input type="checkbox" data-bulk-all aria-label="<?= $t('Select all','Alle auswählen') ?>"></th>
     <th scope="col"><?= $t('Title','Titel') ?></th>
     <th scope="col"><?= $t('URL path','URL-Pfad') ?></th>
@@ -49,7 +49,7 @@ $bar = function(string $where) use ($t,$canPurge,$canRestore,$total): void { ?>
     <tr>
       <td class="file-check-col"><input type="checkbox" name="ids[]" value="<?= View::escape($item['id']) ?>" form="bulk-form" data-bulk-row aria-label="<?= $t('Select','Auswählen') ?> <?= View::escape($item['title']) ?>"></td>
       <td><div class="care-content-title"><span class="care-content-name"><?= View::escape($item['title']) ?></span> <span class="file-trash-type"><?= str_starts_with($item['category']??'','event-')?$t('Event','Veranstaltung'):($item['kind']==='article'?$t('Article','Artikel'):$t('Page','Seite')) ?></span>
-        <nav class="care-content-actions" aria-label="<?= $t('Content actions','Inhaltsaktionen') ?>">
+        <nav class="care-content-actions care-row-actions" aria-label="<?= $t('Content actions','Inhaltsaktionen') ?>">
           <?php if ($canRestore): ?><form method="post" action="<?= $action ?>restore/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button type="submit"><?= $t('Restore','Wiederherstellen') ?></button></form><?php endif ?>
           <?php if ($canPurge): ?><form method="post" action="<?= $action ?>purge/" data-confirm="<?= View::escape($t('Permanently remove this item? This cannot be undone.','Diesen Inhalt endgültig entfernen? Das kann nicht rückgängig gemacht werden.')) ?>"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="confirmed" value="1"><button type="submit"><?= $t('Remove permanently','Endgültig entfernen') ?></button></form><?php endif ?>
         </nav></div></td>

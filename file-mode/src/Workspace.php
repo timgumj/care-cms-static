@@ -55,7 +55,7 @@ final class Workspace
                 foreach(($node['tag']??'')==='img'?['src','alt']:(($node['tag']??'')==='a'?['href','target']:[]) as $key){unset($props[$key],$prior[$key]);}
                 if($clean($props)!==$clean($prior))throw new \InvalidArgumentException('Module presentation attributes are locked.');
             }
-            if(!$rules['design'])foreach(['style','box','layout','columns','motion','variant'] as $key){$default=$key==='style'?\App\Service\TextDefinitions::defaults():[];if($clean($node[$key]??$default)!==$clean($previous[$key]??$default))throw new \InvalidArgumentException('Advanced design is locked.');}
+            if(!$rules['design'])foreach(['style','box','layout','columns','motion','variant','advanced'] as $key){$default=$key==='style'?\App\Service\TextDefinitions::defaults():[];if($clean($node[$key]??$default)!==$clean($previous[$key]??$default))throw new \InvalidArgumentException('Advanced design is locked.');}
             if(!($rules['links']??true)){foreach(['href','target'] as $key)if(($node['props'][$key]??null)!==($previous['props'][$key]??null))throw new \InvalidArgumentException('Link editing is locked.');if(!isset($old[$id])&&($node['tag']??'')==='a')throw new \InvalidArgumentException('Link editing is locked.');}
             if(!$rules['imageAdjustments']&&$clean($node['image']??[])!==$clean($previous['image']??[]))throw new \InvalidArgumentException('Image appearance is locked.');
             if(!$rules['formatting']&&((isset($old[$id])&&($node['tag']??'')!==($previous['tag']??''))||(!isset($old[$id])&&in_array($node['tag']??'',['strong','b','em','i','u','s','sub','sup','a'],true))))throw new \InvalidArgumentException('Text formatting is locked.');

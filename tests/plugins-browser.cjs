@@ -83,16 +83,16 @@ const server=spawn(php,['-S','127.0.0.1:8079','-t','public','public/index.php'],
 
  await switchPlugin('events','Activate');
  assert.ok(await page.locator('.cms-custom-sidebar a[href="/manage/events/"]').count()>0);
- await page.goto(origin+'/manage/events/new/');await page.locator('[name=title]').fill('Plugin browser event');await page.locator('[name=slug]').fill('plugin-browser-event');await page.locator('[name=locale]').selectOption('en-AT');await page.getByRole('button',{name:'Create draft',exact:true}).click();await page.waitForURL('**/manage/builder/*/');
+ await page.goto(origin+'/manage/events/new/');await page.getByLabel('Page title',{exact:true}).fill('Plugin browser event');
  await page.getByRole('button',{name:'Publish event',exact:true}).waitFor();await page.locator('iframe.canvas-ready').waitFor();
- assert.ok(await page.getByRole('button',{name:'Choose featured image',exact:true}).isVisible());
+ if(await page.locator('.editor-overview').isVisible())await page.locator('.editor-overview').getByRole('button',{name:'Featured image',exact:true}).click();assert.ok(await page.getByRole('button',{name:'Choose featured image',exact:true}).isVisible());
  assert.equal(await page.locator('.event-fields').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3);
  await page.getByLabel('Closing date',{exact:true}).fill('2030-12-21');await page.getByLabel('Opening time',{exact:true}).fill('18:00');await page.getByLabel('Closing time',{exact:true}).fill('20:00');await page.getByLabel('Event website',{exact:true}).fill('https://example.invalid/event');
  await page.getByRole('button',{name:'Publish event',exact:true}).click();await page.getByRole('button',{name:'Update event',exact:true}).waitFor();
- await page.goto(origin+'/en/events/',{waitUntil:'networkidle'});assert.ok((await page.locator('.care-events').textContent()).includes('20:00 Uhr'));assert.equal(await page.locator('.care-event-link svg').count(),1);assert.equal(await page.locator('.care-event-row').evaluate(el=>getComputedStyle(el).borderTopWidth),'1px');
+ await page.goto(origin+'/events/',{waitUntil:'networkidle'});assert.ok((await page.locator('.care-events').textContent()).includes('20:00 Uhr'));assert.equal(await page.locator('.care-event-link svg').count(),1);assert.equal(await page.locator('.care-event-row').evaluate(el=>getComputedStyle(el).borderTopWidth),'1px');
  const dashboard=page.waitForResponse(r=>r.url()===origin+'/manage/'&&r.request().resourceType()==='document');await page.locator('.cms-toolbar a[href="/manage/"]').click();assert.equal((await dashboard).status(),200);
- await page.goto(origin+'/manage/plugins/');await switchPlugin('events','Deactivate');assert.equal((await page.request.get(origin+'/en/events/')).status(),404);assert.equal((await page.request.get(origin+'/en/events/plugin-browser-event/')).status(),404);
- await switchPlugin('events','Activate');assert.match(await html('/en/events/'),/Plugin browser event/);
+ await page.goto(origin+'/manage/plugins/');await switchPlugin('events','Deactivate');assert.equal((await page.request.get(origin+'/events/')).status(),404);assert.equal((await page.request.get(origin+'/events/plugin-browser-event/')).status(),404);
+ await switchPlugin('events','Activate');assert.match(await html('/events/'),/Plugin browser event/);
  await switchPlugin('announcements','Activate');assert.equal((await page.request.get(origin+'/manage/announcements/')).status(),200);
  await switchPlugin('announcements','Deactivate');assert.equal((await page.request.get(origin+'/manage/announcements/')).status(),404);
  for(const width of [1440,390]){await page.setViewportSize({width,height:950});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Plugin cards fit desktop and mobile');}

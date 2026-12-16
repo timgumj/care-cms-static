@@ -1,0 +1,67 @@
+English	Español	Français	العربية	简体中文
+Add layout	Añadir diseño	Ajouter une mise en page	إضافة تخطيط	添加布局
+Always available as the fallback.	Siempre disponible como diseño predeterminado.	Toujours disponible comme mise en page de secours.	متاح دائمًا كتخطيط افتراضي.	始终作为默认备用布局。
+Apply layouts	Aplicar diseños	Appliquer les mises en page	تطبيق التخطيطات	应用布局
+Area options	Opciones del área	Options de la zone	خيارات المنطقة	区域选项
+Choose destinations	Elegir destinos	Choisir les destinations	اختيار الوجهات	选择适用位置
+Clear rules	Borrar reglas	Effacer les règles	مسح القواعد	清除规则
+Content layout	Diseño del contenido	Mise en page du contenu	تخطيط المحتوى	内容布局
+Custom design	Diseño personalizado	Création personnalisée	تصميم مخصص	自定义设计
+Delete layout	Eliminar diseño	Supprimer la mise en page	حذف التخطيط	删除布局
+Delete this layout? Pages will use the next matching layout or the website default.	¿Eliminar este diseño? Las páginas usarán el siguiente diseño coincidente o el predeterminado del sitio.	Supprimer cette mise en page ? Les pages utiliseront la suivante qui correspond ou celle par défaut du site.	هل تريد حذف هذا التخطيط؟ ستستخدم الصفحات التخطيط المطابق التالي أو التخطيط الافتراضي للموقع.	删除此布局？页面将使用下一个匹配的布局或网站默认布局。
+Design shared areas, then choose where they appear.	Diseña áreas compartidas y elige dónde aparecen.	Créez des zones partagées, puis choisissez où elles apparaissent.	صمم المناطق المشتركة، ثم اختر أماكن ظهورها.	设计共享区域，然后选择其显示位置。
+Destinations	Destinos	Destinations	الوجهات	适用位置
+Duplicate layout	Duplicar diseño	Dupliquer la mise en page	تكرار التخطيط	复制布局
+Edit layout area	Editar área del diseño	Modifier la zone de mise en page	تحرير منطقة التخطيط	编辑布局区域
+Enable layout	Activar diseño	Activer la mise en page	تفعيل التخطيط	启用布局
+Everywhere	En todo el sitio	Partout	في كل مكان	全站
+Excluded destinations	Destinos excluidos	Destinations exclues	الوجهات المستبعدة	排除的位置
+Find a destination	Buscar un destino	Rechercher une destination	البحث عن وجهة	查找适用位置
+Hidden	Oculto	Masqué	مخفي	已隐藏
+Hide the content area for this layout?	¿Ocultar el área de contenido de este diseño?	Masquer la zone de contenu de cette mise en page ?	هل تريد إخفاء منطقة المحتوى لهذا التخطيط؟	隐藏此布局的内容区域？
+Hide this area	Ocultar esta área	Masquer cette zone	إخفاء هذه المنطقة	隐藏此区域
+Layout options	Opciones del diseño	Options de mise en page	خيارات التخطيط	布局选项
+Layout rules	Reglas del diseño	Règles de mise en page	قواعد التخطيط	布局规则
+Layouts applied	Diseños aplicados	Mises en page appliquées	تم تطبيق التخطيطات	布局已应用
+Move earlier	Mover antes	Déplacer avant	نقل إلى الأمام	前移
+Move later	Mover después	Déplacer après	نقل إلى الخلف	后移
+Move layout	Mover diseño	Déplacer la mise en page	نقل التخطيط	移动布局
+No saved layouts yet.	Todavía no hay diseños guardados.	Aucune mise en page enregistrée.	لا توجد تخطيطات محفوظة بعد.	尚无已保存的布局。
+Pause layout	Pausar diseño	Suspendre la mise en page	إيقاف التخطيط مؤقتًا	暂停布局
+Paused	En pausa	Suspendu	متوقف مؤقتًا	已暂停
+Remove this saved layout? Existing copies will remain.	¿Eliminar este diseño guardado? Las copias existentes se conservarán.	Supprimer cette mise en page enregistrée ? Les copies existantes seront conservées.	هل تريد إزالة هذا التخطيط المحفوظ؟ ستبقى النسخ الحالية.	移除此已保存的布局？现有副本将保留。
+Rename and assign	Renombrar y asignar	Renommer et affecter	إعادة التسمية والتعيين	重命名并分配
+Save rules	Guardar reglas	Enregistrer les règles	حفظ القواعد	保存规则
+Save to saved layouts	Guardar en diseños guardados	Enregistrer parmi les mises en page	حفظ في التخطيطات المحفوظة	存入已保存的布局
+Saved layouts	Diseños guardados	Mises en page enregistrées	التخطيطات المحفوظة	已保存的布局
+Shared default	Predeterminado compartido	Valeur partagée par défaut	الافتراضي المشترك	共享默认区域
+Show on	Mostrar en	Afficher sur	عرض على	显示于
+Site layouts	Diseños del sitio	Mises en page du site	تخطيطات الموقع	网站布局
+Skip on	Omitir en	Exclure de	استبعاد من	排除于
+The website default applies wherever no other layout matches.	El diseño predeterminado del sitio se aplica cuando ningún otro coincide.	La mise en page par défaut s’applique lorsqu’aucune autre ne correspond.	يُطبق التخطيط الافتراضي للموقع عندما لا يتطابق أي تخطيط آخر.	没有其他匹配布局时，使用网站默认布局。
+The website default stays first. Matching layouts below it are checked from left to right, then top to bottom. Exclusions always win.	El diseño predeterminado siempre va primero. Los demás se comprueban de izquierda a derecha y de arriba abajo. Las exclusiones tienen prioridad.	La mise en page par défaut reste en premier. Les suivantes sont vérifiées de gauche à droite, puis de haut en bas. Les exclusions sont prioritaires.	يبقى التخطيط الافتراضي أولاً. تُفحص التخطيطات الأخرى بالترتيب من اليسار إلى اليمين ثم من الأعلى إلى الأسفل. تكون الأولوية للاستبعادات دائمًا.	网站默认布局固定在首位。其余布局按从左到右、从上到下的顺序匹配。排除规则始终优先。
+Use saved layout	Usar diseño guardado	Utiliser une mise en page enregistrée	استخدام تخطيط محفوظ	使用已保存的布局
+Use website default	Usar el predeterminado del sitio	Utiliser la valeur par défaut du site	استخدام الافتراضي للموقع	使用网站默认区域
+Website default	Predeterminado del sitio	Mise en page par défaut	الافتراضي للموقع	网站默认布局
+All posts	Todas las entradas	Tous les articles	كل المقالات	所有文章
+Article archives	Archivos de artículos	Archives des articles	أرشيف المقالات	文章归档
+Layout name	Nombre del diseño	Nom de la mise en page	اسم التخطيط	布局名称
+Remove saved layout	Eliminar diseño guardado	Supprimer la mise en page enregistrée	إزالة التخطيط المحفوظ	移除已保存的布局
+Default header	Cabecera predeterminada	En-tête par défaut	الترويسة الافتراضية	默认页眉
+Default footer	Pie predeterminado	Pied de page par défaut	التذييل الافتراضي	默认页脚
+Add content layout	Añadir diseño de contenido	Ajouter une mise en page de contenu	إضافة تخطيط للمحتوى	添加内容布局
+Create a layout for	Crear un diseño para	Créer une mise en page pour	إنشاء تخطيط لـ	创建布局用于
+Blog posts	Entradas del blog	Articles du blog	مقالات المدونة	博客文章
+Blog overview	Página del blog	Page du blog	صفحة المدونة	博客列表页
+Specific pages	Páginas específicas	Pages spécifiques	صفحات محددة	指定页面
+Add header layout	Añadir diseño de cabecera	Ajouter un en-tête	إضافة تخطيط للترويسة	添加页眉布局
+Add footer layout	Añadir diseño de pie	Ajouter un pied de page	إضافة تخطيط للتذييل	添加页脚布局
+Uses the default until you add a layout.	Usa el predeterminado hasta que añadas un diseño.	Utilise la valeur par défaut tant que vous n’ajoutez pas de mise en page.	يستخدم الافتراضي حتى تضيف تخطيطًا.	添加布局前使用默认设计。
+Remove custom layout	Eliminar diseño personalizado	Supprimer la mise en page personnalisée	إزالة التخطيط المخصص	移除自定义布局
+Remove this custom layout area and use the website default?	¿Eliminar esta área personalizada y usar el diseño predeterminado del sitio?	Supprimer cette zone personnalisée et utiliser la valeur par défaut du site ?	هل تريد إزالة هذه المنطقة المخصصة واستخدام التخطيط الافتراضي للموقع؟	移除此自定义区域并使用网站默认设计？
+Remove layout area	Eliminar área del diseño	Supprimer la zone de mise en page	إزالة منطقة التخطيط	移除布局区域
+Remove this layout area? You can add it again later.	¿Eliminar esta área del diseño? Puedes volver a añadirla más tarde.	Supprimer cette zone ? Vous pourrez la rétablir plus tard.	هل تريد إزالة منطقة التخطيط هذه؟ يمكنك إضافتها لاحقًا.	移除此布局区域？您可以稍后重新添加。
+Area copied	Área copiada	Zone copiée	تم نسخ المنطقة	区域已复制
+Hide from frontend	Ocultar en el sitio web	Masquer sur le site	إخفاء من الموقع	在网站上隐藏
+Copy	Copiar	Copier	نسخ	复制
+Paste	Pegar	Coller	لصق	粘贴

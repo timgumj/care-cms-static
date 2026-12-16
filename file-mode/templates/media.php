@@ -14,4 +14,4 @@ if (!$picker) require __DIR__.'/chrome.php';
     'admin_media_files'=>'/manage/media/files/', 'admin_media_upload'=>'/manage/media/upload/',
     'admin_media_details'=>'/manage/media/details/', 'admin_media_download'=>'/manage/media/download/',
     'admin_media_bulk'=>'/manage/media/bulk/', 'admin_editor_image_variant'=>'/manage/media/variant/',
-],['picker'=>$picker,'audio'=>$can('audio'),'mediaLinks'=>$can('mediaLinks'),'deleteMedia'=>$can('deleteMedia')]) ?></div><?php if (!$picker) require __DIR__.'/footer.php'; ?></main></body></html>
+],['contentLanguages'=>\CareFile\Languages::active($site),'defaultContentLocale'=>\CareFile\Languages::primary($site),'contentLanguageNames'=>\CareFile\Languages::CHOICES,'picker'=>$picker,'audio'=>$can('audio'),'mediaLinks'=>$can('mediaLinks'),'deleteMedia'=>$can('deleteMedia')]) ?></div><?php if (!$picker) require __DIR__.'/footer.php'; ?></main></body></html>

@@ -1,0 +1,26 @@
+English	es	fr	ar	zh-Hans
+Add between 1 and 100 choices, one per line.	Añade entre 1 y 100 opciones, una por línea.	Ajoutez de 1 à 100 choix, un par ligne.	أضف من خيار واحد إلى 100 خيار، واحدًا في كل سطر.	添加1至100个选项，每行一个。
+Add between 1 and 12 details inside this field.	Añade entre 1 y 12 datos dentro de este campo.	Ajoutez de 1 à 12 détails dans ce champ.	أضف من تفصيل واحد إلى 12 تفصيلًا داخل هذا الحقل.	在此字段中添加1至12项详情。
+Add choices for this detail.	Añade opciones para este dato.	Ajoutez des choix pour ce détail.	أضف خيارات لهذا التفصيل.	为此详情添加选项。
+Check the content detail setup.	Revisa la configuración del dato.	Vérifiez la configuration du détail.	تحقق من إعداد تفاصيل المحتوى.	请检查内容详情设置。
+Check the display condition.	Revisa la condición de visualización.	Vérifiez la condition d’affichage.	تحقق من شرط العرض.	请检查显示条件。
+Check the field limits.	Revisa los límites del campo.	Vérifiez les limites du champ.	تحقق من حدود الحقل.	请检查字段限制。
+Check the translated choices.	Revisa las opciones traducidas.	Vérifiez les choix traduits.	تحقق من الخيارات المترجمة.	请检查翻译后的选项。
+Check the translated field name.	Revisa el nombre traducido del campo.	Vérifiez le nom traduit du champ.	تحقق من اسم الحقل المترجم.	请检查翻译后的字段名称。
+Check this content detail.	Revisa este dato.	Vérifiez ce détail de contenu.	تحقق من هذا التفصيل.	请检查此内容详情。
+Choose a field type.	Elige un tipo de campo.	Choisissez un type de champ.	اختر نوع الحقل.	请选择字段类型。
+Choose a shared choice list.	Elige una lista de opciones compartida.	Choisissez une liste de choix partagée.	اختر قائمة خيارات مشتركة.	请选择共享选项列表。
+Choose an available interface language.	Elige un idioma disponible de la interfaz.	Choisissez une langue d’interface disponible.	اختر لغة واجهة متاحة.	请选择可用的界面语言。
+Choose where this content detail appears.	Elige dónde aparece este dato.	Choisissez où ce détail apparaît.	اختر موضع ظهور هذا التفصيل.	请选择此内容详情的显示位置。
+Complete this required detail.	Completa este dato obligatorio.	Complétez ce détail obligatoire.	أكمل هذا التفصيل المطلوب.	请填写此必填详情。
+Display conditions must use existing details without a loop.	Las condiciones deben usar datos existentes sin formar un bucle.	Les conditions doivent utiliser des détails existants sans boucle.	يجب أن تستخدم شروط العرض تفاصيل موجودة دون حلقة اعتماد.	显示条件必须使用已有详情，且不能形成循环。
+Enter a field label of up to 80 characters.	Introduce una etiqueta de hasta 80 caracteres.	Saisissez un libellé de 80 caractères maximum.	أدخل تسمية لا تتجاوز 80 حرفًا.	请输入不超过80个字符的字段名称。
+Enter a valid field limit.	Introduce un límite de campo válido.	Saisissez une limite de champ valide.	أدخل حدًا صالحًا للحقل.	请输入有效的字段限制。
+Give each detail a unique key, name and type.	Asigna a cada dato una clave única, un nombre y un tipo.	Donnez à chaque détail une clé unique, un nom et un type.	امنح كل تفصيل مفتاحًا فريدًا واسمًا ونوعًا.	请为每项详情设置唯一标识、名称和类型。
+Invalid custom fields.	Campos personalizados no válidos.	Champs personnalisés invalides.	حقول مخصصة غير صالحة.	自定义字段无效。
+The event must end after it starts.	El evento debe terminar después de empezar.	L’événement doit se terminer après son début.	يجب أن ينتهي الحدث بعد بدايته.	活动结束时间必须晚于开始时间。
+This content detail is locked for your account.	Este dato está bloqueado para tu cuenta.	Ce détail est verrouillé pour votre compte.	هذا التفصيل مقفل لحسابك.	您的账户无法修改此内容详情。
+This content detail is not available here.	Este dato no está disponible aquí.	Ce détail n’est pas disponible ici.	هذا التفصيل غير متاح هنا.	此处无法使用该内容详情。
+This key is already used by another field.	Esta clave ya la usa otro campo.	Cette clé est déjà utilisée par un autre champ.	هذا المفتاح مستخدم في حقل آخر.	此标识已被其他字段使用。
+Use a key that starts with a letter, with lowercase letters, numbers and underscores.	Usa una clave que empiece por una letra y contenga minúsculas, números y guiones bajos.	Utilisez une clé commençant par une lettre, avec des minuscules, chiffres et traits de soulignement.	استخدم مفتاحًا يبدأ بحرف ويحتوي على أحرف صغيرة وأرقام وشرطات سفلية.	标识必须以字母开头，仅包含小写字母、数字和下划线。
+Use no more than three levels of content details.	Usa como máximo tres niveles de detalles.	Utilisez au maximum trois niveaux de détails.	استخدم ثلاثة مستويات من التفاصيل كحد أقصى.	内容详情最多支持三级嵌套。

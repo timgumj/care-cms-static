@@ -40,6 +40,12 @@ const server=spawn(php,['-S','127.0.0.1:18371','-t','public','public/index.php']
     assert.equal(shellColors.sidebar,'rgb(17, 17, 17)','dashboard sidebar keeps its existing appearance');
     assert.equal(await page.locator('.cms-custom-sidebar > .cms-sidebar-brand').count(),0,'sidebar omits its redundant brand block');
     assert.ok(await page.locator('.cms-sidebar-nav .cms-sidebar-link').first().evaluate(n=>n.getBoundingClientRect().height)>=32,'sidebar links retain their original vertical spacing');
+    const collapseArrow=await page.locator('.cms-sidebar-collapse .care-arrow').evaluate(node=>{
+      const style=getComputedStyle(node);
+      return [style.width,style.maskImage];
+    });
+    assert.equal(collapseArrow[0],'16px');
+    assert.match(collapseArrow[1],/care-arrow\.svg/);
     const greeting=await page.locator('.cms-overview-title h1').textContent();
     assert.match(greeting,/Welcome!|Willkommen!/,'dashboard uses an exclamation after the greeting');
     assert.ok(greeting.includes(username),'dashboard greeting names the signed-in user');

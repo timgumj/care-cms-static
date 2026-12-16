@@ -1,7 +1,4 @@
-document.addEventListener('submit', (event) => {
-  const message = event.target.dataset?.confirm;
-  if (message && !confirm(message)) event.preventDefault();
-});
+
 
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-copy-target]');

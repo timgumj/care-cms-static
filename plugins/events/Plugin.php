@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 namespace CarePlugin\Events;
-use CareFile\{Renderer,SiteOptions,Plugins};
+use CareFile\{Renderer,SiteOptions,Plugins,Languages};
 
 final class Plugin
 {
-    public static function manifest(): array {return ['name'=>'Events','nameDe'=>'Veranstaltungen','version'=>'1.0.0','description'=>'Events, featured images, dates and times, and automatic category archives.','descriptionDe'=>'Veranstaltungen mit Bildern, Datum, Uhrzeit und automatischer Archivierung.'];}
+    public static function manifest(): array {return ['name'=>'Events','nameDe'=>'Veranstaltungen','version'=>'1.1.0','description'=>'Events with descriptions, featured images, dates, times and venue details.','descriptionDe'=>'Veranstaltungen mit Beschreibung, Beitragsbild, Datum, Uhrzeit und Veranstaltungsort.'];}
     public static function categories(): array {return ['event-general'=>'Events'];}
     public static function install(array $site): array
     {
@@ -14,16 +14,16 @@ final class Plugin
         $keys=array_column($site['customFields']??[],'key');
         foreach(['event_date'=>['Closing date','date'],'event_start_date'=>['Start date','date'],'event_opening_date'=>['Opening date','date'],'event_start_time'=>['Opening time','time'],'event_end_time'=>['Closing time','time'],'event_location'=>['Venue','text'],'event_address'=>['Address','text'],'event_website'=>['Event website','url']] as $key=>[$label,$type]){
             if(in_array($key,$keys,true)){
-                foreach($site['customFields'] as &$field)if($field['key']===$key){$field['plugin']='events';$field['categories']=array_values(array_unique(array_merge($field['categories'],$eventCategories)));if($type==='time')$field['type']='time';}unset($field);continue;
+                foreach($site['customFields'] as &$field)if($field['key']===$key){$field['plugin']='events';$field['categories']=array_values(array_unique(array_merge($field['categories'],$eventCategories)));if(in_array($type,['date','time'],true))$field['type']=$type;if($type==='time'&&in_array($field['help']??'',['','Local time in the website time zone. Leave empty to archive at the end of the closing day.'],true))$field['help']='Choose a time using the time picker.';}unset($field);continue;
             }
-            $site['customFields'][]=['plugin'=>'events','key'=>$key,'label'=>$label,'type'=>$type,'options'=>[],'categories'=>$eventCategories,'required'=>$key==='event_date','help'=>$key==='event_end_time'?'Local time in the website time zone. Leave empty to archive at the end of the closing day.':''];
+            $site['customFields'][]=['plugin'=>'events','key'=>$key,'label'=>$label,'type'=>$type,'options'=>[],'categories'=>$eventCategories,'required'=>$key==='event_date','help'=>$type==='time'?'Choose a time using the time picker.':''];
         }
         $now=gmdate('c');
         foreach(SiteOptions::languages($site) as $locale){
-            $en=str_starts_with($locale,'en');$id=$en?'care-events-en':'care-events-de';$path=$en&&count(SiteOptions::languages($site))>1?'/en/events/':'/events/';
-            if(isset($site['pages'][$id]))continue;
+            $en=str_starts_with($locale,'en');$id='care-events-'.Languages::code($locale);$path=Languages::prefix($site,$locale).'events/';
+            if(isset($site['pages'][$id])){if(in_array($site['pages'][$id]['title'],['Upcoming Events','Kommende Veranstaltungen'],true))$site['pages'][$id]['title']=$en?'Events':'Veranstaltungen';continue;}
             foreach($site['pages'] as $p)if($p['path']===$path)throw new \InvalidArgumentException('The Events plugin needs '.$path.'. Move the existing page to another address first.');
-            $site['pages'][$id]=['id'=>$id,'carePlugin'=>'events','eventArchive'=>true,'path'=>$path,'title'=>$en?'Upcoming Events':'Kommende Veranstaltungen','seoTitle'=>'','description'=>'','kind'=>'page','locale'=>$locale,'content'=>'','footer'=>'','translationKey'=>'care-events','wasPublished'=>true,'version'=>1,'updatedAt'=>$now,'publishedAt'=>$now];
+            $site['pages'][$id]=['id'=>$id,'carePlugin'=>'events','eventArchive'=>true,'path'=>$path,'title'=>$en?'Events':'Veranstaltungen','seoTitle'=>'','description'=>'','kind'=>'page','locale'=>$locale,'content'=>'','footer'=>'','translationKey'=>'care-events','wasPublished'=>true,'version'=>1,'updatedAt'=>$now,'publishedAt'=>$now];
         }
         return $site;
     }
@@ -64,8 +64,13 @@ final class Plugin
         [$body,$media]=self::content($page['content']);
         $html='<article class="care-event-row"><h2>'.$e($page['title']).'</h2>';
         $address=implode(' · ',array_filter([$f['event_location']??'',$f['event_address']??'']));if($address!=='')$html.='<p>'.$e($address).'</p>';
-        foreach([[$en?'Opening':'Beginn',$f['event_opening_date']??$f['event_start_date']??'',$f['event_start_time']??''],[$en?'Ends':'Ende',$f['event_date']??'',$f['event_end_time']??'']] as [$label,$date,$time]){
-            if($date==='')$date=$f['event_date']??'';
+        $start=($f['event_start_date']??'')?:($f['event_opening_date']??'')?:($f['event_date']??'');
+        $opening=$f['event_opening_date']??'';
+        $dates=[[$en?'Starts':'Beginn',$start,($opening===''||$opening===$start)?($f['event_start_time']??''):'']];
+        if($opening!==''&&$opening!==$start)$dates[]=[$en?'Opening':'Eröffnung',$opening,$f['event_start_time']??''];
+        $dates[]=[$en?'Ends':'Ende',$f['event_date']??'',$f['event_end_time']??''];
+        foreach($dates as [$label,$date,$time]){
+            if($date==='')continue;
             $html.='<p class="care-event-time">'.$label.': '.$e(self::date($date,$en)).($time!==''?'<br>'.$e(self::time($time,$site)):'').'</p>';
         }
         $html.='<div class="care-event-description">'.$body.'</div>';
@@ -75,19 +80,12 @@ final class Plugin
     }
     public static function listing(array $page,array $site,?\DateTimeImmutable $now=null): string
     {
-        $e=Renderer::escape(...);$en=str_starts_with($page['locale'],'en');$upcoming=[];$past=[];
-        foreach($site['pages'] as $item){if(!Plugins::isEvent($item)||isset($item['trashedAt'])||empty($item['wasPublished'])||$item['locale']!==$page['locale'])continue;if(self::finished($item,$site,$now))$past[$item['category']][]=$item;else $upcoming[]=$item;}
-        usort($upcoming,fn($a,$b)=>strcmp($a['fields']['event_date']??'',$b['fields']['event_date']??''));
-        $html='<section id="main" class="care-events" data-care-events><div class="care-events-upcoming"><h1>'.$e($page['title']).'</h1><p class="care-events-empty"'.($upcoming?' hidden':'').'>'.($en?'No upcoming events at the moment.':'Derzeit keine kommenden Veranstaltungen.').'</p><div data-upcoming-events>';
-        foreach($upcoming as $item)$html.='<div data-event-ends="'.(self::end($item,$site)?->getTimestamp()??0).'" data-event-category="'.$e($item['category']).'" data-event-title="'.$e($item['title']).'" data-event-year="'.$e(substr($item['fields']['event_date']??'',0,4)).'">'.self::detail($item,$site).'</div>';
-        $html.='</div></div>';
-        $categories=SiteOptions::defaults($site)['categories'];foreach(array_unique(array_merge(array_keys(array_filter($categories,static fn($key)=>str_starts_with($key,'event-'),ARRAY_FILTER_USE_KEY)),array_keys($past))) as $category){
-            $items=$past[$category]??[];usort($items,fn($a,$b)=>strcmp($b['fields']['event_date']??'',$a['fields']['event_date']??''));
-            $name=$categories[$category]??$category;if(is_array($name))$name=$name['name']??$category;
-            $html.='<section data-event-archive="'.$e($category).'"'.(!$items?' hidden':'').'><h2>'.$e($name).'</h2><ul>';
-            foreach($items as $item)$html.='<li>'.$e(substr($item['fields']['event_date']??'',0,4).' · '.$item['title']).'</li>';
-            $html.='</ul></section>';
-        }
-        return $html.'</section>';
+        $e=Renderer::escape(...);$en=str_starts_with($page['locale'],'en');$items=[];
+        foreach($site['pages'] as $item)if(Plugins::isEvent($item)&&!isset($item['trashedAt'])&&!empty($item['wasPublished'])&&Languages::same($item['locale'],$page['locale'])&&(empty($page['eventCategory'])||in_array($item['category'],array_merge([$page['eventCategory']],\CareFile\Categories::descendants($site,$page['eventCategory'])),true)))$items[]=$item;
+        usort($items,static fn($a,$b)=>strcmp(($a['fields']['event_start_date']??'')?:($a['fields']['event_date']??''),($b['fields']['event_start_date']??'')?:($b['fields']['event_date']??'')));
+        $html='<section id="main" class="care-events"><div class="care-events-upcoming"><h1>'.$e($page['title']).'</h1>';
+        if(!$items)$html.='<p class="care-events-empty">'.($en?'No events at the moment.':'Derzeit keine Veranstaltungen.').'</p>';
+        foreach($items as $item)$html.=self::detail($item,$site);
+        return $html.'</div></section>';
     }
 }

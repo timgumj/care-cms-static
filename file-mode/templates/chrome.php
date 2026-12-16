@@ -27,16 +27,18 @@ $groups = [
             [$t('All pages','Alle Seiten'),'/manage/pages/'],[$t('Add page','Seite hinzufügen'),$newPage]
         ]],
         ['articles',$t('Articles','Artikel'),'nav-articles','/manage/articles/',[
-            [$t('All articles','Alle Artikel'),'/manage/articles/'],[$t('Add article','Artikel hinzufügen'),$newArticle],[$t('Categories','Kategorien'),'/manage/categories/'],[$t('Custom fields','Eigene Felder'),'/manage/fields/']
+            [$t('All articles','Alle Artikel'),'/manage/articles/'],[$t('Add article','Artikel hinzufügen'),$newArticle],[$t('Categories','Kategorien'),'/manage/categories/']
         ]],
+        ['fields',$t('Content details','Inhaltsangaben'),'sliders','/manage/fields/'],
         ['media',$t('Media','Medien'),'nav-media','/manage/library/',[[$t('Library','Mediathek'),'/manage/library/'],[$t('Add files','Dateien hinzufügen'),'/manage/library/#media-upload']]],
-        ['support','Support','info','/manage/support/'],
+        ['support',$t('Support','Support'),'info','/manage/support/'],
         ['trash',$t('Trash','Papierkorb'),'nav-trash','/manage/trash/'],
     ]],
-    ['Website', [
-        ['design','Design','nav-design','/manage/design/'],
-        ['care-options','Care Options','nav-settings','/manage/care-options/'],
-        ['menus',$t('Navigation menus','Menüs'),'nav-navigation','/manage/menus/'],
+    [$t('Website','Website'), [
+        ['site-layouts',$t('Site layouts','Website-Layouts'),'layers','/manage/site-layouts/'],
+        ['design',$t('Design','Design'),'nav-design','/manage/design/'],
+        ['care-options',$t('Care Options','Care Optionen'),'nav-settings','/manage/care-options/'],
+        ['menus',$t('Menu','Menü'),'nav-navigation','/manage/menus/'],
         ['starter',$t('Starter pack','Starterpaket'),'nav-design','/manage/starter/'],
         ['plugins',$t('Plugins','Plugins'),'nav-integrations','/manage/plugins/'],
     ]],
@@ -48,9 +50,10 @@ $groups = [
             [$t('General','Allgemein'),'/manage/settings/general/'],[$t('Reading','Lesen'),'/manage/settings/reading/'],[$t('Writing','Schreiben'),'/manage/settings/writing/'],[$t('Website icon','Website-Icon'),'/manage/settings/icon/'],[$t('Sign-in duration','Anmeldedauer'),'/manage/settings/sessions/']
         ]],
         ['releases',$t('Published releases','Veröffentlichungen'),'download','/manage/releases/'],
-        ['cache','Cache','nav-cache','/manage/cache/'],
+        ['cache',$t('Cache','Cache'),'nav-cache','/manage/cache/'],
     ]],
 ];
+if(\CareFile\Plugins::enabled($site,'multilingual'))$groups[1][1][]=['languages',$t('Website languages','Website-Sprachen'),'languages','/manage/languages/'];
 if(\CareFile\PageBuilder::enabled()&&($editingPermissions['design']||($editingPermissions['posts']??false))){foreach($groups[0][1] as &$item){if($item[0]==='pages'&&$editingPermissions['design']||$item[0]==='articles')$item[4][]=[$t('Layout library','Layout-Bibliothek'),'/manage/layouts/'];}unset($item);}
 if(\CareFile\VisualPilot::enabled()&&!\CareFile\PageBuilder::enabled()&&!in_array(false,$editingPermissions,true))array_splice($groups[0][1],1,0,[['visual-pilot',$t('Visual studio · Test','Visuelles Studio · Test'),'layers','/manage/visual-pilot/']]);
 if(\CareFile\Plugins::enabled($site,'events'))array_splice($groups[0][1],3,0,[['events',$t('Events','Veranstaltungen'),'nav-appointments','/manage/events/',[[$t('All events','Alle Veranstaltungen'),'/manage/events/'],[$t('Add event','Veranstaltung erstellen'),'/manage/events/new/']]]]);
@@ -60,6 +63,7 @@ $showLink = static function(string $link) use ($can,$accessAccount,$canCreatePag
     $path = (string)parse_url($link,PHP_URL_PATH);
     if ($path==='/manage/new/') return str_contains($link,'kind=article')?$canCreateArticle:$canCreatePage;
     if ($path==='/manage/events/new/') return $canCreateEvent;
+    if ($path==='/manage/site-layouts/') return \CareFile\PageBuilder::enabled()&&$can('siteDesign')&&$can('editor:design')&&$can('editor:shared')&&$can('workspace:globalStyles');
     if ($path==='/manage/plugins/') return Access::canOpenPlugins($accessAccount);
     if (str_ends_with($link,'#media-upload')) return $can('media')&&$can('uploadMedia');
     $feature = Access::route($path);
@@ -80,9 +84,9 @@ $groups = array_values(array_filter($groups,static fn(array $group): bool => (bo
   <div class="cms-toolbar-left">
     <button type="button" class="cms-mobile-sidebar-toggle" data-cms-sidebar-toggle aria-controls="cms-admin-sidebar" aria-expanded="false" aria-label="<?= $t('Navigation','Navigation') ?>"><?= studioIcon('menu') ?></button>
     <div class="cms-toolbar-brand"><span class="cms-mark" aria-hidden="true">C</span><span>Care Studio</span></div>
-    <a href="<?= View::escape($homepageUrl) ?>" target="_blank" rel="noopener noreferrer"><?= studioIcon('arrow-up-right') ?><span><?= $t('Visit site','Website ansehen') ?></span></a>
+    <a aria-label="<?= $t('Visit site','Website ansehen') ?>" href="<?= View::escape($homepageUrl) ?>" target="_blank" rel="noopener noreferrer"><?= studioIcon('arrow-up-right') ?><span><?= $t('Visit site','Website ansehen') ?></span></a>
     <?php if ($canCreatePage||$canCreateArticle||($can('media')&&$can('uploadMedia'))): ?><details class="cms-toolbar-dropdown">
-      <summary><?= studioIcon('plus') ?><?= $t('New','Neu') ?><span class="cms-chevron"><?= studioIcon('chevron-down') ?></span></summary>
+      <summary aria-label="<?= $t('New','Neu') ?>"><?= studioIcon('plus') ?><span class="cms-toolbar-label"><?= $t('New','Neu') ?></span><span class="cms-chevron"><?= studioIcon('chevron-down') ?></span></summary>
       <div class="cms-toolbar-dropdown-panel">
         <?php if ($canCreatePage): ?><a href="<?= $newPage ?>"><?= $t('Page','Seite') ?></a><?php endif ?>
         <?php if ($canCreateArticle): ?><a href="<?= $newArticle ?>"><?= $t('Article','Artikel') ?></a><?php endif ?>
@@ -91,11 +95,13 @@ $groups = array_values(array_filter($groups,static fn(array $group): bool => (bo
     </details><?php endif ?>
   </div>
   <div class="cms-toolbar-right">
-    <div class="cms-toolbar-languages">
-      <?php foreach (['de','en'] as $locale): ?>
-      <a href="?<?= View::escape(http_build_query(array_merge($languageQuery,['_locale'=>$locale]))) ?>" target="_self" lang="<?= $locale ?>"<?= $language===$locale?' aria-current="true"':'' ?>><?= strtoupper($locale) ?></a>
-      <?php endforeach ?>
-    </div>
+    <div class="cms-toolbar-languages"><details>
+      <summary aria-label="<?= $t('Interface language','Sprache der Oberfläche') ?>"><bdi><?= View::escape(\App\Service\AdminTranslations::LANGUAGES[$language]) ?></bdi></summary>
+      <div class="care-language-menu">
+      <?php foreach (\App\Service\AdminTranslations::LANGUAGES as $locale=>$name): ?>
+      <a href="?<?= View::escape(http_build_query(array_merge($languageQuery,['_locale'=>$locale]))) ?>" lang="<?= $locale ?>"<?= $language===$locale?' aria-current="true"':'' ?>><bdi><?= View::escape($name) ?></bdi></a>
+      <?php endforeach ?></div>
+    </details></div>
     <?php $accountId = $_SESSION['accountId']; $accountName = $_SESSION['displayName']; require __DIR__.'/account-menu.php'; ?>
   </div>
 </nav>

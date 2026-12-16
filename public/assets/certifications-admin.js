@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const form=document.querySelector('[data-certifications]');if(!form)return;
- const en=form.dataset.locale.startsWith('en'),text=(a,b)=>en?a:b;
+ const en=form.dataset.locale.startsWith('en'),text=(a,b)=>globalThis.CareAdminI18n?.text(a,b)??(en?a:b);
  const host=form.querySelector('[data-certificate-rows]'),status=form.querySelector('[data-certificate-status]'),add=form.querySelector('[data-certificate-add]'),upload=form.querySelector('[data-certificate-upload]');
  let items=[],images=[];try{items=JSON.parse(form.elements.items.value);}catch{}
  function sync(){form.elements.items.value=JSON.stringify(items.map(({src,alt,url})=>({src,alt,url})));}

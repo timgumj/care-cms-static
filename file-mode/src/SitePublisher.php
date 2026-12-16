@@ -157,8 +157,8 @@ final class SitePublisher
         $json=json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
         $bodyNodes=self::nodes($template['nodes'],$fields,$images,$preview);
         if(isset($page['builderDocument'])){$replacement=$page['kind']==='article'?(PageBuilder::article($page,$site,$page['content'])??(preg_match('~<main\b~i',$page['content'])?$page['content']:'<main id="main">'.$page['content'].'</main>')):$page['content'];$bodyNodes=PageBuilder::replaceMain($bodyNodes,$replacement);}
-        $html='<!doctype html><html lang="'.$escape($seo['locale']).'"><head>'.$head.'</head><body id="top" class="'.$escape($template['bodyClass']).'"><a class="skip-link" href="#main">Zum Inhalt</a>'.$notice.$bodyNodes.'<script type="application/json" id="care-site-config">'.$json.'</script><script src="'.$escape(Assets::url('/assets/site-runtime.js')).'" defer></script></body></html>';
+        $html='<!doctype html><html lang="'.$escape($seo['locale']).'" dir="'.(Languages::code($page['locale'])==='ar'?'rtl':'ltr').'"><head>'.$head.'</head><body id="top" class="'.$escape($template['bodyClass']).'"><a class="skip-link" href="#main">Zum Inhalt</a>'.$notice.$bodyNodes.'<script type="application/json" id="care-site-config">'.$json.'</script><script src="'.$escape(Assets::url('/assets/site-runtime.js')).'" defer></script></body></html>';
         if(!empty($site['mediaReplacements']))$html=strtr($html,$site['mediaReplacements']);
-        return ImageDelivery::markup(CareOptions::apply(SiteLayout::apply($html,$site,$page['locale']),$site,$preview),$preview);
+        return ImageDelivery::markup(Navigation::apply(MediaLocalization::markup(CareOptions::apply(SiteLayout::apply($html,$site,$page['locale'],$page),$site,$preview),$site,$page['locale']),$site,$page),$preview);
     }
 }

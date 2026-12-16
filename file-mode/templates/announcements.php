@@ -13,8 +13,8 @@ require __DIR__.'/chrome.php';
 <form method="post" class="cms-settings-form file-announcement-form">
 <input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="version" value="<?= (int) $site['configVersion'] ?>">
 <div class="file-language-columns">
-<?php foreach ($notices as $locale=>$notice): ?>
-<fieldset class="cms-settings-panel"><legend><?= $locale==='de'?'Deutsch':'English' ?></legend>
+<?php foreach (\CareFile\Languages::active($site) as $language): $locale=\CareFile\Languages::code($language);$notice=$notices[$locale]; ?>
+<fieldset class="cms-settings-panel"><legend><?= View::escape(\CareFile\Languages::CHOICES[$language]) ?></legend>
   <label class="file-check"><input type="checkbox" name="<?= $locale ?>[enabled]" value="1" <?= $notice['enabled']?'checked':'' ?>><?= $t('Show on homepage','Auf der Startseite anzeigen') ?></label>
   <?php foreach (['title'=>[$t('Title','Titel'),80],'text'=>[$t('Notice','Hinweis'),300],'link_label'=>[$t('Button label','Schaltflächentext'),80]] as $field=>[$label,$max]): ?>
   <label><?= $label ?><input name="<?= $locale ?>[<?= $field ?>]" maxlength="<?= $max ?>" value="<?= View::escape($notice[$field]) ?>"></label>

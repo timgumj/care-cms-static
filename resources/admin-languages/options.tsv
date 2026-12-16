@@ -1,0 +1,150 @@
+English	Español	Français	العربية	简体中文
+Last 30 days · no cookies	Últimos 30 días · sin cookies	30 derniers jours · sans cookies	آخر 30 يومًا · دون ملفات تعريف ارتباط	最近 30 天 · 不使用 Cookie
+Social links	Enlaces sociales	Liens sociaux	روابط التواصل	社交链接
+Custom code	Código personalizado	Code personnalisé	كود مخصص	自定义代码
+Website setup	Configuración del sitio	Configuration du site	إعداد الموقع	网站配置
+Website-wide settings, in one place.	Ajustes de todo el sitio en un solo lugar.	Les réglages de tout le site au même endroit.	إعدادات الموقع بأكمله في مكان واحد.	在一处管理全站设置。
+Publish Care Options	Publicar opciones de Care	Publier les options de Care	نشر خيارات Care	发布 Care 选项
+Care Options published.	Opciones de Care publicadas.	Options de Care publiées.	تم نشر خيارات Care.	Care 选项已发布。
+Care website options	Opciones del sitio Care	Options du site Care	خيارات موقع Care	Care 网站选项
+Site cache	Caché del sitio	Cache du site	ذاكرة الموقع المؤقتة	网站缓存
+Care Options sections	Secciones de opciones de Care	Sections des options de Care	أقسام خيارات Care	Care 选项分区
+Used for dates across the website.	Se usa para las fechas de todo el sitio.	Utilisé pour les dates sur tout le site.	يُستخدم للتواريخ في جميع أنحاء الموقع.	用于整个网站的日期显示。
+Back-to-top button	Botón para volver arriba	Bouton de retour en haut	زر العودة للأعلى	返回顶部按钮
+Show a shortcut back to the top of long pages.	Muestra un acceso al inicio de las páginas largas.	Affiche un raccourci vers le haut des longues pages.	إظهار اختصار للعودة إلى أعلى الصفحات الطويلة.	在长页面上显示返回顶部的快捷按钮。
+Show back-to-top button	Mostrar botón para volver arriba	Afficher le bouton de retour en haut	إظهار زر العودة للأعلى	显示返回顶部按钮
+Smooth scrolling	Desplazamiento suave	Défilement fluide	التمرير السلس	平滑滚动
+Smooth movement for anchor links. Respects reduced-motion preferences.	Desplazamiento suave para enlaces internos. Respeta las preferencias de movimiento reducido.	Défilement fluide pour les liens d’ancrage. Respecte la préférence de réduction des animations.	حركة سلسة لروابط الأقسام، مع احترام تفضيلات تقليل الحركة.	锚点链接采用平滑滚动，并遵循减少动态效果的偏好。
+Social profiles	Perfiles sociales	Profils sociaux	حسابات التواصل	社交账户
+Turn on a profile and enter its full HTTPS address. Existing website links are updated; missing links are added to the footer.	Activa un perfil e introduce su dirección HTTPS completa. Se actualizan los enlaces existentes y se añaden los nuevos al pie.	Activez un profil et saisissez son adresse HTTPS complète. Les liens existants sont mis à jour et les nouveaux ajoutés au pied de page.	فعّل الحساب وأدخل عنوان HTTPS كاملًا. تُحدّث الروابط الموجودة وتُضاف الروابط الناقصة إلى التذييل.	启用账户并输入完整 HTTPS 地址。现有链接会更新，缺少的链接会添加到页脚。
+Show 	Mostrar 	Afficher 	إظهار 	显示
+Use plain CSS and JavaScript. Code runs on the public website. Disabling it keeps your saved code.	Usa CSS y JavaScript normales. El código se ejecuta en el sitio público. Al desactivarlo se conserva.	Utilisez du CSS et du JavaScript standard. Le code s’exécute sur le site public. Le désactiver conserve le code enregistré.	استخدم CSS وJavaScript عاديين. يعمل الكود على الموقع العام. تعطيله لا يحذف الكود المحفوظ.	使用标准 CSS 和 JavaScript。代码会在公开网站运行，禁用后仍会保留已保存的代码。
+Enable custom 	Activar código personalizado de 	Activer le code personnalisé 	تفعيل الكود المخصص 	启用自定义
+Styles for the whole website.	Estilos para todo el sitio.	Styles pour tout le site.	أنماط الموقع بأكمله.	适用于整个网站的样式。
+Runs after the page loads. PHP is not executed.	Se ejecuta después de cargar la página. No ejecuta PHP.	S’exécute après le chargement de la page. PHP n’est pas exécuté.	يعمل بعد تحميل الصفحة. لا يُنفّذ PHP.	在页面加载后运行，不执行 PHP。
+Expand code editor	Ampliar editor de código	Agrandir l’éditeur de code	توسيع محرر الكود	展开代码编辑器
+Expand	Ampliar	Agrandir	توسيع	展开
+Related settings use their existing dedicated screens.	Los ajustes relacionados tienen sus propias pantallas.	Les réglages associés disposent de leurs écrans dédiés.	للإعدادات ذات الصلة شاشاتها المخصصة.	相关设置可在各自的专用页面中管理。
+Identity & regional formats	Identidad y formatos regionales	Identité et formats régionaux	الهوية والتنسيقات الإقليمية	标识与区域格式
+Website name, address, time zone and time format.	Nombre, dirección, zona horaria y formato de hora.	Nom, adresse, fuseau horaire et format d’heure.	اسم الموقع وعنوانه والمنطقة الزمنية وتنسيق الوقت.	网站名称、地址、时区和时间格式。
+Homepage & articles	Inicio y artículos	Accueil et articles	الصفحة الرئيسية والمقالات	首页与文章
+Languages, homepage, article count and search indexing.	Idiomas, inicio, cantidad de artículos e indexación.	Langues, accueil, nombre d’articles et indexation.	اللغات والصفحة الرئيسية وعدد المقالات وفهرسة البحث.	语言、首页、文章数量和搜索收录。
+Build and arrange the website menus.	Crea y organiza los menús del sitio.	Créez et organisez les menus du site.	أنشئ قوائم الموقع ورتّبها.	创建和组织网站菜单。
+Global design	Diseño global	Design global	التصميم العام	全局设计
+Shared colours, styles, header and footer.	Colores, estilos, cabecera y pie compartidos.	Couleurs, styles, en-tête et pied de page partagés.	ألوان وأنماط ورأس وتذييل مشتركة.	共享的颜色、样式、页眉和页脚。
+Upload and crop the browser icon.	Sube y recorta el icono del navegador.	Téléversez et recadrez l’icône du navigateur.	ارفع أيقونة المتصفح واقتصصها.	上传并裁剪浏览器图标。
+Manage optional features and connected services.	Gestiona funciones opcionales y servicios conectados.	Gérez les fonctions facultatives et les services connectés.	أدر الميزات الاختيارية والخدمات المتصلة.	管理可选功能和已连接的服务。
+Changes apply to your public website when published.	Los cambios se aplican al sitio público al publicarlos.	Les modifications s’appliquent au site public lors de la publication.	تُطبّق التغييرات على الموقع العام عند نشرها.	更改将在发布后应用到公开网站。
+Website features	Funciones del sitio	Fonctions du site	ميزات الموقع	网站功能
+Connected services	Servicios conectados	Services connectés	الخدمات المتصلة	已连接服务
+Turn on the features you need. Open an active plugin to manage its settings.	Activa las funciones que necesites. Abre un plugin activo para configurarlo.	Activez les fonctions nécessaires. Ouvrez une extension active pour la configurer.	فعّل الميزات التي تحتاجها. افتح إضافة مفعّلة لإدارة إعداداتها.	启用所需功能。打开已启用的插件以管理其设置。
+Manage plugins that your account can configure.	Gestiona los plugins que tu cuenta puede configurar.	Gérez les extensions que votre compte peut configurer.	أدر الإضافات التي يسمح حسابك بإعدادها.	管理您的账户有权配置的插件。
+Plugin settings updated.	Ajustes de plugins actualizados.	Réglages des extensions mis à jour.	تم تحديث إعدادات الإضافات.	插件设置已更新。
+Setup needed	Requiere configuración	Configuration nécessaire	يتطلب الإعداد	需要配置
+Inactive	Inactivo	Inactif	غير نشط	未启用
+Set up	Configurar	Configurer	إعداد	配置
+Manage	Gestionar	Gérer	إدارة	管理
+Deactivate	Desactivar	Désactiver	تعطيل	停用
+Activate	Activar	Activer	تفعيل	启用
+Current password	Contraseña actual	Mot de passe actuel	كلمة المرور الحالية	当前密码
+Authenticator or recovery code	Código de autenticador o recuperación	Code d’authentification ou de récupération	رمز المصادقة أو الاسترداد	身份验证器或恢复代码
+Protect your account and manage recovery options.	Protege tu cuenta y gestiona las opciones de recuperación.	Protégez votre compte et gérez les options de récupération.	احمِ حسابك وأدر خيارات الاسترداد.	保护账户并管理恢复选项。
+Security settings saved.	Ajustes de seguridad guardados.	Réglages de sécurité enregistrés.	تم حفظ إعدادات الأمان.	安全设置已保存。
+Two-factor sign-in	Acceso en dos pasos	Connexion à deux facteurs	تسجيل الدخول بخطوتين	双重验证登录
+On	Activado	Activé	مفعّل	开
+Off	Desactivado	Désactivé	معطّل	关
+Enabled. Your authenticator app or a recovery code is required after your password.	Activado. Después de la contraseña se requiere el autenticador o un código de recuperación.	Activé. Après le mot de passe, un code d’authentification ou de récupération est requis.	مفعّل. بعد كلمة المرور، يلزم تطبيق المصادقة أو رمز استرداد.	已启用。输入密码后还需要身份验证器代码或恢复代码。
+Add an authenticator app to protect your account even if someone learns your password. Your existing password stays the same.	Añade una app de autenticación para proteger la cuenta si alguien conoce tu contraseña. La contraseña actual no cambia.	Ajoutez une application d’authentification pour protéger votre compte si votre mot de passe est découvert. Votre mot de passe reste inchangé.	أضف تطبيق مصادقة لحماية الحساب حتى إذا عُرفت كلمة المرور. تبقى كلمة المرور الحالية كما هي.	添加身份验证器应用，即使密码泄露也能保护账户。现有密码保持不变。
+Save these recovery codes now	Guarda estos códigos de recuperación ahora	Enregistrez ces codes de récupération maintenant	احفظ رموز الاسترداد الآن	请立即保存这些恢复代码
+Each code works once. Store them privately outside this website. They will not be shown again.	Cada código funciona una vez. Guárdalos fuera del sitio de forma privada. No volverán a mostrarse.	Chaque code fonctionne une fois. Conservez-les en lieu sûr hors du site. Ils ne seront plus affichés.	يعمل كل رمز مرة واحدة. احفظها بشكل خاص خارج الموقع. لن تظهر مجددًا.	每个代码只能使用一次。请在网站之外安全保存，之后不会再次显示。
+In your authenticator app, add a new account using this setup key. Then enter its six-digit code.	Añade una cuenta en tu autenticador con esta clave e introduce su código de seis dígitos.	Ajoutez un compte dans votre application avec cette clé, puis saisissez son code à six chiffres.	أضف حسابًا في تطبيق المصادقة باستخدام مفتاح الإعداد، ثم أدخل الرمز المكوّن من ستة أرقام.	使用此设置密钥在身份验证器中添加账户，然后输入其六位代码。
+Setup key	Clave de configuración	Clé de configuration	مفتاح الإعداد	设置密钥
+Open authenticator app	Abrir autenticador	Ouvrir l’application d’authentification	فتح تطبيق المصادقة	打开身份验证器应用
+Six-digit code	Código de seis dígitos	Code à six chiffres	رمز من ستة أرقام	六位代码
+Enable two-factor sign-in	Activar acceso en dos pasos	Activer la connexion à deux facteurs	تفعيل تسجيل الدخول بخطوتين	启用双重验证登录
+Cancel setup	Cancelar configuración	Annuler la configuration	إلغاء الإعداد	取消配置
+Set up authenticator	Configurar autenticador	Configurer l’authentification	إعداد تطبيق المصادقة	设置身份验证器
+recovery codes remaining.	códigos de recuperación restantes.	codes de récupération restants.	رموز استرداد متبقية.	个恢复代码可用。
+Replace recovery codes	Sustituir códigos de recuperación	Remplacer les codes de récupération	استبدال رموز الاسترداد	更换恢复代码
+Turn off two-factor sign-in	Desactivar acceso en dos pasos	Désactiver la connexion à deux facteurs	تعطيل تسجيل الدخول بخطوتين	关闭双重验证登录
+Website security checks	Comprobaciones de seguridad del sitio	Contrôles de sécurité du site	فحوصات أمان الموقع	网站安全检查
+PHP security updates	Actualizaciones de seguridad de PHP	Mises à jour de sécurité PHP	تحديثات أمان PHP	PHP 安全更新
+Private preview key	Clave privada de vista previa	Clé privée d’aperçu	مفتاح المعاينة الخاص	私有预览密钥
+Private storage outside the public folder	Almacenamiento privado fuera de la carpeta pública	Stockage privé hors du dossier public	تخزين خاص خارج المجلد العام	公共目录之外的私有存储
+HTTPS connection	Conexión HTTPS	Connexion HTTPS	اتصال HTTPS	HTTPS 连接
+OK	Correcto	OK	سليم	正常
+Needs attention	Requiere atención	À vérifier	يحتاج إلى مراجعة	需要注意
+Media storage	Almacenamiento de medios	Stockage des médias	تخزين الوسائط	媒体存储
+PHP checks use the security baseline of 25 November 2026 and need ongoing maintenance. Local development uses HTTP; hosting must use HTTPS.	Las comprobaciones de PHP usan la referencia de seguridad del 25 de noviembre de 2026 y requieren mantenimiento. El desarrollo local usa HTTP; el alojamiento debe usar HTTPS.	Les contrôles PHP utilisent la référence de sécurité du 25 novembre 2026 et nécessitent une maintenance continue. Le développement local utilise HTTP ; l’hébergement doit utiliser HTTPS.	تعتمد فحوصات PHP على خط أساس الأمان بتاريخ 25 نوفمبر 2026 وتحتاج إلى صيانة مستمرة. يستخدم التطوير المحلي HTTP، ويجب أن تستخدم الاستضافة HTTPS.	PHP 检查采用 2026 年 11 月 25 日的安全基准，需要持续维护。本地开发使用 HTTP，正式托管必须使用 HTTPS。
+Encrypted backup	Copia de seguridad cifrada	Sauvegarde chiffrée	نسخة احتياطية مشفرة	加密备份
+Backup password (at least 16 characters)	Contraseña de copia (mínimo 16 caracteres)	Mot de passe de sauvegarde (16 caractères minimum)	كلمة مرور النسخة الاحتياطية (16 حرفًا على الأقل)	备份密码（至少 16 个字符）
+Repeat backup password	Repetir contraseña de copia	Répéter le mot de passe de sauvegarde	تكرار كلمة مرور النسخة الاحتياطية	重复备份密码
+Download encrypted backup	Descargar copia cifrada	Télécharger la sauvegarde chiffrée	تنزيل النسخة الاحتياطية المشفرة	下载加密备份
+Clean older archived releases	Limpiar versiones archivadas antiguas	Nettoyer les anciennes versions archivées	تنظيف الإصدارات المؤرشفة القديمة	清理旧归档版本
+I have a secure backup and want to retain only the latest releases.	Tengo una copia segura y quiero conservar solo las últimas versiones.	Je dispose d’une sauvegarde sûre et souhaite ne garder que les dernières versions.	لدي نسخة احتياطية آمنة وأريد الاحتفاظ بأحدث الإصدارات فقط.	我已有安全备份，并希望仅保留最新版本。
+Clean archived releases	Limpiar versiones archivadas	Nettoyer les versions archivées	تنظيف الإصدارات المؤرشفة	清理归档版本
+Choose when your team must sign in again.	Elige cuándo debe volver a iniciar sesión el equipo.	Choisissez quand votre équipe doit se reconnecter.	اختر متى يجب على الفريق تسجيل الدخول مجددًا.	设置团队何时需要重新登录。
+Sign-in limits saved.	Límites de sesión guardados.	Limites de connexion enregistrées.	تم حفظ حدود تسجيل الدخول.	登录限制已保存。
+Session limits	Límites de sesión	Limites de session	حدود الجلسة	会话限制
+Inactive for (minutes)	Inactividad (minutos)	Inactivité (minutes)	مدة عدم النشاط (دقائق)	空闲时间（分钟）
+Signs users out after this much inactivity.	Cierra la sesión tras este periodo de inactividad.	Déconnecte les utilisateurs après cette durée d’inactivité.	يُسجّل خروج المستخدمين بعد مدة عدم النشاط هذه.	用户空闲达到此时长后会退出登录。
+Maximum sign-in duration (hours)	Duración máxima de sesión (horas)	Durée maximale de connexion (heures)	أقصى مدة لتسجيل الدخول (ساعات)	最长登录时长（小时）
+Applies even while a user is active.	Se aplica incluso si el usuario está activo.	S’applique même lorsque l’utilisateur est actif.	يسري حتى أثناء نشاط المستخدم.	即使用户仍在操作也会生效。
+Your current password	Tu contraseña actual	Votre mot de passe actuel	كلمة مرورك الحالية	您的当前密码
+Save sign-in limits	Guardar límites de sesión	Enregistrer les limites de connexion	حفظ حدود تسجيل الدخول	保存登录限制
+Ticket saved and support notified by email.	Solicitud guardada y soporte notificado por correo.	Demande enregistrée et assistance avertie par e-mail.	تم حفظ الطلب وإبلاغ الدعم بالبريد.	工单已保存，并已通过邮件通知支持人员。
+Ticket saved. The email notification was unavailable.	Solicitud guardada. No se pudo enviar la notificación.	Demande enregistrée. Notification par e-mail indisponible.	تم حفظ الطلب. تعذر إرسال إشعار البريد.	工单已保存，但无法发送邮件通知。
+Support ticket closed.	Solicitud de soporte cerrada.	Demande d’assistance fermée.	تم إغلاق طلب الدعم.	支持工单已关闭。
+Back to Support	Volver a soporte	Retour à l’assistance	العودة إلى الدعم	返回支持
+Conversation	Conversación	Conversation	المحادثة	对话
+Add an update	Añadir actualización	Ajouter une mise à jour	إضافة تحديث	添加更新
+Send update	Enviar actualización	Envoyer la mise à jour	إرسال التحديث	发送更新
+Mark as solved	Marcar como resuelto	Marquer comme résolu	وضع علامة تم الحل	标记为已解决
+Open tickets	Solicitudes abiertas	Demandes ouvertes	الطلبات المفتوحة	未关闭工单
+No open tickets.	No hay solicitudes abiertas.	Aucune demande ouverte.	لا توجد طلبات مفتوحة.	没有未关闭工单。
+Open a ticket	Abrir solicitud	Ouvrir une demande	فتح طلب دعم	新建工单
+Describe the website issue. Keep patient information and credentials out of the ticket.	Describe el problema del sitio. No incluyas datos de pacientes ni credenciales.	Décrivez le problème du site. N’incluez aucune donnée patient ni aucun identifiant.	صف مشكلة الموقع. لا تُدرج معلومات المرضى أو بيانات الدخول في الطلب.	请描述网站问题。不要在工单中填写患者信息或登录凭据。
+Subject	Asunto	Objet	الموضوع	主题
+Your reply email	Correo de respuesta	Votre e-mail de réponse	بريد الرد	您的回复邮箱
+Affected page (optional)	Página afectada (opcional)	Page concernée (facultatif)	الصفحة المتأثرة (اختياري)	受影响页面（可选）
+What happened?	¿Qué ocurrió?	Que s’est-il passé ?	ماذا حدث؟	发生了什么问题？
+Create ticket	Crear solicitud	Créer une demande	إنشاء طلب دعم	创建工单
+Online booking	Reservas en línea	Réservation en ligne	الحجز عبر الإنترنت	在线预约
+Booking link published.	Enlace de reservas publicado.	Lien de réservation publié.	تم نشر رابط الحجز.	预约链接已发布。
+Appointment provider	Proveedor de citas	Fournisseur de rendez-vous	مزود المواعيد	预约服务商
+Use the provider’s public booking link. The provider controls availability, confirmations and cancellations.	Usa el enlace público del proveedor. El proveedor gestiona disponibilidad, confirmaciones y cancelaciones.	Utilisez le lien public du prestataire. Il gère les disponibilités, confirmations et annulations.	استخدم رابط الحجز العام للمزود. يدير المزود التوفر والتأكيدات والإلغاءات.	使用服务商的公开预约链接。可用时间、确认和取消均由服务商管理。
+Provider	Proveedor	Fournisseur	المزود	服务商
+Other provider	Otro proveedor	Autre fournisseur	مزود آخر	其他服务商
+Booking link	Enlace de reservas	Lien de réservation	رابط الحجز	预约链接
+For Google Calendar, copy the public link from Appointment schedules. Clear the link to remove the booking button.	En Google Calendar, copia el enlace público de las agendas de citas. Vacía el campo para quitar el botón.	Dans Google Agenda, copiez le lien public des plannings de rendez-vous. Videz le lien pour retirer le bouton.	في Google Calendar، انسخ الرابط العام من جداول المواعيد. امسح الرابط لإزالة زر الحجز.	在 Google 日历中复制预约时间表的公开链接。清空链接即可移除预约按钮。
+Publish booking link	Publicar enlace de reservas	Publier le lien de réservation	نشر رابط الحجز	发布预约链接
+Publish a notice on each language’s homepage. Choose a page section, a link, or a pop-up for the details.	Publica un aviso en el inicio de cada idioma. Elige una sección, enlace o ventana emergente para los detalles.	Publiez une annonce sur l’accueil de chaque langue. Choisissez une section, un lien ou une fenêtre pour les détails.	انشر إشعارًا في الصفحة الرئيسية لكل لغة. اختر قسمًا أو رابطًا أو نافذة منبثقة للتفاصيل.	在各语言首页发布公告。详情可使用页面区块、链接或弹窗。
+Announcement settings published.	Ajustes de anuncios publicados.	Réglages des annonces publiés.	تم نشر إعدادات الإعلانات.	公告设置已发布。
+Show on homepage	Mostrar en el inicio	Afficher sur l’accueil	إظهار في الصفحة الرئيسية	在首页显示
+Notice	Aviso	Annonce	إشعار	公告
+Button label	Texto del botón	Libellé du bouton	تسمية الزر	按钮文字
+Action	Acción	Action	الإجراء	操作
+Section on this page	Sección de esta página	Section de cette page	قسم في هذه الصفحة	此页面中的区块
+Page or external link	Página o enlace externo	Page ou lien externe	صفحة أو رابط خارجي	页面或外部链接
+Section ID or link	ID de sección o enlace	ID de section ou lien	معرّف القسم أو الرابط	区块 ID 或链接
+Open the pop-up automatically once per browser session	Abrir la ventana automáticamente una vez por sesión	Ouvrir automatiquement la fenêtre une fois par session	فتح النافذة تلقائيًا مرة واحدة لكل جلسة متصفح	每次浏览器会话自动打开弹窗一次
+Pop-up details	Detalles de ventana emergente	Détails de la fenêtre	تفاصيل النافذة المنبثقة	弹窗详情
+Publish announcements	Publicar anuncios	Publier les annonces	نشر الإعلانات	发布公告
+Newsletter signup	Suscripción al boletín	Inscription à la newsletter	الاشتراك في النشرة	订阅通讯
+Connect a Kit form. Kit stores subscribers and sends confirmation and delivery emails.	Conecta un formulario de Kit. Kit guarda los suscriptores y envía confirmaciones y correos.	Connectez un formulaire Kit. Kit conserve les abonnés et envoie les confirmations et e-mails.	اربط نموذج Kit. يحفظ Kit المشتركين ويرسل رسائل التأكيد والتسليم.	连接 Kit 表单。Kit 会保存订阅者并发送确认邮件和通讯。
+Newsletter settings saved.	Ajustes del boletín guardados.	Réglages de newsletter enregistrés.	تم حفظ إعدادات النشرة.	通讯设置已保存。
+Show a first-visit homepage signup popup	Mostrar suscripción emergente en la primera visita	Afficher l’inscription à la première visite de l’accueil	إظهار نافذة اشتراك عند أول زيارة للصفحة الرئيسية	首次访问首页时显示订阅弹窗
+Wait for marketing-cookie consent before opening the popup	Esperar consentimiento de cookies de marketing antes de abrir	Attendre le consentement aux cookies marketing avant l’ouverture	انتظار الموافقة على ملفات التسويق قبل فتح النافذة	获得营销 Cookie 同意后再打开弹窗
+Public Kit form ID	ID público del formulario Kit	ID public du formulaire Kit	معرّف نموذج Kit العام	公开 Kit 表单 ID
+Kit consent custom field (optional)	Campo de consentimiento en Kit (opcional)	Champ de consentement Kit (facultatif)	حقل موافقة مخصص في Kit (اختياري)	Kit 同意记录自定义字段（可选）
+English text and pages	Textos y páginas en inglés	Textes et pages en anglais	النصوص والصفحات الإنجليزية	英语文字和页面
+German text and pages	Textos y páginas en alemán	Textes et pages en allemand	النصوص والصفحات الألمانية	德语文字和页面
+Popup title	Título de ventana emergente	Titre de la fenêtre	عنوان النافذة المنبثقة	弹窗标题
+Popup introduction	Introducción de ventana emergente	Introduction de la fenêtre	مقدمة النافذة المنبثقة	弹窗介绍
+Signup button	Botón de suscripción	Bouton d’inscription	زر الاشتراك	订阅按钮
+Newsletter consent text	Texto de consentimiento del boletín	Texte de consentement à la newsletter	نص الموافقة على النشرة	通讯订阅同意文字
+Signup page	Página de suscripción	Page d’inscription	صفحة الاشتراك	订阅页面
+Registration received	Registro recibido	Inscription reçue	تم استلام التسجيل	已收到注册申请
+Email confirmed	Correo confirmado	E-mail confirmé	تم تأكيد البريد	邮箱已确认
+Privacy policy	Política de privacidad	Politique de confidentialité	سياسة الخصوصية	隐私政策
+Save newsletter settings	Guardar ajustes del boletín	Enregistrer les réglages de newsletter	حفظ إعدادات النشرة	保存通讯设置

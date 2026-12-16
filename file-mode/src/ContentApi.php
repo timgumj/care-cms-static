@@ -123,7 +123,7 @@ final class ContentApi
         if (!$store->ready()) \jsonOut(['error'=>'The site is not installed.'], 503);
         $live = Plugins::frontend($store->published());
         if ($path === '/api/v1/schema/') \jsonOut(self::schema($live));
-        if ($path === '/api/v1/menus/') \jsonOut(['protocol'=>1,'menus'=>$live['menus']??new \stdClass(),'footerMenus'=>$live['footerMenus']??new \stdClass()]);
+        if ($path === '/api/v1/menus/') \jsonOut(['protocol'=>1]+Navigation::api($live));
         if ($path === '/api/v1/pages/') {
             $requested = $_GET['path'] ?? null;
             if (is_string($requested)) {
@@ -145,6 +145,7 @@ final class ContentApi
     {
         $out = ['id'=>$entry['id'],'path'=>$entry['path'],'title'=>$entry['title'],'description'=>$entry['description']??'','locale'=>$entry['locale'],'kind'=>$entry['kind'],'template'=>$entry['template']??null,'updatedAt'=>$entry['updatedAt']??null];
         $out['contentModel'] = self::contentModel($entry);
+        $out['customValues']=(object)($entry['fields']??[]);
         if ($entry['kind'] === 'article') $out += ['category'=>$entry['category']??null,'fields'=>(object) ($entry['fields']??[]),'featuredImage'=>$entry['featuredImage']??''];
         return $out;
     }
@@ -162,13 +163,16 @@ final class ContentApi
         $entry=Renderer::homepagePage($entry,$live);
         $out = isset($entry['template']) ? SitePackage::publicEntry($entry, $live) : self::summary($entry);
         $out['contentModel'] = self::contentModel($entry);
+        $out['customValues']=(object)($entry['fields']??[]);
         $out['seoTitle'] = $entry['seoTitle'] ?? '';
+        $out['mediaMetadata']=(object)array_map(static fn($meta)=>array_intersect_key(MediaLocalization::resolve($meta,$entry['locale'],Languages::primary($live)),\App\Service\MediaMetadata::LIMITS),array_filter($live['mediaMetadata']??[],static fn($src)=>MediaRoutes::publicMedia($src),ARRAY_FILTER_USE_KEY));
         if ($out['contentModel'] !== 'template') {
             // Authored body, not the complete theme shell or generated booking/archive UI.
             $out['contentHtml'] = $entry['content'] ?? '';
         }
         if ($out['contentModel'] === 'builder') {
             $base = PageBuilder::load($entry, $live);
+            $out['contentHtml']=PageBuilder::render($base['document'],$base['sources'],['__site'=>$live,'__locale'=>$entry['locale']]+Fields::context($live,$entry['category']??'',$entry['fields']??[]));
             $out['builder'] = [
                 'document'=>$base['document'],
                 'sources'=>(object)PageBuilder::usedSources($base['document'], $base['sources']),
@@ -188,7 +192,7 @@ final class ContentApi
             try { $fields = SitePackage::template($id)['fields'] ?? []; } catch (\Throwable) { continue; }
             $templates[$id] = ['fields'=>array_map(static fn($field): array => is_array($field) ? array_intersect_key($field, array_flip(['type','label','min','max'])) : [], $fields)];
         }
-        return ['protocol'=>1,'readOnly'=>true,'plugins'=>array_map(static fn($id)=>['id'=>$id,'enabled'=>Plugins::enabled($live,$id),'version'=>Plugins::catalog()[$id]['version']],array_keys(Plugins::catalog())),'locales'=>array_values(array_unique(array_column($live['pages'], 'locale'))),'kinds'=>array_values(array_unique(array_column($live['pages'], 'kind'))),
+        return ['protocol'=>1,'readOnly'=>true,'plugins'=>array_map(static fn($id)=>['id'=>$id,'enabled'=>Plugins::enabled($live,$id),'version'=>Plugins::catalog()[$id]['version']],array_keys(Plugins::catalog())),'locales'=>SiteOptions::languages($live),'kinds'=>array_values(array_unique(array_column($live['pages'], 'kind'))),
             'templates'=>$templates ?: new \stdClass(),
             'websiteLanguages'=>SiteOptions::languages($live),
             'globalLayouts'=>$live['globalLayouts']??new \stdClass(),
@@ -228,7 +232,7 @@ final class ContentApi
             ."Page kinds: ".implode(', ', $schema['kinds'])."\n\n"
             ."Declared-field templates (JSON; an empty object is normal for VITA builder pages, not an empty website):\n".($schema['templates'] instanceof \stdClass ? '{}' : $json)."\n"
             ."\nPublished pages and content models:\n".json_encode($schema['pageModels'], JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n"
-            ."\nArticle categories (hierarchical) and custom post fields. Articles returned by the pages endpoint carry `category` and a `fields` object keyed by the field keys below. Use only these keys:\n"
+            ."\nContent detail definitions and hierarchical article categories. All entries expose `customValues`; articles also retain the legacy `fields` object. Detail panels contain objects, repeatable items contain ordered object arrays, and connected content stores IDs. Resolve content:ID references against published content in the requested language. Use only declared keys:\n"
             .json_encode(['categories'=>$schema['categories'],'customFields'=>$schema['customFields']], JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n";
     }
 

@@ -1,0 +1,39 @@
+English	Español	Français	العربية	简体中文
+Add attribute	Añadir atributo	Ajouter un attribut	إضافة سمة	添加属性
+Attribute name	Nombre del atributo	Nom de l’attribut	اسم السمة	属性名称
+Attribute value	Valor del atributo	Valeur de l’attribut	قيمة السمة	属性值
+CSS classes	Clases CSS	Classes CSS	فئات CSS	CSS 类名
+CSS device	Dispositivo CSS	Appareil CSS	جهاز CSS	CSS 设备
+CSS for 	CSS para 	CSS pour 	CSS لـ 	CSS 适用于 
+Choose a supported link target.	Elige un destino de enlace compatible.	Choisissez une cible de lien prise en charge.	اختر وجهة رابط مدعومة.	请选择支持的链接目标。
+Choose an image from the library.	Elige una imagen de la biblioteca.	Choisissez une image dans la médiathèque.	اختر صورة من المكتبة.	请从媒体库选择图片。
+Custom CSS	CSS personalizado	CSS personnalisé	CSS مخصص	自定义 CSS
+Declarations apply only to this element. Use property: value; without selectors. Smaller devices inherit larger device CSS.	Las declaraciones solo afectan a este elemento. Usa propiedad: valor; sin selectores. Los dispositivos pequeños heredan el CSS de los más grandes.	Les déclarations s’appliquent uniquement à cet élément. Utilisez propriété: valeur; sans sélecteur. Les petits appareils héritent du CSS des plus grands.	تُطبق التصريحات على هذا العنصر فقط. استخدم الخاصية: القيمة; دون محددات. ترث الأجهزة الأصغر CSS الأجهزة الأكبر.	声明仅应用于此元素。请使用 属性: 值;，不含选择器。较小设备继承较大设备的 CSS。
+Device visibility	Visibilidad por dispositivo	Visibilité par appareil	الظهور حسب الجهاز	设备可见性
+Each device is independent. Hidden elements remain available in Layers.	Cada dispositivo es independiente. Los elementos ocultos siguen disponibles en Capas.	Chaque appareil est indépendant. Les éléments masqués restent disponibles dans les calques.	كل جهاز مستقل. تبقى العناصر المخفية متاحة في الطبقات.	每种设备独立设置。隐藏的元素仍可在图层中找到。
+Element ID	ID del elemento	Identifiant de l’élément	معرّف العنصر	元素 ID
+Identity & attributes	Identidad y atributos	Identité et attributs	المعرّف والسمات	标识与属性
+Module CSS	CSS del módulo	CSS du module	CSS الوحدة	模块 CSS
+Opacity	Opacidad	Opacité	العتامة	不透明度
+Remove attribute 	Eliminar atributo 	Supprimer l’attribut 	إزالة السمة 	移除属性 
+Show this element on	Mostrar este elemento en	Afficher cet élément sur	إظهار هذا العنصر على	在以下设备上显示此元素
+Text HTML	HTML del texto	HTML du texte	HTML النص	文本 HTML
+Text HTML is too large.	El HTML del texto es demasiado largo.	Le HTML du texte est trop volumineux.	حجم HTML النص كبير جدًا.	文本 HTML 过大。
+Text editing mode	Modo de edición de texto	Mode d’édition du texte	وضع تحرير النص	文本编辑模式
+Theme classes stay in place. Add accessibility labels or data attributes for integrations.	Se conservan las clases del tema. Añade etiquetas de accesibilidad o atributos de datos para integraciones.	Les classes du thème sont conservées. Ajoutez des libellés accessibles ou des attributs de données pour les intégrations.	تبقى فئات القالب محفوظة. أضف تسميات لإمكانية الوصول أو سمات بيانات للتكاملات.	主题类名将保留。可添加无障碍标签或供集成使用的数据属性。
+Use text formatting HTML only. Scripts and layout code are not supported here.	Usa solo HTML para dar formato al texto. Aquí no se admiten scripts ni código de diseño.	Utilisez uniquement du HTML de mise en forme du texte. Les scripts et le code de disposition ne sont pas pris en charge ici.	استخدم HTML لتنسيق النص فقط. لا تُدعم هنا السكربتات أو شيفرة التخطيط.	请仅使用文本格式 HTML。此处不支持脚本和布局代码。
+Visible on 	Visible en 	Visible sur 	ظاهر على 	在以下设备上可见 
+Visual	Visual	Visuel	مرئي	可视化
+Unsupported advanced module setting.	Opción avanzada del módulo no compatible.	Réglage avancé du module non pris en charge.	إعداد متقدم للوحدة غير مدعوم.	不支持的模块高级设置。
+Use plain CSS class names.	Usa nombres de clase CSS simples.	Utilisez des noms de classe CSS simples.	استخدم أسماء فئات CSS بسيطة.	请使用普通 CSS 类名。
+Use up to twelve module attributes.	Usa un máximo de doce atributos por módulo.	Utilisez au maximum douze attributs par module.	استخدم حتى اثنتي عشرة سمة للوحدة.	每个模块最多使用十二个属性。
+Use accessibility labels or a data attribute.	Usa etiquetas de accesibilidad o un atributo de datos.	Utilisez des libellés accessibles ou un attribut de données.	استخدم تسميات إمكانية الوصول أو سمة بيانات.	请使用无障碍标签或数据属性。
+Invalid module attribute value.	Valor de atributo del módulo no válido.	Valeur d’attribut de module non valide.	قيمة سمة الوحدة غير صالحة.	模块属性值无效。
+Choose a supported accessibility role.	Elige un rol de accesibilidad compatible.	Choisissez un rôle d’accessibilité pris en charge.	اختر دورًا مدعومًا لإمكانية الوصول.	请选择支持的无障碍角色。
+Unknown CSS device.	Dispositivo CSS desconocido.	Appareil CSS inconnu.	جهاز CSS غير معروف.	未知的 CSS 设备。
+Set visibility separately for desktop, tablet and mobile.	Configura la visibilidad por separado para ordenador, tableta y móvil.	Définissez la visibilité séparément pour ordinateur, tablette et mobile.	حدّد الظهور بشكل مستقل للحاسوب واللوحي والجوال.	请分别设置桌面、平板和手机的可见性。
+Enter CSS declarations for this module, without selectors or external URLs.	Introduce declaraciones CSS para este módulo, sin selectores ni URL externas.	Saisissez des déclarations CSS pour ce module, sans sélecteur ni URL externe.	أدخل تصريحات CSS لهذه الوحدة دون محددات أو روابط خارجية.	请输入此模块的 CSS 声明，不含选择器和外部网址。
+Close the CSS comment.	Cierra el comentario CSS.	Fermez le commentaire CSS.	أغلق تعليق CSS.	请关闭 CSS 注释。
+Use a supported CSS property and a plain value.	Usa una propiedad CSS compatible y un valor simple.	Utilisez une propriété CSS prise en charge et une valeur simple.	استخدم خاصية CSS مدعومة وقيمة بسيطة.	请使用支持的 CSS 属性和普通值。
+CSS functions must use local values, without external URLs.	Las funciones CSS deben usar valores locales, sin URL externas.	Les fonctions CSS doivent utiliser des valeurs locales, sans URL externe.	يجب أن تستخدم دوال CSS قيمًا محلية دون روابط خارجية.	CSS 函数必须使用本地值，不含外部网址。
+Close the parentheses in the CSS value.	Cierra los paréntesis del valor CSS.	Fermez les parenthèses de la valeur CSS.	أغلق الأقواس في قيمة CSS.	请关闭 CSS 值中的括号。

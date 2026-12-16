@@ -141,7 +141,7 @@ children.forEach(child=>child.stderr.on('data',d=>fs.appendFileSync(path.join(wo
  await page.getByRole('button',{name:'Desktop',exact:true}).click();await page.getByLabel('grid gap',{exact:true}).fill('36');
  await page.getByLabel('Spacing target',{exact:true}).selectOption('content');await page.getByLabel('content desktop padding left',{exact:true}).fill('14');
  await page.getByLabel('Spacing target',{exact:true}).selectOption('image');await page.getByLabel('image width',{exact:true}).fill('80');await page.getByLabel('image position',{exact:true}).selectOption('center');
- await page.getByRole('button',{name:'Mobile',exact:true}).click();await page.getByLabel('image mobile padding top',{exact:true}).fill('20');await page.getByRole('button',{name:'Reset mobile spacing & appearance',exact:true}).click();await expect.poll(async()=>await page.getByLabel('image mobile padding top',{exact:true}).inputValue()).toBe('');
+ await page.getByRole('button',{name:'Mobile',exact:true}).click();await page.getByLabel('image mobile padding top',{exact:true}).fill('20');await page.getByRole('button',{name:'Reset spacing and appearance',exact:true}).click();await expect.poll(async()=>await page.getByLabel('image mobile padding top',{exact:true}).inputValue()).toBe('');
  await page.locator('.box-controls summary').click();await page.getByLabel('image visibility',{exact:true}).selectOption('hidden');
  await page.getByRole('button',{name:'Desktop',exact:true}).click();await page.getByLabel('image Corner radius',{exact:true}).fill('12');
  await expect.poll(async()=>await canvas.locator('[data-section-id="hero-home"] .image-module').evaluate(n=>getComputedStyle(n).display)).toBe('block');

@@ -1,0 +1,102 @@
+{
+  "0": {
+    "en": "Add between 1 and 100 choices, one per line.",
+    "de": "Fügen Sie 1 bis 100 Optionen hinzu, eine pro Zeile."
+  },
+  "1": {
+    "en": "Add between 1 and 12 details inside this field.",
+    "de": "Fügen Sie 1 bis 12 Angaben in diesem Feld hinzu."
+  },
+  "2": {
+    "en": "Add choices for this detail.",
+    "de": "Fügen Sie Optionen für diese Angabe hinzu."
+  },
+  "3": {
+    "en": "Check the content detail setup.",
+    "de": "Prüfen Sie die Einrichtung der Inhaltsangabe."
+  },
+  "4": {
+    "en": "Check the display condition.",
+    "de": "Prüfen Sie die Anzeigebedingung."
+  },
+  "5": {
+    "en": "Check the field limits.",
+    "de": "Prüfen Sie die Feldgrenzen."
+  },
+  "6": {
+    "en": "Check the translated choices.",
+    "de": "Prüfen Sie die übersetzten Optionen."
+  },
+  "7": {
+    "en": "Check the translated field name.",
+    "de": "Prüfen Sie den übersetzten Feldnamen."
+  },
+  "8": {
+    "en": "Check this content detail.",
+    "de": "Prüfen Sie diese Inhaltsangabe."
+  },
+  "9": {
+    "en": "Choose a field type.",
+    "de": "Wählen Sie einen Feldtyp."
+  },
+  "10": {
+    "en": "Choose a shared choice list.",
+    "de": "Wählen Sie eine gemeinsame Auswahlliste."
+  },
+  "11": {
+    "en": "Choose an available interface language.",
+    "de": "Wählen Sie eine verfügbare Oberflächensprache."
+  },
+  "12": {
+    "en": "Choose where this content detail appears.",
+    "de": "Wählen Sie, wo diese Inhaltsangabe erscheint."
+  },
+  "13": {
+    "en": "Complete this required detail.",
+    "de": "Ergänzen Sie diese erforderliche Angabe."
+  },
+  "14": {
+    "en": "Display conditions must use existing details without a loop.",
+    "de": "Anzeigebedingungen müssen vorhandene Angaben ohne Schleife verwenden."
+  },
+  "15": {
+    "en": "Enter a field label of up to 80 characters.",
+    "de": "Geben Sie eine Bezeichnung mit bis zu 80 Zeichen ein."
+  },
+  "16": {
+    "en": "Enter a valid field limit.",
+    "de": "Geben Sie eine gültige Feldgrenze ein."
+  },
+  "17": {
+    "en": "Give each detail a unique key, name and type.",
+    "de": "Geben Sie jeder Angabe einen eindeutigen Schlüssel, Namen und Typ."
+  },
+  "18": {
+    "en": "Invalid custom fields.",
+    "de": "Ungültige eigene Felder."
+  },
+  "19": {
+    "en": "The event must end after it starts.",
+    "de": "Die Veranstaltung muss nach ihrem Beginn enden."
+  },
+  "20": {
+    "en": "This content detail is locked for your account.",
+    "de": "Diese Inhaltsangabe ist für Ihr Konto gesperrt."
+  },
+  "21": {
+    "en": "This content detail is not available here.",
+    "de": "Diese Inhaltsangabe ist hier nicht verfügbar."
+  },
+  "22": {
+    "en": "This key is already used by another field.",
+    "de": "Dieser Schlüssel wird bereits von einem anderen Feld verwendet."
+  },
+  "23": {
+    "en": "Use a key that starts with a letter, with lowercase letters, numbers and underscores.",
+    "de": "Der Schlüssel muss mit einem Buchstaben beginnen und darf Kleinbuchstaben, Zahlen und Unterstriche enthalten."
+  },
+  "24": {
+    "en": "Use no more than three levels of content details.",
+    "de": "Verwenden Sie höchstens drei Ebenen von Inhaltsangaben."
+  }
+}

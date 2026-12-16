@@ -1,0 +1,13 @@
+[data-detail-config-controls]{display:grid;gap:16px;margin:18px 0}[data-detail-config-controls] fieldset{display:grid;gap:12px;min-width:0;margin:0;padding:14px;border:1px solid #ddd}[data-detail-config-controls] fieldset[hidden],[data-detail-config-controls] [hidden]{display:none!important}[data-detail-config-controls] legend{font-weight:600;font-size:12px;padding:0 6px}[data-detail-config-controls] .care-detail-config-check{display:flex;align-items:center;gap:8px;margin:0}[data-detail-config-controls] input[type=checkbox]{appearance:auto;width:15px;height:15px;min-height:0;margin:0;accent-color:#111}[data-detail-config-controls] p{font-size:12px;line-height:1.6;margin:0;color:#666}.care-detail-config-child{border:1px solid #aaa;display:grid;gap:10px;padding:12px;margin-bottom:12px}.care-detail-config-actions{display:flex;gap:5px;align-items:center}.care-detail-config-actions strong{margin-inline-end:auto}.care-detail-config-actions button{min-width:25px;padding:4px 6px!important}[data-detail-config-controls] button{background:#fff!important;color:#111!important;border:1px solid #aaa;box-shadow:none;padding:6px 9px;min-height:30px;font:inherit}[data-detail-config-controls] button:hover{background:#fff!important;border-color:#111}[data-detail-config-controls] input,[data-detail-config-controls] select,[data-detail-config-controls] textarea{color:#111!important;background:#fff!important}.file-category-add:has([data-detail-config-controls]){max-width:100%;min-width:0}
+
+body.file-workspace .file-category-layout:has([data-detail-config]){grid-template-columns:minmax(260px,340px) minmax(0,1fr)}
+body.file-workspace .file-category-layout:has([data-detail-config])>div{min-width:0}
+body.file-workspace form[data-detail-config]{box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere}
+body.file-workspace form[data-detail-config] [hidden]{display:none!important}
+body.file-workspace form[data-detail-config] :is(input,select,textarea){min-width:0;max-width:100%}
+body.file-workspace form[data-detail-config] .care-detail-config-check{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400}
+body.file-workspace form[data-detail-config] input[type=checkbox]{display:inline-block;flex:none;width:15px;height:15px;min-height:0;margin:0;padding:0}
+body.file-workspace form[data-detail-config] [data-detail-config-controls] label{font-size:12px;font-weight:400;margin:0}
+body.file-workspace form[data-detail-config] [data-detail-config-controls] button{margin-top:0}
+body.file-workspace form[data-detail-config] [data-detail-config-controls] fieldset{min-width:0}
+@media(max-width:900px){body.file-workspace .file-category-layout:has([data-detail-config]){grid-template-columns:minmax(0,1fr)}}

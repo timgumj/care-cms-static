@@ -90,7 +90,7 @@ body[data-cms-backend] .ea-sidebar-logo { min-height: 0; padding-block: 0 !impor
 }
 .cms-sidebar-collapse:hover .cms-sidebar-collapse-icon { background: #e7e7e7; }
 .cms-sidebar-footer .cms-sidebar-collapse:focus-visible { outline-offset: 3px; }
-.cms-sidebar-collapse[aria-expanded="false"] .studio-icon { transform: rotate(180deg); }
+.cms-sidebar-collapse[aria-expanded="false"] .care-arrow { transform:none; }
 .cms-sidebar-footer .cms-sidebar-bottom { padding-block: 6px; }
 @media (min-width: 992px) {
   .cms-sidebar-submenu { left: var(--cms-sidebar); }

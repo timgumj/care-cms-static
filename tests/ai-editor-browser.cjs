@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {execFileSync,spawn}=require('node:child_process'),{chromium}=require('playwright'),{expect}=require('playwright/test');
 const {clickEditor}=require('./BuilderUI.cjs');
-const root=path.resolve(__dirname,'..'),work=fs.mkdtempSync(path.join(os.tmpdir(),'care-ai-editor-')),data=path.join(work,'data');
+const root=path.resolve(__dirname,'..'),work=fs.mkdtempSync(path.join(os.tmpdir(),'care-ai-connection-')),data=path.join(work,'data');
 const php=process.env.PHP_BINARY||'php',origin='http://127.0.0.1:8086';
 const username='test-'+crypto.randomBytes(5).toString('hex'),password=crypto.randomBytes(20).toString('hex');
 execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--origin='+origin,'--starter=vita'],{cwd:root,input:password+'\n'});
@@ -32,6 +32,7 @@ async function api(url,body){
  const nameBounds=await page.getByLabel('Name your AI tool').boundingBox(),createBounds=await page.getByRole('button',{name:'Create AI editing key'}).boundingBox(),setupBounds=await page.locator('.care-ai-setup').boundingBox(),layoutBounds=await page.locator('.care-ai-layout').boundingBox();
  assert.ok(nameBounds.width>=150&&createBounds.width>=150&&createBounds.y>=nameBounds.y+nameBounds.height&&createBounds.x+createBounds.width<=setupBounds.x+setupBounds.width,'setup controls fit within their card');
  assert.ok(Math.abs(layoutBounds.x-pageListBounds.x)<2&&Math.abs(layoutBounds.x+layoutBounds.width-pageListBounds.x-pageListBounds.width)<2,'connector matches page list width');
+
  assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'default connector fits a 1366x768 viewport');
  await page.setViewportSize({width:1920,height:1080});
  const largeLayout=await page.locator('.care-ai-layout').boundingBox(),largeSection=await page.locator('.care-connect-screen .cms-settings').boundingBox();
@@ -112,8 +113,8 @@ async function api(url,body){
  await page.goto(origin+'/manage/builder/vita-en-about/');await page.locator('iframe.canvas-ready').waitFor();
  const canvas=page.frameLocator('iframe[title="Real page builder preview"]'),heading=canvas.locator('h1 [contenteditable=true]').first();
  await expect(heading).toHaveText('An AI draft in the visual editor');await heading.click();
- await expect(page.getByLabel('Module text',{exact:true})).toHaveText('An AI draft in the visual editor');
- await page.getByLabel('Module text',{exact:true}).fill('A visual edit after the AI draft');await expect(heading).toHaveText('A visual edit after the AI draft');
+ await expect(page.getByLabel('Block text',{exact:true})).toHaveText('An AI draft in the visual editor');
+ await page.getByLabel('Block text',{exact:true}).fill('A visual edit after the AI draft');await expect(heading).toHaveText('A visual edit after the AI draft');
  await clickEditor(page,'Save draft');
  await expect(page.getByRole('status').filter({hasText:'Draft saved'})).toBeVisible();
  const saved=await api(endpoint);assert.ok(JSON.stringify(saved.document).includes('A visual edit after the AI draft'));
@@ -122,22 +123,25 @@ async function api(url,body){
  await expect(page.getByRole('status').filter({hasText:'Published'})).toBeVisible();
  assert.ok((await (await fetch(origin+'/en/about/')).text()).includes('A visual edit after the AI draft'),'publish shows the final visual edit');
  await page.reload();await page.locator('iframe.canvas-ready').waitFor();await expect(canvas.locator('h1 [contenteditable=true]').first()).toHaveText('A visual edit after the AI draft');
+ await page.goto(origin+'/manage/languages/?setup=1');
+ await page.locator('[name=secondary]').selectOption('');
+ await page.getByRole('button',{name:'Save languages',exact:true}).click();await page.waitForURL('**/manage/plugins/?status=saved#plugin-multilingual');
  await page.goto(origin+'/manage/settings/reading/');
- await page.locator('[name=website_languages]').selectOption('de');
  await expect(page.locator('[data-care-home-language=en]')).toBeHidden();
- await page.getByRole('button',{name:'Save settings',exact:true}).click();await page.waitForURL('**status=saved');
  const site=await api('/api/ai/v1/site/');assert.deepEqual(site.languages,['de-AT']);
+ // Exercise fallback globals separately from VITA's more-specific assigned headers.
+ execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php';$store=careFileStore();foreach(CareFile\\LayoutSets::all($store->workspace()) as $id=>$set)if($id!=='default')$store->updateLayoutSets(['version'=>$store->workspace()['layoutSetsVersion']??1,'operation'=>'settings','id'=>$id,'enabled'=>false]);$store->updateLayoutSets(['version'=>$store->workspace()['layoutSetsVersion'],'operation'=>'publish']);"],{cwd:root,env});
  const globalEndpoint='/api/ai/v1/layouts/de-AT/header/',global=await api(globalEndpoint);
  const globalDocument={version:1,nodes:[{id:'global-header',type:'element',tag:'header',props:{},children:[{id:'heading',type:'element',tag:'h2',module:'heading',props:{},children:[{id:'wording',type:'text',text:'AI-created shared header'}]}]}]};
  await api(globalEndpoint,{version:global.version,document:globalDocument,publish:false});
  await page.goto(origin+'/manage/design/');await page.getByRole('link',{name:'Edit global header · de',exact:true}).click();
  await page.locator('iframe.canvas-ready').waitFor();await expect(page.locator('.page-metadata')).toHaveCount(0);
  const globalHeading=canvas.locator('h2 [contenteditable=true]').first();await expect(globalHeading).toHaveText('AI-created shared header');await globalHeading.click();
- await page.getByLabel('Module text',{exact:true}).fill('Visually edited shared header');await expect(globalHeading).toHaveText('Visually edited shared header');
+ await page.getByLabel('Block text',{exact:true}).fill('Visually edited shared header');await expect(globalHeading).toHaveText('Visually edited shared header');
  await page.getByLabel('Save options',{exact:true}).click();await page.getByRole('button',{name:'Publish global layout',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Published'})).toBeVisible();
  for(const path of ['/','/about/']){const html=await(await fetch(origin+path)).text();assert.ok(html.includes('Visually edited shared header'));assert.ok(!html.includes('class="care-language"'));}
  await page.goto(origin+'/manage/content-view/care-global-de-header/');await expect(page.locator('header')).toHaveCount(1);await expect(page.getByRole('heading',{name:'Visually edited shared header'})).toBeVisible();
  assert.deepEqual(errors,[]);
  console.log('PASS: AI/visual page round trip, single-language Reading controls, global header visual editing, shared publication and saved layout preview.');
-}catch(error){if(page)await page.screenshot({path:path.join(work,'failure.png'),fullPage:true});console.error('Test artifacts: '+work);throw error;
+}catch(error){if(page)console.error('Notice diagnostics',await page.locator('.notice').evaluateAll(ns=>ns.map(n=>({role:n.getAttribute('role'),text:n.textContent,open:n.closest('details')?.open,hidden:n.closest('[aria-hidden]')?.getAttribute('aria-hidden')}))));if(page)await page.screenshot({path:path.join(work,'failure.png'),fullPage:true});console.error('Test artifacts: '+work);throw error;
 }finally{await browser?.close();server.kill();}})().catch(error=>{console.error(error.stack);process.exitCode=1;});

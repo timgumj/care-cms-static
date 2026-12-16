@@ -5,7 +5,7 @@
     if (mounted.has(host)) return;
     mounted.add(host);
     const form = host.closest('form'), en = host.dataset.locale.startsWith('en');
-    const text = (a,b) => en ? a : b;
+    const text = (a,b)=>globalThis.CareAdminI18n?.text(a,b)??(en?a:b);
     const names = ['title','seoTitle','description','content','footerHtml','headerLayout','footerLayout','category'];
     const fields = () => [...form.elements].filter(el => names.some(name => el.name?.endsWith('['+name+']')));
     const capture = () => Object.fromEntries(fields().map(el => [names.find(name => el.name.endsWith('['+name+']')),el.value]));
@@ -22,8 +22,8 @@
     host.className='pm-server-history'; host.append(status,restore,discard,select,load);
     let draft=null,timer=null,writing=false,stopped=false,submitted=false,dirty=false;
     let last=JSON.stringify(capture());
-    const apply = data => {
-      if (!confirm(text('Replace the current editor contents with this copy? It will not be published until you save.','Aktuellen Editor-Inhalt ersetzen? Erst mit Speichern wird diese Kopie übernommen.'))) return false;
+    const apply = async data => {
+      if (!await globalThis.CareConfirm(text('Replace the current editor contents with this copy? It will not be published until you save.','Aktuellen Editor-Inhalt ersetzen? Erst mit Speichern wird diese Kopie übernommen.'))) return false;
       for (const el of fields()) {
         const key=names.find(name=>el.name.endsWith('['+name+']'));
         if (typeof data[key]!=='string') continue;
@@ -45,14 +45,14 @@
       if(draft){restore.hidden=discard.hidden=false; status.textContent=draft.version!==Number(host.dataset.version)?text('A server draft from an older page version is available. Review carefully before saving.','Ein Server-Entwurf einer älteren Seitenversion ist verfügbar. Vor dem Speichern sorgfältig prüfen.'):text('A private server draft is available. Restore or discard it before autosave resumes.','Ein privater Server-Entwurf ist verfügbar. Wiederherstellen oder verwerfen, bevor automatisch gespeichert wird.');}
       for(const revision of data.revisions){const item=document.createElement('option'); item.value=String(revision.id); item.textContent=new Date(revision.saved_at*1000).toLocaleString(en?'en-GB':'de-AT')+' · v'+revision.base_version; select.append(item);}
     }).catch(()=>status.textContent=text('Server recovery unavailable. Browser recovery remains active.','Server-Wiederherstellung nicht verfügbar. Browser-Kopie bleibt aktiv.'));
-    restore.addEventListener('click',()=>{if(draft&&apply(draft.data)){draft=null;restore.hidden=discard.hidden=true;}});
+    restore.addEventListener('click',async()=>{if(draft&&await apply(draft.data)){draft=null;restore.hidden=discard.hidden=true;}});
     discard.addEventListener('click',async()=>{
       try{await request(host.dataset.url,{method:'DELETE'});draft=null;restore.hidden=discard.hidden=true;status.textContent=text('Server draft discarded.','Server-Entwurf verworfen.');}
       catch{status.textContent=text('Could not discard the draft.','Entwurf konnte nicht verworfen werden.');}
     });
     load.addEventListener('click',async()=>{
       if(!select.value)return;
-      try{const result=await request(host.dataset.url+'?revision='+encodeURIComponent(select.value));apply(result.data);}
+      try{const result=await request(host.dataset.url+'?revision='+encodeURIComponent(select.value));await apply(result.data);}
       catch{status.textContent=text('Could not load this revision.','Version konnte nicht geladen werden.');}
     });
     async function save() {

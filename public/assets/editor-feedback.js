@@ -5,7 +5,7 @@
     if(!form||form.dataset.feedbackMounted)return;
     form.dataset.feedbackMounted='true';
     const en=(field.dataset.uiLocale||document.documentElement.lang).startsWith('en');
-    const text=(a,b)=>en?a:b;
+    const text=(a,b)=>globalThis.CareAdminI18n?.text(a,b)??(en?a:b);
     const bar=document.createElement('section');bar.className='pm-save-feedback';bar.hidden=true;
     bar.setAttribute('aria-label',text('Page save status','Speicherstatus'));
     const message=document.createElement('span');message.setAttribute('role','status');message.setAttribute('aria-live','polite');

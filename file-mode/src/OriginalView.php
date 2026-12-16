@@ -14,7 +14,7 @@ final class OriginalView
         $translations = $locale==='de' ? \Symfony\Component\Yaml\Yaml::parse((string)file_get_contents(dirname(__DIR__,2).'/translations/messages.de.yaml')) : [];
         $translations['The user chooses their own password through an email link. Login verification codes go to their own email address.'] = $locale==='de'
             ? 'Die eingeladene Person legt ihr Passwort über einen einmaligen Einladungslink fest.' : 'The user chooses their password through a one-time invitation link.';
-        $twig->addFilter(new TwigFilter('trans',static fn(string $key):string=>$translations[$key]??$key));
+        $twig->addFilter(new TwigFilter('trans',static fn(string $key):string=>\App\Service\AdminTranslations::text($locale==='de'?$key:($translations[$key]??$key),$translations[$key]??'',$locale)));
         $twig->addFunction(new TwigFunction('csrf_token',static fn(string $purpose):string=>$token));
         $twig->addFunction(new TwigFunction('is_granted',static fn(string $role):bool=>$role==='ROLE_ADMIN' && ($_SESSION['userRole']??'')==='admin'));
         $twig->addFunction(new TwigFunction('path',static function(string $name,array $parameters=[])use($paths):string {

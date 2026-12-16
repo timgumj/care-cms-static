@@ -1,0 +1,193 @@
+[
+  {
+    "key": "vita_hours",
+    "label": "Practice hours",
+    "type": "items",
+    "options": [],
+    "required": false,
+    "help": "",
+    "targets": [
+      "page"
+    ],
+    "shared": false,
+    "maxItems": 14,
+    "children": [
+      {
+        "key": "day",
+        "label": "Day",
+        "type": "text",
+        "options": [],
+        "required": false,
+        "help": "",
+        "labels": {
+          "de": "Tag",
+          "es": "Día",
+          "fr": "Jour",
+          "ar": "اليوم",
+          "zh-Hans": "日期"
+        }
+      },
+      {
+        "key": "opens",
+        "label": "Opens",
+        "type": "time",
+        "options": [],
+        "required": false,
+        "help": "",
+        "labels": {
+          "de": "Öffnet",
+          "es": "Apertura",
+          "fr": "Ouverture",
+          "ar": "يفتح",
+          "zh-Hans": "开始时间"
+        }
+      },
+      {
+        "key": "closes",
+        "label": "Closes",
+        "type": "time",
+        "options": [],
+        "required": false,
+        "help": "",
+        "labels": {
+          "de": "Schließt",
+          "es": "Cierre",
+          "fr": "Fermeture",
+          "ar": "يغلق",
+          "zh-Hans": "结束时间"
+        }
+      }
+    ],
+    "labels": {
+      "en": "Practice hours",
+      "de": "Sprechzeiten",
+      "es": "Horario de consulta",
+      "fr": "Horaires du cabinet",
+      "ar": "ساعات العيادة",
+      "zh-Hans": "诊所时间"
+    },
+    "starterDetail": true
+  },
+  {
+    "key": "vita_questions",
+    "label": "Common questions",
+    "type": "items",
+    "options": [],
+    "required": false,
+    "help": "",
+    "targets": [
+      "page"
+    ],
+    "shared": false,
+    "maxItems": 30,
+    "children": [
+      {
+        "key": "question",
+        "label": "Question",
+        "type": "text",
+        "options": [],
+        "required": false,
+        "help": "",
+        "labels": {
+          "de": "Frage",
+          "es": "Pregunta",
+          "fr": "Question",
+          "ar": "السؤال",
+          "zh-Hans": "问题"
+        }
+      },
+      {
+        "key": "answer",
+        "label": "Answer",
+        "type": "textarea",
+        "options": [],
+        "required": false,
+        "help": "",
+        "labels": {
+          "de": "Antwort",
+          "es": "Respuesta",
+          "fr": "Réponse",
+          "ar": "الإجابة",
+          "zh-Hans": "回答"
+        }
+      }
+    ],
+    "labels": {
+      "en": "Common questions",
+      "de": "Häufige Fragen",
+      "es": "Preguntas frecuentes",
+      "fr": "Questions fréquentes",
+      "ar": "الأسئلة الشائعة",
+      "zh-Hans": "常见问题"
+    },
+    "starterDetail": true
+  },
+  {
+    "key": "vita_contact",
+    "label": "Practice contact details",
+    "type": "details",
+    "options": [],
+    "required": false,
+    "help": "",
+    "targets": [
+      "page"
+    ],
+    "shared": false,
+    "children": [
+      {
+        "key": "email",
+        "label": "Email address",
+        "type": "email",
+        "options": [],
+        "required": false,
+        "help": "",
+        "labels": {
+          "de": "E-Mail-Adresse",
+          "es": "Correo electrónico",
+          "fr": "Adresse e-mail",
+          "ar": "البريد الإلكتروني",
+          "zh-Hans": "电子邮箱"
+        }
+      },
+      {
+        "key": "phone",
+        "label": "Telephone number",
+        "type": "phone",
+        "options": [],
+        "required": false,
+        "help": "",
+        "labels": {
+          "de": "Telefonnummer",
+          "es": "Número de teléfono",
+          "fr": "Numéro de téléphone",
+          "ar": "رقم الهاتف",
+          "zh-Hans": "电话号码"
+        }
+      },
+      {
+        "key": "address",
+        "label": "Address",
+        "type": "textarea",
+        "options": [],
+        "required": false,
+        "help": "",
+        "labels": {
+          "de": "Adresse",
+          "es": "Dirección",
+          "fr": "Adresse",
+          "ar": "العنوان",
+          "zh-Hans": "地址"
+        }
+      }
+    ],
+    "labels": {
+      "en": "Practice contact details",
+      "de": "Praxis-Kontaktdaten",
+      "es": "Datos de contacto de la consulta",
+      "fr": "Coordonnées du cabinet",
+      "ar": "بيانات الاتصال بالعيادة",
+      "zh-Hans": "诊所联系方式"
+    },
+    "starterDetail": true
+  }
+]

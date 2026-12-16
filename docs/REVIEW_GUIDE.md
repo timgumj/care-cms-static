@@ -26,6 +26,14 @@ The architecture deliberately keeps client layouts, CMS services and private run
 
 See the README for commands. Tests use fictional content, temporary storage and generated credentials. Automated checks provide evidence of these scenarios; they are not a claim of exhaustive security review or universal browser compatibility.
 
+## Recent capabilities
+
+- [Content details](CONTENT-DETAILS.md): typed values, nested groups, repeatable items, shared choices and validated frontend bindings.
+- [Languages](LANGUAGES.md): independent dashboard translation and optional two-language websites, linked content and localized media.
+- [Navigation](NAVIGATION.md): named menus, nested dragging, language/location/page assignments.
+- [Site layouts](SITE-LAYOUTS.md): shared header/content/footer rules, VITA defaults and draft/application separation.
+- [AI contract](FRONTENDS.md): per-key publication access with immediate downgrade/revocation and version checks. `tests/ai-publishing.php` and `tests/ai-publishing-browser.cjs` verify both permission levels.
+
 ## Access and demonstrations
 
 The source is available under the MIT licence. No client or production credentials are needed to review or test it.

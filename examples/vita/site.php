@@ -59,5 +59,5 @@ foreach(['de','en'] as $lang){
 
 }
 
-return ['name'=>'VITA','site_title'=>'VITA','siteTemplate'=>'vita','starter'=>'vita','language'=>'de-AT','tagline'=>'','origin'=>$origin,'bookingUrl'=>'','aliases'=>[],'pages'=>$pages,'sharedFooters'=>$footers,'discourage_indexing'=>true,'favicon'=>'/assets/care-icon.svg'];
+return ['name'=>'VITA','site_title'=>'VITA','siteTemplate'=>'vita','starter'=>'vita','language'=>'de-AT','contentLanguages'=>['de-AT','en-AT'],'tagline'=>'','origin'=>$origin,'bookingUrl'=>'','aliases'=>[],'pages'=>$pages,'sharedFooters'=>$footers,'discourage_indexing'=>true,'favicon'=>'/assets/care-icon.svg'];
 

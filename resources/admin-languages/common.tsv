@@ -1,0 +1,389 @@
+English	Español	Français	العربية	简体中文
+Dashboard	Escritorio	Tableau de bord	لوحة التحكم	控制面板
+Administration	Administración	Administration	الإدارة	管理
+Sign in	Iniciar sesión	Se connecter	تسجيل الدخول	登录
+Sign out	Cerrar sesión	Se déconnecter	تسجيل الخروج	退出登录
+Username	Nombre de usuario	Nom d’utilisateur	اسم المستخدم	用户名
+Password	Contraseña	Mot de passe	كلمة المرور	密码
+Email	Correo electrónico	E-mail	البريد الإلكتروني	电子邮件
+Email address	Dirección de correo	Adresse e-mail	عنوان البريد الإلكتروني	电子邮件地址
+Pages	Páginas	Pages	الصفحات	页面
+Page	Página	Page	صفحة	页面
+Posts	Entradas	Articles	المقالات	文章
+Articles	Artículos	Articles	المقالات	文章
+Article	Artículo	Article	مقال	文章
+Events	Eventos	Événements	الفعاليات	活动
+Event	Evento	Événement	فعالية	活动
+Announcements	Anuncios	Annonces	الإعلانات	公告
+Media	Medios	Médias	الوسائط	媒体
+Media library	Biblioteca de medios	Médiathèque	مكتبة الوسائط	媒体库
+Media Library	Biblioteca de medios	Médiathèque	مكتبة الوسائط	媒体库
+Settings	Ajustes	Réglages	الإعدادات	设置
+General	General	Général	عام	常规
+Writing	Escritura	Écriture	الكتابة	撰写
+Reading	Lectura	Lecture	القراءة	阅读
+General settings	Ajustes generales	Réglages généraux	الإعدادات العامة	常规设置
+Writing settings	Ajustes de escritura	Réglages d’écriture	إعدادات الكتابة	撰写设置
+Reading settings	Ajustes de lectura	Réglages de lecture	إعدادات القراءة	阅读设置
+Design	Diseño	Design	التصميم	设计
+Content	Contenido	Contenu	المحتوى	内容
+Layout	Disposición	Mise en page	التخطيط	布局
+Spacing	Espaciado	Espacement	المسافات	间距
+Patterns	Patrones	Compositions	الأنماط	样板
+Advanced	Avanzado	Avancé	متقدم	高级
+Plugins	Plugins	Extensions	الإضافات	插件
+Users	Usuarios	Utilisateurs	المستخدمون	用户
+Accounts	Cuentas	Comptes	الحسابات	账户
+Profile	Perfil	Profil	الملف الشخصي	个人资料
+Profile & language	Perfil e idioma	Profil et langue	الملف الشخصي واللغة	个人资料与语言
+Account details	Datos de la cuenta	Détails du compte	تفاصيل الحساب	账户详情
+Display name	Nombre visible	Nom affiché	الاسم المعروض	显示名称
+Sign-in email	Correo de acceso	E-mail de connexion	بريد تسجيل الدخول	登录邮箱
+Save name	Guardar nombre	Enregistrer le nom	حفظ الاسم	保存名称
+Save language	Guardar idioma	Enregistrer la langue	حفظ اللغة	保存语言
+Dashboard language	Idioma del escritorio	Langue du tableau de bord	لغة لوحة التحكم	控制面板语言
+Interface language	Idioma de la interfaz	Langue de l’interface	لغة الواجهة	界面语言
+Administration language	Idioma de administración	Langue d’administration	لغة الإدارة	管理界面语言
+Default dashboard language	Idioma predeterminado del escritorio	Langue par défaut du tableau de bord	لغة لوحة التحكم الافتراضية	默认控制面板语言
+Use site default	Usar el idioma predeterminado	Utiliser la langue du site	استخدام اللغة الافتراضية للموقع	使用站点默认语言
+Changes the dashboard only. Website content and languages stay unchanged.	Solo cambia el escritorio. El contenido y los idiomas del sitio no cambian.	Modifie uniquement le tableau de bord. Le contenu et les langues du site restent inchangés.	يغيّر لوحة التحكم فقط. يبقى محتوى الموقع ولغاته دون تغيير.	仅更改控制面板。网站内容及其语言保持不变。
+Profile saved.	Perfil guardado.	Profil enregistré.	تم حفظ الملف الشخصي.	个人资料已保存。
+Back to users	Volver a usuarios	Retour aux utilisateurs	العودة إلى المستخدمين	返回用户列表
+Website identity	Identidad del sitio	Identité du site	هوية الموقع	网站标识
+Website name	Nombre del sitio	Nom du site	اسم الموقع	网站名称
+Website address	Dirección del sitio	Adresse du site	عنوان الموقع	网站地址
+Tagline	Descripción corta	Slogan	الوصف المختصر	副标题
+Default content language	Idioma predeterminado del contenido	Langue du contenu par défaut	لغة المحتوى الافتراضية	默认内容语言
+Language and regional formats	Idioma y formatos regionales	Langue et formats régionaux	اللغة والتنسيقات الإقليمية	语言和区域格式
+Time zone	Zona horaria	Fuseau horaire	المنطقة الزمنية	时区
+Date format	Formato de fecha	Format de date	تنسيق التاريخ	日期格式
+Time format	Formato de hora	Format d’heure	تنسيق الوقت	时间格式
+Homepage	Página de inicio	Page d’accueil	الصفحة الرئيسية	首页
+Website languages	Idiomas del sitio	Langues du site	لغات الموقع	网站语言
+Homepage displays	La página de inicio muestra	Affichage de l’accueil	عرض الصفحة الرئيسية	首页显示
+Built-in homepage	Página de inicio integrada	Page d’accueil intégrée	الصفحة الرئيسية المدمجة	内置首页
+A published page	Una página publicada	Une page publiée	صفحة منشورة	已发布的页面
+Latest articles	Últimos artículos	Derniers articles	أحدث المقالات	最新文章
+Static homepage	Página de inicio estática	Page d’accueil statique	صفحة رئيسية ثابتة	静态首页
+German only	Solo alemán	Allemand uniquement	الألمانية فقط	仅德语
+English only	Solo inglés	Anglais uniquement	الإنجليزية فقط	仅英语
+German and English	Alemán e inglés	Allemand et anglais	الألمانية والإنجليزية	德语和英语
+Articles and search visibility	Artículos y visibilidad en buscadores	Articles et visibilité dans les moteurs	المقالات والظهور في البحث	文章和搜索可见性
+Articles per page	Artículos por página	Articles par page	المقالات في كل صفحة	每页文章数
+Save settings	Guardar ajustes	Enregistrer les réglages	حفظ الإعدادات	保存设置
+Settings published.	Ajustes publicados.	Réglages publiés.	تم نشر الإعدادات.	设置已发布。
+Save	Guardar	Enregistrer	حفظ	保存
+Save changes	Guardar cambios	Enregistrer les modifications	حفظ التغييرات	保存更改
+Saved	Guardado	Enregistré	تم الحفظ	已保存
+Saving…	Guardando…	Enregistrement…	جارٍ الحفظ…	正在保存…
+Cancel	Cancelar	Annuler	إلغاء	取消
+Close	Cerrar	Fermer	إغلاق	关闭
+Open	Abrir	Ouvrir	فتح	打开
+Edit	Editar	Modifier	تحرير	编辑
+Delete	Eliminar	Supprimer	حذف	删除
+Duplicate	Duplicar	Dupliquer	نسخ	复制
+Move	Mover	Déplacer	نقل	移动
+Remove	Quitar	Retirer	إزالة	移除
+Reset	Restablecer	Réinitialiser	إعادة تعيين	重置
+Restore	Restaurar	Restaurer	استعادة	恢复
+Trash	Papelera	Corbeille	سلة المهملات	回收站
+Move to trash	Mover a la papelera	Mettre à la corbeille	نقل إلى سلة المهملات	移至回收站
+Remove permanently	Eliminar permanentemente	Supprimer définitivement	حذف نهائي	永久删除
+Delete permanently	Eliminar permanentemente	Supprimer définitivement	حذف نهائي	永久删除
+Publish	Publicar	Publier	نشر	发布
+Published	Publicado	Publié	منشور	已发布
+Draft	Borrador	Brouillon	مسودة	草稿
+Drafts	Borradores	Brouillons	المسودات	草稿
+Preview	Vista previa	Aperçu	معاينة	预览
+Open preview	Abrir vista previa	Ouvrir l’aperçu	فتح المعاينة	打开预览
+View website	Ver sitio	Voir le site	عرض الموقع	查看网站
+View page	Ver página	Voir la page	عرض الصفحة	查看页面
+Back	Volver	Retour	رجوع	返回
+Next	Siguiente	Suivant	التالي	下一步
+Previous	Anterior	Précédent	السابق	上一步
+Search	Buscar	Rechercher	بحث	搜索
+Filter	Filtrar	Filtrer	تصفية	筛选
+All	Todos	Tous	الكل	全部
+Title	Título	Titre	العنوان	标题
+Name	Nombre	Nom	الاسم	名称
+Description	Descripción	Description	الوصف	描述
+Date	Fecha	Date	التاريخ	日期
+Status	Estado	État	الحالة	状态
+Author	Autor	Auteur	الكاتب	作者
+Category	Categoría	Catégorie	التصنيف	分类
+Categories	Categorías	Catégories	التصنيفات	分类
+Custom fields	Campos personalizados	Champs personnalisés	الحقول المخصصة	自定义字段
+Menus	Menús	Menus	القوائم	菜单
+Navigation	Navegación	Navigation	التنقل	导航
+Support	Ayuda	Assistance	الدعم	支持
+Help	Ayuda	Aide	مساعدة	帮助
+Tools	Herramientas	Outils	الأدوات	工具
+Languages	Idiomas	Langues	اللغات	语言
+Language	Idioma	Langue	اللغة	语言
+New page	Nueva página	Nouvelle page	صفحة جديدة	新建页面
+New article	Nuevo artículo	Nouvel article	مقال جديد	新建文章
+New event	Nuevo evento	Nouvel événement	فعالية جديدة	新建活动
+Add page	Añadir página	Ajouter une page	إضافة صفحة	添加页面
+Add article	Añadir artículo	Ajouter un article	إضافة مقال	添加文章
+Add new	Añadir nuevo	Ajouter	إضافة جديد	新增
+Create	Crear	Créer	إنشاء	创建
+Upload	Subir	Téléverser	رفع	上传
+Upload files	Subir archivos	Téléverser des fichiers	رفع ملفات	上传文件
+Add media	Añadir medios	Ajouter un média	إضافة وسائط	添加媒体
+Search media	Buscar medios	Rechercher des médias	بحث في الوسائط	搜索媒体
+All dates	Todas las fechas	Toutes les dates	كل التواريخ	所有日期
+All media items	Todos los medios	Tous les médias	كل الوسائط	所有媒体
+File	Archivo	Fichier	ملف	文件
+File name	Nombre de archivo	Nom du fichier	اسم الملف	文件名
+File type	Tipo de archivo	Type de fichier	نوع الملف	文件类型
+File size	Tamaño de archivo	Taille du fichier	حجم الملف	文件大小
+Dimensions	Dimensiones	Dimensions	الأبعاد	尺寸
+Alternative text	Texto alternativo	Texte alternatif	النص البديل	替代文本
+Caption	Leyenda	Légende	التسمية التوضيحية	说明文字
+Image	Imagen	Image	صورة	图片
+Images	Imágenes	Images	الصور	图片
+Featured image	Imagen destacada	Image mise en avant	الصورة البارزة	特色图片
+Attachment details	Detalles del adjunto	Détails du fichier joint	تفاصيل المرفق	附件详情
+Copy URL	Copiar URL	Copier l’URL	نسخ الرابط	复制链接
+Download	Descargar	Télécharger	تنزيل	下载
+Grid view	Vista de cuadrícula	Vue en grille	عرض شبكي	网格视图
+List view	Vista de lista	Vue en liste	عرض القائمة	列表视图
+Bulk actions	Acciones en lote	Actions groupées	إجراءات جماعية	批量操作
+Apply	Aplicar	Appliquer	تطبيق	应用
+Select all	Seleccionar todo	Tout sélectionner	تحديد الكل	全选
+Workspace	Espacio de trabajo	Espace de travail	مساحة العمل	工作区
+Workspace settings	Ajustes del espacio de trabajo	Réglages de l’espace de travail	إعدادات مساحة العمل	工作区设置
+Layers	Capas	Calques	الطبقات	图层
+Wireframe	Estructura	Vue filaire	المخطط الهيكلي	线框
+Add module	Añadir módulo	Ajouter un module	إضافة وحدة	添加模块
+Module settings	Ajustes del módulo	Réglages du module	إعدادات الوحدة	模块设置
+Section	Sección	Section	قسم	区块
+Row	Fila	Rangée	صف	行
+Column	Columna	Colonne	عمود	列
+Text	Texto	Texte	نص	文本
+Paragraph	Párrafo	Paragraphe	فقرة	段落
+Heading	Encabezado	Titre	عنوان	标题
+Button	Botón	Bouton	زر	按钮
+Link	Enlace	Lien	رابط	链接
+URL	URL	URL	الرابط	网址
+Undo	Deshacer	Annuler	تراجع	撤销
+Redo	Rehacer	Rétablir	إعادة	重做
+Bold	Negrita	Gras	عريض	粗体
+Italic	Cursiva	Italique	مائل	斜体
+Underline	Subrayado	Souligné	تسطير	下划线
+Strikethrough	Tachado	Barré	يتوسطه خط	删除线
+Align left	Alinear a la izquierda	Aligner à gauche	محاذاة لليسار	左对齐
+Align center	Centrar	Centrer	توسيط	居中
+Align right	Alinear a la derecha	Aligner à droite	محاذاة لليمين	右对齐
+Justify	Justificar	Justifier	ضبط	两端对齐
+Typography	Tipografía	Typographie	الخطوط	字体排印
+Font family	Familia tipográfica	Famille de police	نوع الخط	字体
+Font weight	Grosor de fuente	Graisse de police	سُمك الخط	字重
+Font size	Tamaño de fuente	Taille de police	حجم الخط	字号
+Text colour	Color del texto	Couleur du texte	لون النص	文字颜色
+Text color	Color del texto	Couleur du texte	لون النص	文字颜色
+Line height	Interlineado	Hauteur de ligne	ارتفاع السطر	行高
+Letter spacing	Espaciado entre letras	Espacement des lettres	تباعد الحروف	字间距
+Text alignment	Alineación del texto	Alignement du texte	محاذاة النص	文本对齐
+Background	Fondo	Arrière-plan	الخلفية	背景
+Border	Borde	Bordure	الحدود	边框
+Width	Ancho	Largeur	العرض	宽度
+Height	Alto	Hauteur	الارتفاع	高度
+Top	Arriba	Haut	أعلى	上
+Right	Derecha	Droite	يمين	右
+Bottom	Abajo	Bas	أسفل	下
+Left	Izquierda	Gauche	يسار	左
+Desktop	Escritorio	Ordinateur	سطح المكتب	桌面
+Tablet	Tableta	Tablette	جهاز لوحي	平板
+Mobile	Móvil	Mobile	هاتف محمول	手机
+Full screen	Pantalla completa	Plein écran	ملء الشاشة	全屏
+Exit full screen	Salir de pantalla completa	Quitter le plein écran	الخروج من ملء الشاشة	退出全屏
+Unsaved changes	Cambios sin guardar	Modifications non enregistrées	تغييرات غير محفوظة	未保存的更改
+Save draft	Guardar borrador	Enregistrer le brouillon	حفظ المسودة	保存草稿
+Protected workspace	Espacio de trabajo protegido	Espace de travail protégé	مساحة عمل محمية	受保护的工作区
+Sign in with your administrator account.	Inicia sesión con tu cuenta de administrador.	Connectez-vous avec votre compte administrateur.	سجّل الدخول باستخدام حساب المسؤول.	请使用管理员账户登录。
+Sign-in details are incorrect.	Los datos de acceso son incorrectos.	Les identifiants sont incorrects.	بيانات تسجيل الدخول غير صحيحة.	登录信息不正确。
+Remember me	Recordarme	Se souvenir de moi	تذكرني	记住我
+Main administration navigation	Navegación principal de administración	Navigation principale d’administration	التنقل الرئيسي للإدارة	管理主导航
+The operation failed. Please try again.	La operación ha fallado. Inténtalo de nuevo.	L’opération a échoué. Réessayez.	فشلت العملية. حاول مرة أخرى.	操作失败。请重试。
+Unsupported dashboard language.	Idioma del escritorio no compatible.	Langue du tableau de bord non prise en charge.	لغة لوحة التحكم غير مدعومة.	不支持的控制面板语言。
+All pages	Todas las páginas	Toutes les pages	كل الصفحات	所有页面
+All articles	Todos los artículos	Tous les articles	كل المقالات	所有文章
+All events	Todos los eventos	Tous les événements	كل الفعاليات	所有活动
+Library	Biblioteca	Bibliothèque	المكتبة	媒体库
+Add files	Añadir archivos	Ajouter des fichiers	إضافة ملفات	添加文件
+Navigation menus	Menús de navegación	Menus de navigation	قوائم التنقل	导航菜单
+Starter pack	Paquete inicial	Kit de démarrage	حزمة البداية	入门包
+Team access	Acceso del equipo	Accès de l’équipe	صلاحيات الفريق	团队访问
+Security	Seguridad	Sécurité	الأمان	安全
+Website icon	Icono del sitio	Icône du site	أيقونة الموقع	网站图标
+Edit website icon	Editar icono del sitio	Modifier l’icône du site	تحرير أيقونة الموقع	编辑网站图标
+Sign-in duration	Duración de la sesión	Durée de connexion	مدة تسجيل الدخول	登录时长
+Published releases	Versiones publicadas	Versions publiées	الإصدارات المنشورة	已发布版本
+Layout library	Biblioteca de diseños	Bibliothèque de mises en page	مكتبة التخطيطات	布局库
+Add event	Añadir evento	Ajouter un événement	إضافة فعالية	添加活动
+Website administration	Administración del sitio	Administration du site	إدارة الموقع	网站管理
+Visit site	Visitar sitio	Visiter le site	زيارة الموقع	访问网站
+New	Nuevo	Nouveau	جديد	新建
+shortcuts	atajos	raccourcis	اختصارات	快捷方式
+Collapse navigation	Contraer navegación	Réduire la navigation	طي التنقل	收起导航
+Expand navigation	Expandir navegación	Développer la navigation	توسيع التنقل	展开导航
+Collapse menu	Contraer menú	Réduire le menu	طي القائمة	收起菜单
+Welcome!	¡Bienvenido!	Bienvenue !	مرحبًا!	欢迎！
+Quick guide	Guía rápida	Guide rapide	دليل سريع	快速指南
+Welcome to Care CMS	Bienvenido a Care CMS	Bienvenue dans Care CMS	مرحبًا بك في Care CMS	欢迎使用 Care CMS
+Manage pages	Gestionar páginas	Gérer les pages	إدارة الصفحات	管理页面
+Manage articles	Gestionar artículos	Gérer les articles	إدارة المقالات	管理文章
+Manage images	Gestionar imágenes	Gérer les images	إدارة الصور	管理图片
+Manage menu	Gestionar menú	Gérer le menu	إدارة القائمة	管理菜单
+Add content	Añadir contenido	Ajouter du contenu	إضافة محتوى	添加内容
+Quick info	Información rápida	Informations rapides	معلومات سريعة	概览
+Content by language	Contenido por idioma	Contenu par langue	المحتوى حسب اللغة	按语言统计内容
+Published content	Contenido publicado	Contenu publié	المحتوى المنشور	已发布内容
+published	publicado	publié	منشور	已发布
+Recent activities	Actividad reciente	Activités récentes	الأنشطة الأخيرة	最近活动
+View all	Ver todo	Tout voir	عرض الكل	查看全部
+Nothing here yet.	Todavía no hay nada.	Rien pour le moment.	لا يوجد شيء هنا بعد.	暂无内容。
+Traffic	Tráfico	Trafic	الزيارات	流量
+Views	Visitas	Vues	المشاهدات	浏览量
+Active days	Días activos	Jours actifs	الأيام النشطة	活跃天数
+Unique pages	Páginas únicas	Pages uniques	الصفحات الفريدة	独立页面数
+Average per day	Promedio diario	Moyenne quotidienne	المتوسط اليومي	日均
+Today	Hoy	Aujourd’hui	اليوم	今天
+Show	Mostrar	Afficher	إظهار	显示
+Hide	Ocultar	Masquer	إخفاء	隐藏
+Edit article	Editar artículo	Modifier l’article	تحرير المقال	编辑文章
+Edit page	Editar página	Modifier la page	تحرير الصفحة	编辑页面
+Open visual editor	Abrir editor visual	Ouvrir l’éditeur visuel	فتح المحرر المرئي	打开可视化编辑器
+Page content	Contenido de la página	Contenu de la page	محتوى الصفحة	页面内容
+Content group	Grupo de contenido	Groupe de contenu	مجموعة محتوى	内容组
+Card / article	Tarjeta / artículo	Carte / article	بطاقة / مقال	卡片／文章
+List item	Elemento de lista	Élément de liste	عنصر قائمة	列表项
+Bulleted list	Lista con viñetas	Liste à puces	قائمة نقطية	无序列表
+Numbered list	Lista numerada	Liste numérotée	قائمة مرقمة	有序列表
+Quote	Cita	Citation	اقتباس	引用
+Superscript	Superíndice	Exposant	نص مرتفع	上标
+Subscript	Subíndice	Indice	نص منخفض	下标
+Divider	Separador	Séparateur	فاصل	分隔线
+Link / button	Enlace / botón	Lien / bouton	رابط / زر	链接／按钮
+Inline text	Texto en línea	Texte en ligne	نص مضمن	行内文本
+Section heading	Encabezado de sección	En-tête de section	رأس القسم	区块页眉
+Section footer	Pie de sección	Pied de section	تذييل القسم	区块页脚
+Rich text	Texto enriquecido	Texte enrichi	نص منسق	富文本
+Whitespace	Espacio en blanco	Espace blanc	مسافة فارغة	空白
+Post field: 	Campo de entrada: 	Champ d’article : 	حقل المقال: 	文章字段：
+Custom component · preserved	Componente personalizado · conservado	Composant personnalisé · conservé	مكوّن مخصص · محفوظ	自定义组件 · 已保留
+Could not complete this action.	No se pudo completar esta acción.	Impossible de terminer cette action.	تعذر إكمال هذا الإجراء.	无法完成此操作。
+Publish page	Publicar página	Publier la page	نشر الصفحة	发布页面
+Draft saved	Borrador guardado	Brouillon enregistré	تم حفظ المسودة	草稿已保存
+Draft loaded · publication unchanged	Borrador cargado · publicación sin cambios	Brouillon chargé · publication inchangée	تم تحميل المسودة · النشر دون تغيير	草稿已加载 · 发布内容未变
+Page settings	Ajustes de página	Réglages de page	إعدادات الصفحة	页面设置
+Post details	Detalles de la entrada	Détails de l’article	تفاصيل المقال	文章详情
+Page details	Detalles de página	Détails de la page	تفاصيل الصفحة	页面详情
+Event details	Detalles del evento	Détails de l’événement	تفاصيل الفعالية	活动详情
+SEO	SEO	SEO	تحسين محركات البحث	搜索引擎优化
+SEO title	Título SEO	Titre SEO	عنوان تحسين محركات البحث	SEO 标题
+Meta description	Metadescripción	Méta-description	الوصف التعريفي	元描述
+Slug	Slug	Identifiant	الاسم اللطيف	别名
+Path	Ruta	Chemin	المسار	路径
+Excerpt	Extracto	Extrait	المقتطف	摘要
+Template	Plantilla	Modèle	القالب	模板
+Templates	Plantillas	Modèles	القوالب	模板
+Global styles	Estilos globales	Styles globaux	الأنماط العامة	全局样式
+Shared visual styles	Estilos visuales compartidos	Styles visuels partagés	الأنماط المرئية المشتركة	共享视觉样式
+Header	Cabecera	En-tête	رأس الصفحة	页眉
+Footer	Pie de página	Pied de page	تذييل الصفحة	页脚
+History	Historial	Historique	السجل	历史记录
+Autosave	Guardado automático	Enregistrement automatique	الحفظ التلقائي	自动保存
+Insert	Insertar	Insérer	إدراج	插入
+Replace	Reemplazar	Remplacer	استبدال	替换
+Choose image	Elegir imagen	Choisir une image	اختيار صورة	选择图片
+Remove image	Quitar imagen	Retirer l’image	إزالة الصورة	移除图片
+Image position	Posición de imagen	Position de l’image	موضع الصورة	图片位置
+Crop	Recortar	Recadrer	اقتصاص	裁剪
+Horizontal focus	Enfoque horizontal	Point focal horizontal	التركيز الأفقي	水平焦点
+Vertical focus	Enfoque vertical	Point focal vertical	التركيز الرأسي	垂直焦点
+Image description	Descripción de imagen	Description de l’image	وصف الصورة	图片描述
+Text size	Tamaño del texto	Taille du texte	حجم النص	文字大小
+Paragraph spacing	Espaciado entre párrafos	Espacement des paragraphes	المسافة بين الفقرات	段落间距
+Text direction	Dirección del texto	Direction du texte	اتجاه النص	文本方向
+Text shadow	Sombra del texto	Ombre du texte	ظل النص	文字阴影
+Text columns	Columnas de texto	Colonnes de texte	أعمدة النص	文本分栏
+Text transform	Transformación del texto	Transformation du texte	تحويل النص	文字大小写
+None	Ninguno	Aucun	بلا	无
+Default	Predeterminado	Par défaut	افتراضي	默认
+Automatic	Automático	Automatique	تلقائي	自动
+Normal	Normal	Normal	عادي	正常
+Enabled	Activado	Activé	مفعّل	已启用
+Disabled	Desactivado	Désactivé	معطّل	已禁用
+Enable	Activar	Activer	تفعيل	启用
+Disable	Desactivar	Désactiver	تعطيل	禁用
+Yes	Sí	Oui	نعم	是
+No	No	Non	لا	否
+Search settings	Buscar ajustes	Rechercher des réglages	بحث في الإعدادات	搜索设置
+Search modules	Buscar módulos	Rechercher des modules	بحث في الوحدات	搜索模块
+No results	Sin resultados	Aucun résultat	لا توجد نتائج	无结果
+Loading…	Cargando…	Chargement…	جارٍ التحميل…	正在加载…
+Website	Sitio web	Site web	الموقع	网站
+Care Options	Opciones de Care	Options de Care	خيارات Care	Care 选项
+Cache	Caché	Cache	الذاكرة المؤقتة	缓存
+Account	Cuenta	Compte	الحساب	账户
+Site owner	Propietario del sitio	Propriétaire du site	مالك الموقع	网站所有者
+Manage users	Gestionar usuarios	Gérer les utilisateurs	إدارة المستخدمين	管理用户
+Administrator	Administrador	Administrateur	مسؤول	管理员
+Editor	Editor	Éditeur	محرر	编辑者
+Open Workspace	Abrir espacio de trabajo	Ouvrir l’espace de travail	فتح مساحة العمل	打开工作区
+Choose your editing tools	Elige tus herramientas de edición	Choisissez vos outils de modification	اختر أدوات التحرير	选择编辑工具
+Workspace preferences	Preferencias del espacio de trabajo	Préférences de l’espace de travail	تفضيلات مساحة العمل	工作区偏好
+Basic: text and images	Básico: texto e imágenes	Simple : texte et images	أساسي: نصوص وصور	基础：文字和图片
+Full tools	Todas las herramientas	Tous les outils	كل الأدوات	全部工具
+Canvas & editing	Lienzo y edición	Canevas et modification	المعاينة والتحرير	画布与编辑
+Panels & views	Paneles y vistas	Panneaux et vues	اللوحات والعروض	面板与视图
+Page details & saving	Detalles de página y guardado	Détails de page et enregistrement	تفاصيل الصفحة والحفظ	页面详情与保存
+Move and drag modules	Mover y arrastrar módulos	Déplacer et glisser les modules	نقل الوحدات وسحبها	移动和拖动模块
+Add, duplicate and remove modules	Añadir, duplicar y quitar módulos	Ajouter, dupliquer et retirer des modules	إضافة الوحدات ونسخها وإزالتها	添加、复制和移除模块
+Advanced design and spacing	Diseño y espaciado avanzados	Design et espacement avancés	التصميم والمسافات المتقدمة	高级设计与间距
+Text formatting and heading types	Formato de texto y tipos de encabezado	Mise en forme et types de titres	تنسيق النص وأنواع العناوين	文本格式和标题类型
+Image appearance and focal point	Apariencia de imagen y punto focal	Apparence et point focal de l’image	مظهر الصورة ونقطة التركيز	图片外观与焦点
+Saved layouts and patterns	Diseños y patrones guardados	Mises en page et compositions enregistrées	التخطيطات والأنماط المحفوظة	已保存的布局与样板
+Layers and module navigation	Capas y navegación de módulos	Calques et navigation des modules	الطبقات والتنقل بين الوحدات	图层和模块导航
+Wireframe view	Vista de estructura	Vue filaire	عرض المخطط الهيكلي	线框视图
+Page title, description and URL	Título, descripción y URL de página	Titre, description et URL de page	عنوان الصفحة ووصفها ورابطها	页面标题、描述和网址
+Link editing	Edición de enlaces	Modification des liens	تحرير الروابط	编辑链接
+Undo and Redo controls	Controles de deshacer y rehacer	Commandes annuler et rétablir	أدوات التراجع والإعادة	撤销和重做控件
+Automatic draft saving	Guardado automático de borradores	Enregistrement automatique des brouillons	حفظ المسودات تلقائيًا	自动保存草稿
+Fullscreen controls	Controles de pantalla completa	Commandes plein écran	أدوات ملء الشاشة	全屏控件
+Global website styles	Estilos globales del sitio	Styles globaux du site	أنماط الموقع العامة	网站全局样式
+Publish controls	Controles de publicación	Commandes de publication	أدوات النشر	发布控件
+Floating module toolbar	Barra flotante del módulo	Barre d’outils flottante du module	شريط أدوات الوحدة العائم	浮动模块工具栏
+Device preview controls	Controles de vista previa de dispositivos	Commandes d’aperçu par appareil	أدوات المعاينة حسب الجهاز	设备预览控件
+Editing help	Ayuda de edición	Aide à la modification	مساعدة التحرير	编辑帮助
+Your editor preferences apply to pages and posts and save automatically.	Tus preferencias se aplican a páginas y entradas y se guardan automáticamente.	Vos préférences s’appliquent aux pages et articles et s’enregistrent automatiquement.	تسري تفضيلات المحرر على الصفحات والمقالات وتُحفظ تلقائيًا.	编辑器偏好适用于页面和文章，并会自动保存。
+Saving workspace…	Guardando espacio de trabajo…	Enregistrement de l’espace de travail…	جارٍ حفظ مساحة العمل…	正在保存工作区…
+Workspace saved automatically.	Espacio de trabajo guardado automáticamente.	Espace de travail enregistré automatiquement.	تم حفظ مساحة العمل تلقائيًا.	工作区已自动保存。
+Autosave drafts	Guardar borradores automáticamente	Enregistrer les brouillons automatiquement	حفظ المسودات تلقائيًا	自动保存草稿
+Open saved changes	Abrir cambios guardados	Ouvrir les modifications enregistrées	فتح التغييرات المحفوظة	打开已保存的更改
+Save options	Opciones de guardado	Options d’enregistrement	خيارات الحفظ	保存选项
+Publish template	Publicar plantilla	Publier le modèle	نشر القالب	发布模板
+Publish global layout	Publicar diseño global	Publier la mise en page globale	نشر التخطيط العام	发布全局布局
+Save page as layout	Guardar página como diseño	Enregistrer la page comme mise en page	حفظ الصفحة كتخطيط	将页面保存为布局
+Page title	Título de página	Titre de page	عنوان الصفحة	页面标题
+Post title	Título de entrada	Titre d’article	عنوان المقال	文章标题
+Done	Listo	Terminé	تم	完成
+Open page	Abrir página	Ouvrir la page	فتح الصفحة	打开页面
+Editor panels	Paneles del editor	Panneaux de l’éditeur	لوحات المحرر	编辑器面板
+Add modules	Añadir módulos	Ajouter des modules	إضافة وحدات	添加模块
+Page sections	Secciones de página	Sections de page	أقسام الصفحة	页面区块
+Pattern library	Biblioteca de patrones	Bibliothèque de compositions	مكتبة الأنماط	样板库
+Editor help	Ayuda del editor	Aide de l’éditeur	مساعدة المحرر	编辑器帮助
+Close editor panel	Cerrar panel del editor	Fermer le panneau de l’éditeur	إغلاق لوحة المحرر	关闭编辑器面板
+Loading page preview…	Cargando vista previa de página…	Chargement de l’aperçu de page…	جارٍ تحميل معاينة الصفحة…	正在加载页面预览…
+Your website, step by step	Tu sitio, paso a paso	Votre site, étape par étape	موقعك خطوة بخطوة	逐步管理您的网站
+Edit a page	Editar una página	Modifier une page	تحرير صفحة	编辑页面
+Preview, then publish	Revisar y publicar	Prévisualiser puis publier	عاين ثم انشر	预览后发布
+Keep your account safe	Protege tu cuenta	Protégez votre compte	حافظ على أمان حسابك	保护账户安全
+Start editing	Empezar a editar	Commencer la modification	بدء التحرير	开始编辑
+Open Pages and use the pencil, or visit your website while signed in and choose Edit page.	Abre Páginas y usa el lápiz, o visita tu sitio con la sesión iniciada y elige Editar página.	Ouvrez Pages et utilisez le crayon, ou visitez votre site après connexion et choisissez Modifier la page.	افتح الصفحات واستخدم القلم، أو زر موقعك بعد تسجيل الدخول واختر تحرير الصفحة.	打开“页面”并点击铅笔，或登录后访问网站并选择“编辑页面”。
+Drag a pattern into a new page. Select text or an image to change it.	Arrastra un patrón a una página nueva. Selecciona texto o una imagen para cambiarlo.	Glissez une composition dans une nouvelle page. Sélectionnez un texte ou une image pour le modifier.	اسحب نمطًا إلى صفحة جديدة. اختر نصًا أو صورة لتعديلها.	将样板拖入新页面。选中文字或图片即可修改。
+Save a draft to keep work private. Publish only when the page is ready.	Guarda un borrador para mantener el trabajo privado. Publica cuando la página esté lista.	Enregistrez un brouillon pour garder votre travail privé. Publiez lorsque la page est prête.	احفظ مسودة لإبقاء العمل خاصًا. انشر عندما تصبح الصفحة جاهزة.	保存草稿以保持内容私密。页面准备就绪后再发布。
+Enable two-factor sign-in under Security. Every person should use their own account.	Activa el acceso en dos pasos en Seguridad. Cada persona debe usar su propia cuenta.	Activez la connexion à deux facteurs dans Sécurité. Chaque personne doit utiliser son propre compte.	فعّل تسجيل الدخول بخطوتين في الأمان. ينبغي لكل شخص استخدام حسابه الخاص.	请在“安全”中启用双重验证。每个人都应使用自己的账户。

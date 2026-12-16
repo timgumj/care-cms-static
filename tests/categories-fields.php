@@ -16,7 +16,7 @@ $store->changeCategories(static function(array &$site):void {
         $archive['id']='archive-check-'.$locale;
         $archive['kind']='archive';
         $archive['locale']=$locale;
-        $archive['path']=Renderer::archivePath($locale);
+        $archive['path']=Renderer::archivePath($locale,$site);
         $archive['title']='Blog';
         $archive['translationKey']=null;
         $site['pages'][$archive['id']]=$archive;
@@ -26,7 +26,7 @@ $store->changeCategories(static function(array &$site):void {
         unset($post['template'],$post['themeFields']);
         $post['id']='archive-check-'.$locale.'-'.$i;
         $post['locale']=$locale;
-        $post['path']=Renderer::archivePath($locale).'archive-check-'.$i.'/';
+        $post['path']=Renderer::archivePath($locale,$site).'archive-check-'.$i.'/';
         $post['title']='Category regression '.$locale.' '.$i;
         $post['translationKey']=null;
         $post['category']='courses';
@@ -35,10 +35,10 @@ $store->changeCategories(static function(array &$site):void {
     }
 });
 foreach(['de-AT','en-AT'] as $locale) {
-    $path=Renderer::archivePath($locale).'category/courses/';
+    $path=Renderer::archivePath($locale,$store->published()).'category/courses/';
     $html=file_get_contents($store->staticFile($path,$store->current()));
     for($i=1;$i<=5;$i++) expect(str_contains($html,'Category regression '.$locale.' '.$i),'category archive retains post '.$locale.' '.$i.' after main archive pagination');
-    $second=file_get_contents($store->staticFile(Renderer::archiveNumberPath($locale,2),$store->current()));
+    $second=file_get_contents($store->staticFile(Renderer::archiveNumberPath($locale,2,$store->published()),$store->current()));
     expect(substr_count($second,'<article>')===2,'main archive pagination still limits '.$locale.' posts');
 }
 

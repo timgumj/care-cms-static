@@ -1,0 +1,21 @@
+English	Español	Français	العربية	简体中文
+Page edits appear immediately. Refresh the server cache after template or configuration updates.	Las ediciones aparecen de inmediato. Actualiza la caché tras cambiar plantillas o configuración.	Les modifications de page apparaissent immédiatement. Actualisez le cache après les mises à jour de modèles ou de configuration.	تظهر تعديلات الصفحات فورًا. حدّث ذاكرة الخادم المؤقتة بعد تحديث القوالب أو الإعدادات.	页面修改会立即显示。更新模板或配置后请刷新服务器缓存。
+A cache refresh is pending. Reload this page to complete it.	Hay una actualización de caché pendiente. Recarga para completarla.	Une actualisation du cache est en attente. Rechargez cette page pour la terminer.	تحديث الذاكرة المؤقتة معلق. أعد تحميل الصفحة لإكماله.	缓存刷新尚未完成。请重新加载此页面以完成操作。
+Last server cache refresh	Última actualización de caché del servidor	Dernière actualisation du cache serveur	آخر تحديث لذاكرة الخادم المؤقتة	上次服务器缓存刷新
+Clear website cache	Vaciar caché del sitio	Vider le cache du site	مسح ذاكرة الموقع المؤقتة	清除网站缓存
+The cache rebuilds automatically. Pages, images, settings, login sessions and security limits are preserved.	La caché se reconstruye automáticamente. Se conservan páginas, imágenes, ajustes, sesiones y límites de seguridad.	Le cache se reconstruit automatiquement. Pages, images, réglages, sessions et limites de sécurité sont conservés.	تُعاد بناء الذاكرة المؤقتة تلقائيًا. تُحفظ الصفحات والصور والإعدادات والجلسات وحدود الأمان.	缓存会自动重建。页面、图片、设置、登录会话和安全限制均会保留。
+Browser and third-party caches are separate. Updated CSS and images use new filenames or version numbers.	Las cachés del navegador y terceros son independientes. CSS e imágenes actualizados usan nombres o versiones nuevos.	Les caches du navigateur et des tiers sont distincts. Les CSS et images modifiés utilisent de nouveaux noms ou numéros de version.	ذاكرة المتصفح والأطراف الخارجية منفصلة. تستخدم ملفات CSS والصور المحدثة أسماء أو أرقام إصدارات جديدة.	浏览器和第三方缓存相互独立。更新后的 CSS 和图片会使用新文件名或版本号。
+Back to dashboard	Volver al escritorio	Retour au tableau de bord	العودة إلى لوحة التحكم	返回控制面板
+Your session has expired. Please try again.	Tu sesión ha caducado. Inténtalo de nuevo.	Votre session a expiré. Réessayez.	انتهت جلستك. حاول مجددًا.	会话已过期。请重试。
+Your session has expired. Please reload the page.	Tu sesión ha caducado. Recarga la página.	Votre session a expiré. Rechargez la page.	انتهت جلستك. أعد تحميل الصفحة.	会话已过期。请重新加载页面。
+The request failed.	La solicitud ha fallado.	La requête a échoué.	فشل الطلب.	请求失败。
+The request failed. Please try again.	La solicitud ha fallado. Inténtalo de nuevo.	La requête a échoué. Réessayez.	فشل الطلب. حاول مجددًا.	请求失败。请重试。
+The request expired. Please try again.	La solicitud ha caducado. Inténtalo de nuevo.	La requête a expiré. Réessayez.	انتهت صلاحية الطلب. حاول مجددًا.	请求已过期。请重试。
+The passwords do not match.	Las contraseñas no coinciden.	Les mots de passe ne correspondent pas.	كلمتا المرور غير متطابقتين.	两次输入的密码不一致。
+Enter a valid email address.	Introduce un correo válido.	Saisissez une adresse e-mail valide.	أدخل بريدًا إلكترونيًا صالحًا.	请输入有效的电子邮箱地址。
+Please enter a valid email address.	Introduce un correo válido.	Veuillez saisir une adresse e-mail valide.	يرجى إدخال بريد إلكتروني صالح.	请输入有效的电子邮箱地址。
+Enter a valid link.	Introduce un enlace válido.	Saisissez un lien valide.	أدخل رابطًا صالحًا.	请输入有效链接。
+This image is no longer available.	Esta imagen ya no está disponible.	Cette image n’est plus disponible.	لم تعد هذه الصورة متاحة.	此图片已不可用。
+Upload failed.	La subida ha fallado.	Le téléversement a échoué.	فشل الرفع.	上传失败。
+Upload unavailable. Reload and try again.	Subida no disponible. Recarga y vuelve a intentar.	Téléversement indisponible. Rechargez et réessayez.	الرفع غير متاح. أعد التحميل وحاول مجددًا.	无法上传。请重新加载后重试。
+The image could not be processed.	No se pudo procesar la imagen.	L’image n’a pas pu être traitée.	تعذرت معالجة الصورة.	无法处理图片。

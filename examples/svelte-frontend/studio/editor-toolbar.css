@@ -1,0 +1,77 @@
+body.file-workspace:has(.care-editor-shell.fullscreen) { overflow:hidden; }
+.care-editor-shell.fullscreen { position:fixed; inset:0; z-index:2147483000; block-size:auto; }
+.care-editor-toolbar {
+  position:relative;
+  z-index:20;
+  display:flex;
+  flex:none;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px 12px;
+  min-height:48px;
+  box-sizing:border-box;
+  padding:7px 12px;
+  color:var(--care-ui-paper,#fff);
+  background:var(--care-ui-ink,#111);
+}
+.care-editor-toolbar :is(.toolbar-context,.toolbar-actions,.toolbar-save,.toolbar-history,.devices) {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  min-inline-size:0;
+}
+.care-editor-toolbar .toolbar-context { flex:1 1 auto; flex-wrap:wrap; gap:4px 8px; }
+.care-editor-toolbar .toolbar-actions { flex-wrap:wrap; }
+.care-editor-toolbar .toolbar-save { margin-inline-start:auto; }
+.care-editor-toolbar :is(.toolbar-history,.devices) { padding-inline-end:4px; border-inline-end:1px solid #444; }
+.care-editor-toolbar :is(.toolbar-context,.toolbar-actions) > :is(button,a),
+.care-editor-toolbar :is(.toolbar-history,.devices) button,
+.care-editor-toolbar .saved-changes-button,
+.care-editor-toolbar .care-toolbar-primary {
+  display:inline-flex;
+  flex:none;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:32px;
+  min-width:32px;
+  box-sizing:border-box;
+  border:1px solid transparent;
+  border-radius:4px;
+  background:transparent;
+  padding:5px 7px;
+  color:var(--care-ui-paper,#fff);
+  font-size:var(--care-ui-editor-type,12px);
+  text-decoration:none;
+  white-space:nowrap;
+}
+.care-editor-toolbar :is(.toolbar-context,.toolbar-actions) :is(button,a):not([aria-pressed=true],[aria-expanded=true]):hover:not(:disabled),
+.care-editor-toolbar .saved-changes-button:hover { background:#303030; }
+.care-editor-toolbar :is(button,a,summary):focus-visible { outline:2px solid var(--care-ui-accent,#e2f755); outline-offset:1px; }
+.care-editor-toolbar button:disabled { opacity:.45; }
+.care-editor-toolbar .toolbar-page-name { min-width:0; max-width:195px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:650; }
+.care-editor-toolbar .toolbar-status { flex:none; max-inline-size:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#dedede; font-size:12px; }
+.care-editor-toolbar .care-toolbar-primary,
+.care-editor-toolbar .care-toolbar-primary:hover:not(:disabled) { background:var(--care-ui-accent,#e2f755); color:var(--care-ui-ink,#111); font-weight:650; padding-inline:12px; }
+@media(max-width:1400px) {
+  .care-editor-toolbar .toolbar-actions .toolbar-action-label,.care-editor-toolbar .toolbar-save .toolbar-action-label { display:none; }
+}
+@media(max-width:1250px) {
+  .care-editor-toolbar .toolbar-context .toolbar-page-name { max-width:145px; }
+}
+@media(max-width:800px) {
+  .care-editor-toolbar { gap:4px 8px; padding:6px 8px; }
+}
+@media(max-width:560px) {
+  .care-editor-toolbar .toolbar-context { flex-basis:100%; }
+  .care-editor-toolbar .toolbar-action-label { display:none; }
+  .care-editor-toolbar :is(.toolbar-history,.devices) { padding-inline-end:2px; }
+}
+
+.care-editor-shell .care-editor-toolbar .fullscreen-control,.care-editor-shell .care-editor-toolbar .fullscreen-control:hover,.care-editor-shell .care-editor-toolbar .fullscreen-control:focus{--care-button-surface:#e2f755;--care-button-ink:#111;background:#e2f755!important;color:#111!important;border:1px solid #111;border-radius:0;font-weight:700;padding-inline:10px;opacity:1}
+.care-editor-shell .care-editor-toolbar .fullscreen-control :is(span,svg){color:#111!important}
+.care-editor-shell .care-editor-toolbar .fullscreen-control span{display:inline!important}
+
+/* Hide tracks, retaining wheel, touch and keyboard scrolling throughout editors. */
+html:has(.care-editor-shell),body:has(.care-editor-shell),.care-editor-shell,.care-editor-shell *{scrollbar-width:none!important}
+html:has(.care-editor-shell)::-webkit-scrollbar,body:has(.care-editor-shell)::-webkit-scrollbar,.care-editor-shell::-webkit-scrollbar,.care-editor-shell *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}

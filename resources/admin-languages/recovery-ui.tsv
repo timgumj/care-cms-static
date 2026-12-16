@@ -1,0 +1,43 @@
+English	Español	Français	العربية	简体中文
+Confirm action	Confirmar acción	Confirmer l’action	تأكيد الإجراء	确认操作
+Confirm	Confirmar	Confirmer	تأكيد	确认
+A private server draft is available. Restore or discard it before autosave resumes.	Hay un borrador privado en el servidor. Restáuralo o descártalo antes de reanudar el guardado automático.	Un brouillon privé est disponible sur le serveur. Restaurez-le ou supprimez-le avant la reprise de l’enregistrement automatique.	توجد مسودة خاصة على الخادم. استعدها أو تجاهلها قبل استئناف الحفظ التلقائي.	服务器上有私人草稿。恢复或舍弃后才能继续自动保存。
+A recovery copy is available. The saved page may have changed since this copy was made. Review restored changes before saving.	Hay una copia de recuperación. La página puede haber cambiado. Revisa los cambios restaurados antes de guardar.	Une copie de récupération est disponible. La page enregistrée a pu changer. Vérifiez les modifications restaurées avant d’enregistrer.	تتوفر نسخة استعادة. ربما تغيرت الصفحة المحفوظة. راجع التغييرات المستعادة قبل الحفظ.	有可恢复的副本。已保存的页面可能有更新，请在保存前检查恢复的内容。
+A server draft from an older page version is available. Review carefully before saving.	Hay un borrador de una versión anterior en el servidor. Revísalo antes de guardar.	Un brouillon d’une ancienne version est disponible sur le serveur. Vérifiez-le avant d’enregistrer.	تتوفر مسودة من إصدار أقدم على الخادم. راجعها بعناية قبل الحفظ.	服务器上有旧版页面的草稿。请仔细检查后再保存。
+Another session saved this page. Reload and review your browser recovery copy.	Otra sesión guardó esta página. Recarga y revisa la copia de recuperación del navegador.	Une autre session a enregistré cette page. Rechargez et vérifiez la copie de récupération du navigateur.	حُفظت هذه الصفحة في جلسة أخرى. أعد التحميل وراجع نسخة استعادة المتصفح.	其他会话已保存此页面。请重新加载并检查浏览器中的恢复副本。
+Browser recovery is unavailable or full. Save your changes before closing this page.	La recuperación del navegador no está disponible o está llena. Guarda los cambios antes de cerrar.	La récupération du navigateur est indisponible ou pleine. Enregistrez avant de fermer cette page.	استعادة المتصفح غير متاحة أو ممتلئة. احفظ تغييراتك قبل إغلاق الصفحة.	浏览器恢复功能不可用或存储已满。请在关闭页面前保存。
+Certificate 	Certificado 	Certificat 	شهادة 	证书 
+Certificate name / alternative text	Nombre del certificado / texto alternativo	Nom du certificat / texte alternatif	اسم الشهادة / النص البديل	证书名称／替代文字
+Choose an image	Elegir una imagen	Choisir une image	اختر صورة	选择图片
+Copy loaded. Review your changes and use Save.	Copia cargada. Revisa los cambios y pulsa Guardar.	Copie chargée. Vérifiez les modifications puis enregistrez.	تم تحميل النسخة. راجع التغييرات ثم احفظ.	副本已加载。请检查更改后保存。
+Could not discard the draft.	No se pudo descartar el borrador.	Impossible de supprimer le brouillon.	تعذر تجاهل المسودة.	无法舍弃草稿。
+Could not load the media library. Reload before editing the list.	No se pudo cargar la biblioteca. Recarga antes de editar la lista.	Impossible de charger la médiathèque. Rechargez avant de modifier la liste.	تعذر تحميل مكتبة الوسائط. أعد التحميل قبل تحرير القائمة.	无法加载媒体库。请刷新后再编辑列表。
+Could not load this revision.	No se pudo cargar esta revisión.	Impossible de charger cette révision.	تعذر تحميل هذه المراجعة.	无法加载此修订版本。
+Discard copy	Descartar copia	Supprimer la copie	تجاهل النسخة	舍弃副本
+Discard server draft	Descartar borrador del servidor	Supprimer le brouillon du serveur	تجاهل مسودة الخادم	舍弃服务器草稿
+Dismiss notification	Cerrar aviso	Fermer la notification	إغلاق الإشعار	关闭通知
+Draft saved. It is not publicly visible.	Borrador guardado. No es público.	Brouillon enregistré. Il n’est pas public.	تم حفظ المسودة. ليست متاحة للعامة.	草稿已保存，尚未公开。
+Image from library	Imagen de la biblioteca	Image de la médiathèque	صورة من المكتبة	媒体库图片
+Load revision into editor	Cargar revisión en el editor	Charger la révision dans l’éditeur	تحميل المراجعة في المحرر	将修订版本加载到编辑器
+No certificates added. The website section is hidden.	No hay certificados. La sección está oculta en el sitio.	Aucun certificat ajouté. La section du site est masquée.	لم تُضف شهادات. قسم الموقع مخفي.	尚未添加证书，该网站区域已隐藏。
+Opens the last saved version in a new tab.	Abre la última versión guardada en otra pestaña.	Ouvre la dernière version enregistrée dans un nouvel onglet.	يفتح آخر إصدار محفوظ في تبويب جديد.	在新标签页中打开最后保存的版本。
+Optional HTTPS link	Enlace HTTPS opcional	Lien HTTPS facultatif	رابط HTTPS اختياري	可选 HTTPS 链接
+Page save status	Estado de guardado de la página	État d’enregistrement de la page	حالة حفظ الصفحة	页面保存状态
+Private server draft saved. The website is unchanged until you Save.	Borrador privado guardado. El sitio no cambia hasta pulsar Guardar.	Brouillon privé enregistré. Le site ne change qu’après votre enregistrement.	تم حفظ مسودة خاصة على الخادم. لن يتغير الموقع حتى تضغط حفظ.	私人草稿已保存到服务器。点击保存前网站不会改变。
+Recovery copy discarded.	Copia de recuperación descartada.	Copie de récupération supprimée.	تم تجاهل نسخة الاستعادة.	恢复副本已舍弃。
+Recovery copy restored. Review it, then Save to apply your changes.	Copia restaurada. Revísala y guarda para aplicar los cambios.	Copie restaurée. Vérifiez-la puis enregistrez les modifications.	تمت استعادة النسخة. راجعها ثم احفظ لتطبيق التغييرات.	副本已恢复。请检查后保存以应用更改。
+Recovery copy saved in this browser. Use Save to update the website.	Copia guardada en este navegador. Pulsa Guardar para actualizar el sitio.	Copie enregistrée dans ce navigateur. Enregistrez pour mettre le site à jour.	حُفظت نسخة استعادة في هذا المتصفح. اضغط حفظ لتحديث الموقع.	恢复副本已存入此浏览器。点击保存以更新网站。
+Remove certificate	Eliminar certificado	Supprimer le certificat	إزالة الشهادة	移除证书
+Replace the current editor contents with this copy? It will not be published until you save.	¿Reemplazar el contenido del editor con esta copia? No se publicará hasta que guardes.	Remplacer le contenu de l’éditeur par cette copie ? Elle ne sera publiée qu’après enregistrement.	هل تريد استبدال محتوى المحرر بهذه النسخة؟ لن تُنشر حتى تحفظ.	用此副本替换编辑器当前内容？保存前不会发布。
+Restore recovery copy	Restaurar copia de recuperación	Restaurer la copie de récupération	استعادة نسخة الاستعادة	恢复备份副本
+Restore server draft	Restaurar borrador del servidor	Restaurer le brouillon du serveur	استعادة مسودة الخادم	恢复服务器草稿
+Saved revisions	Revisiones guardadas	Révisions enregistrées	المراجعات المحفوظة	已保存的修订版本
+Saved revisions…	Revisiones guardadas…	Révisions enregistrées…	المراجعات المحفوظة…	已保存的修订版本…
+Server draft could not be saved. Save manually; browser recovery remains active.	No se guardó el borrador del servidor. Guarda manualmente; la recuperación del navegador sigue activa.	Le brouillon du serveur n’a pas pu être enregistré. Enregistrez manuellement ; la récupération du navigateur reste active.	تعذر حفظ مسودة الخادم. احفظ يدويًا؛ استعادة المتصفح ما زالت نشطة.	无法保存服务器草稿。请手动保存；浏览器恢复功能仍可使用。
+Server draft discarded.	Borrador del servidor descartado.	Brouillon du serveur supprimé.	تم تجاهل مسودة الخادم.	服务器草稿已舍弃。
+Server recovery unavailable. Browser recovery remains active.	La recuperación del servidor no está disponible. La del navegador sigue activa.	La récupération du serveur est indisponible. Celle du navigateur reste active.	استعادة الخادم غير متاحة. استعادة المتصفح ما زالت نشطة.	服务器恢复不可用，浏览器恢复功能仍可使用。
+Unsaved changes from this browser are available. Restore them or discard the recovery copy.	Hay cambios sin guardar en este navegador. Restáuralos o descarta la copia.	Des modifications non enregistrées sont disponibles dans ce navigateur. Restaurez-les ou supprimez la copie.	تتوفر تغييرات غير محفوظة من هذا المتصفح. استعدها أو تجاهل نسخة الاستعادة.	此浏览器中有未保存的更改。可恢复或舍弃副本。
+Unsaved changes. Save to update this page.	Hay cambios sin guardar. Guarda para actualizar la página.	Modifications non enregistrées. Enregistrez pour mettre la page à jour.	تغييرات غير محفوظة. احفظ لتحديث الصفحة.	有未保存的更改。请保存以更新页面。
+Uploaded. Choose the images in your certificate rows, then save.	Subidas. Elige las imágenes en las filas de certificados y guarda.	Images téléversées. Sélectionnez-les dans les lignes des certificats puis enregistrez.	تم الرفع. اختر الصور في صفوف الشهادات ثم احفظ.	上传完成。在证书行中选择图片后保存。
+View last saved version	Ver última versión guardada	Voir la dernière version enregistrée	عرض آخر إصدار محفوظ	查看最后保存的版本
+View saved page	Ver página guardada	Voir la page enregistrée	عرض الصفحة المحفوظة	查看已保存页面

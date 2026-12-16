@@ -8,11 +8,10 @@ use CareFile\Renderer as View;
  * @var array<int, int|float> $analytics
  */
 $screenTitle = $t('Dashboard','Übersicht');
-$content = array_filter($site['pages'], static fn(array $page): bool => in_array($page['kind'],['page','article'],true) && !isset($page['trashedAt'])
+$content = array_filter($site['pages'], static fn(array $page): bool => in_array($page['kind'],['page','article'],true) && !isset($page['trashedAt']) && empty($page['autoDraft'])
     && $can(\CareFile\Access::contentFeature($page)) && \CareFile\Plugins::visible($site,$page));
 $pages = count(array_filter($content, static fn(array $page): bool => $page['kind']==='page'));
-$german = count(array_filter($content, static fn(array $page): bool => $page['locale']==='de-AT'));
-$english = count($content)-$german;
+
 $published = count(array_intersect_key($content,$live['pages']));
 $publishedPercent = count($content) ? round($published/count($content)*100,1) : 0;
 $stats = [
@@ -63,7 +62,7 @@ require __DIR__.'/chrome.php';
       <header>
         <h2 id="cms-quick-info"><?= $t('Quick info','Kurzübersicht') ?></h2>
         <div class="cms-dashboard-languages" aria-label="<?= $t('Content by language','Inhalte nach Sprache') ?>">
-          <span><b>DE</b><?= $german ?></span><span><b>EN</b><?= $english ?></span>
+          <?php foreach(\CareFile\Languages::active($site) as $language): ?><span><b><?= strtoupper(\CareFile\Languages::code($language)) ?></b><?= count(array_filter($content,static fn($page)=>\CareFile\Languages::same($page['locale'],$language))) ?></span><?php endforeach ?>
         </div>
       </header>
       <div class="cms-dashboard-quick-info-body">

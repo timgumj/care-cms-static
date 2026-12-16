@@ -18,7 +18,7 @@ server.stderr.on('data',d=>fs.appendFileSync(path.join(work,'server.log'),d));
   await page.goto(origin+'/manage/login/');await page.locator('[name=username]').fill(username);await page.locator('[name=password]').fill(password);
   await Promise.all([page.waitForURL('**/manage/'),page.locator('button[type=submit]').click()]);await page.goto(origin+'/manage/care-options/');
   const tab=name=>page.getByRole('tab',{name,exact:true});
-  assert.equal(await page.getByRole('tab').count(),4);assert.deepEqual(await tab('General').evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundImage,s.borderBottomColor,s.fontWeight];}),['rgb(0, 0, 0)','none','rgba(0, 0, 0, 0)','700'],'active tab uses bold black text with no underline');assert.equal(await page.getByRole('tabpanel').filter({visible:true}).count(),1);
+  assert.equal(await page.getByRole('tab').count(),4);assert.deepEqual(await tab('General').evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundImage,s.borderBottomColor,s.borderBottomWidth,s.fontWeight];}),['rgb(0, 0, 0)','none','rgb(0, 0, 0)','1px','700'],'active settings tab matches the active editor tab');assert.equal(await page.getByRole('tabpanel').filter({visible:true}).count(),1);
   await page.locator('[name=smoothScrolling]').check();await page.locator('[name=date_format]').selectOption('Y-m-d');
   assert.equal(await page.locator('[name=smoothScrolling]').evaluate(el=>Math.round(el.getBoundingClientRect().width)),42,'switch keeps its proper track width');
   assert.equal(await page.locator('[name=smoothScrolling]').evaluate(el=>getComputedStyle(el,'::before').borderRadius),'50%','switch thumb remains round');

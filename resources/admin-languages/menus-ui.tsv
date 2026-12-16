@@ -1,0 +1,67 @@
+English	Español	Français	العربية	简体中文
+A mobile menu left unassigned uses the main menu.	Si no asignas un menú móvil, se usa el principal.	Sans menu mobile attribué, le menu principal est utilisé.	عند عدم تعيين قائمة للجوال تُستخدم القائمة الرئيسية.	未指定手机菜单时使用主菜单。
+Add menu items	Añadir elementos al menú	Ajouter des éléments au menu	إضافة عناصر للقائمة	添加菜单项
+Add to menu	Añadir al menú	Ajouter au menu	إضافة للقائمة	添加到菜单
+Assigned pages	Páginas asignadas	Pages attribuées	الصفحات المعينة	已分配的页面
+CSS classes (optional)	Clases CSS (opcionales)	Classes CSS (facultatif)	فئات CSS (اختياري)	CSS 类名（可选）
+Choose default locations for this language. Page-specific menus can be assigned under Manage locations.	Elige las ubicaciones predeterminadas de este idioma. En Gestionar ubicaciones puedes asignar menús por página.	Choisissez les emplacements par défaut de cette langue. Attribuez les menus par page dans Gérer les emplacements.	اختر المواضع الافتراضية لهذه اللغة. يمكن تعيين قوائم لصفحات محددة في إدارة المواضع.	选择此语言的默认位置。在“管理位置”中可为单个页面分配菜单。
+Choose items from the panels to start this menu.	Elige elementos de los paneles para iniciar este menú.	Choisissez des éléments dans les panneaux pour commencer ce menu.	اختر عناصر من اللوحات لبدء هذه القائمة.	从面板中选择项目以创建此菜单。
+Could not save menu settings.	No se pudo guardar la configuración del menú.	Impossible d’enregistrer les réglages du menu.	تعذر حفظ إعدادات القائمة.	无法保存菜单设置。
+Create a new menu	Crear un menú nuevo	Créer un nouveau menu	إنشاء قائمة جديدة	创建新菜单
+Create menu	Crear menú	Créer le menu	إنشاء القائمة	创建菜单
+Custom links	Enlaces personalizados	Liens personnalisés	روابط مخصصة	自定义链接
+Default menu locations	Ubicaciones predeterminadas	Emplacements par défaut des menus	مواضع القوائم الافتراضية	默认菜单位置
+Delete menu	Eliminar menú	Supprimer le menu	حذف القائمة	删除菜单
+Delete this menu? Its items will be removed and its locations cleared. Pages and posts are kept.	¿Eliminar este menú? Se eliminarán sus elementos y asignaciones. Las páginas y artículos se conservarán.	Supprimer ce menu ? Ses éléments et attributions seront retirés. Les pages et articles sont conservés.	هل تريد حذف هذه القائمة؟ ستُزال عناصرها وتعييناتها. ستبقى الصفحات والمقالات.	删除此菜单？菜单项和位置分配将被移除，页面和文章会保留。
+Discard unsaved menu changes?	¿Descartar los cambios del menú sin guardar?	Abandonner les modifications non enregistrées du menu ?	هل تريد تجاهل تغييرات القائمة غير المحفوظة؟	舍弃未保存的菜单更改？
+Display locations	Ubicaciones de visualización	Emplacements d’affichage	مواضع العرض	显示位置
+Drag to reorder. Drag right to make a submenu, or use Parent and movement controls.	Arrastra para ordenar. Arrastra a la derecha para crear un submenú o usa los controles de elemento superior y movimiento.	Glissez pour réordonner. Glissez à droite pour créer un sous-menu, ou utilisez les commandes de parent et de déplacement.	اسحب لإعادة الترتيب. اسحب يمينًا لإنشاء قائمة فرعية أو استخدم عناصر التحكم بالأصل والتحريك.	拖动调整顺序。向右拖动创建子菜单，也可使用父级与移动控件。
+Drop menu item here	Suelta el elemento aquí	Déposer l’élément ici	أفلت عنصر القائمة هنا	将菜单项放在此处
+Edit menus	Editar menús	Modifier les menus	تحرير القوائم	编辑菜单
+Enter a URL and link text.	Introduce una URL y el texto del enlace.	Saisissez une URL et le texte du lien.	أدخل رابطًا ونص الرابط.	请输入网址和链接文字。
+Event categories	Categorías de eventos	Catégories d’événements	فئات الفعاليات	活动分类
+Event category	Categoría del evento	Catégorie d’événement	فئة الفعالية	活动分类
+Footer menu	Menú del pie	Menu de pied de page	قائمة التذييل	页脚菜单
+Indent	Aumentar sangría	Indenter	زيادة المسافة البادئة	缩进
+Link text	Texto del enlace	Texte du lien	نص الرابط	链接文字
+Main menu	Menú principal	Menu principal	القائمة الرئيسية	主菜单
+Manage locations	Gestionar ubicaciones	Gérer les emplacements	إدارة المواضع	管理位置
+Menu name	Nombre del menú	Nom du menu	اسم القائمة	菜单名称
+Menu order	Orden del menú	Ordre du menu	ترتيب القائمة	菜单顺序
+Menu order updated.	Orden del menú actualizado.	Ordre du menu mis à jour.	تم تحديث ترتيب القائمة.	菜单顺序已更新。
+Menu parent	Elemento superior	Élément parent	العنصر الأصل	父级菜单项
+Menu settings	Configuración del menú	Réglages du menu	إعدادات القائمة	菜单设置
+Menu settings saved.	Configuración del menú guardada.	Réglages du menu enregistrés.	تم حفظ إعدادات القائمة.	菜单设置已保存。
+Menu structure	Estructura del menú	Structure du menu	بنية القائمة	菜单结构
+Mobile menu	Menú móvil	Menu mobile	قائمة الجوال	手机菜单
+Most recent	Más recientes	Plus récents	الأحدث	最近
+Most used	Más usadas	Plus utilisés	الأكثر استخدامًا	最常用
+No menu	Sin menú	Aucun menu	بلا قائمة	无菜单
+No parent	Sin elemento superior	Aucun parent	بلا عنصر أصل	无父级
+Original destination	Destino original	Destination d’origine	الوجهة الأصلية	原始目标
+Outdent	Reducir sangría	Désindenter	تقليل المسافة البادئة	减少缩进
+Override any location for one page, article or event. Other locations keep their defaults.	Cambia cualquier ubicación para una página, artículo o evento. Las demás conservan sus valores predeterminados.	Remplacez un emplacement pour une page, un article ou un événement. Les autres gardent leur réglage par défaut.	غيّر أي موضع لصفحة أو مقال أو فعالية محددة. تحتفظ المواضع الأخرى بإعداداتها الافتراضية.	为某个页面、文章或活动覆盖菜单位置，其他位置仍使用默认设置。
+Page-specific menus	Menús por página	Menus propres aux pages	قوائم خاصة بالصفحات	页面专用菜单
+Remove selected	Quitar seleccionados	Retirer la sélection	إزالة المحدد	移除所选项
+Save locations	Guardar ubicaciones	Enregistrer les emplacements	حفظ المواضع	保存位置
+Search menu items	Buscar elementos del menú	Rechercher des éléments de menu	البحث في عناصر القائمة	搜索菜单项
+Select a menu to edit	Selecciona un menú para editar	Sélectionner un menu à modifier	اختر قائمة لتحريرها	选择要编辑的菜单
+Select menu item	Seleccionar elemento del menú	Sélectionner l’élément du menu	تحديد عنصر القائمة	选择菜单项
+Submenu item	Elemento de submenú	Élément de sous-menu	عنصر قائمة فرعية	子菜单项
+Title attribute	Atributo de título	Attribut de titre	سمة العنوان	标题属性
+Unpublished content stays hidden from the public menu.	El contenido sin publicar no aparece en el menú público.	Le contenu non publié reste masqué dans le menu public.	يبقى المحتوى غير المنشور مخفيًا من القائمة العامة.	未发布内容不会出现在公开菜单中。
+Use default	Usar predeterminado	Utiliser le réglage par défaut	استخدام الافتراضي	使用默认值
+Use main menu	Usar menú principal	Utiliser le menu principal	استخدام القائمة الرئيسية	使用主菜单
+A submenu needs a parent directly above it.	Un submenú necesita un elemento superior justo antes.	Un sous-menu nécessite un parent au-dessus de lui.	تحتاج القائمة الفرعية إلى عنصر أصل فوقها.	子菜单的前面必须有父级项。
+Assign a menu in the same language as the page.	Asigna un menú del mismo idioma que la página.	Attribuez un menu dans la même langue que la page.	عيّن قائمة بلغة الصفحة نفسها.	请分配与页面语言相同的菜单。
+You can create up to 30 menus.	Puedes crear hasta 30 menús.	Vous pouvez créer jusqu’à 30 menus.	يمكنك إنشاء حتى 30 قائمة.	最多可创建 30 个菜单。
+A menu can contain up to 100 items.	Un menú puede contener hasta 100 elementos.	Un menu peut contenir jusqu’à 100 éléments.	يمكن أن تضم القائمة حتى 100 عنصر.	每个菜单最多可包含 100 项。
+Choose an enabled website language.	Elige un idioma activo del sitio.	Choisissez une langue active du site.	اختر لغة مفعّلة للموقع.	请选择已启用的网站语言。
+Choose an existing menu.	Elige un menú existente.	Choisissez un menu existant.	اختر قائمة موجودة.	请选择已有菜单。
+Check the menu assignments.	Revisa las asignaciones del menú.	Vérifiez les attributions de menus.	تحقق من تعيينات القوائم.	请检查菜单分配。
+This menu language is inactive.	El idioma de este menú está inactivo.	La langue de ce menu est inactive.	لغة هذه القائمة غير مفعّلة.	此菜单的语言尚未启用。
+Menu item identifiers must be unique.	Los identificadores deben ser únicos.	Les identifiants des éléments doivent être uniques.	يجب أن تكون معرفات العناصر فريدة.	菜单项标识必须唯一。
+Use plain CSS class names.	Usa nombres de clase CSS simples.	Utilisez des noms de classe CSS simples.	استخدم أسماء فئات CSS بسيطة.	请使用普通 CSS 类名。
+Choose existing content for the menu.	Elige contenido existente para el menú.	Choisissez du contenu existant pour le menu.	اختر محتوى موجودًا للقائمة.	请为菜单选择已有内容。
+Use a safe local path, HTTPS, email, telephone or section link.	Usa una ruta local segura o un enlace HTTPS, de correo, teléfono o sección.	Utilisez un chemin local sûr ou un lien HTTPS, e-mail, téléphone ou section.	استخدم مسارًا محليًا آمنًا أو رابط HTTPS أو بريد أو هاتف أو قسم.	请使用安全的本地路径、HTTPS、邮件、电话或章节链接。
+Menu	Menú	Menu	القائمة	菜单

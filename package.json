@@ -24,7 +24,11 @@
     "test:workspace": "node tests/workspace-browser.cjs",
     "test:care-options": "node tests/care-options-browser.cjs",
     "test:plugins": "node tests/plugins-browser.cjs",
-    "test:public-demo": "node tests/public-demo-browser.cjs"
+    "test:public-demo": "node tests/public-demo-browser.cjs",
+    "test:site-layouts": "node tests/site-layouts-browser.cjs",
+    "test:content-details": "node tests/content-details-browser.cjs",
+    "test:ai-publishing": "node tests/ai-publishing-browser.cjs",
+    "test:extended": "node tests/site-layouts-browser.cjs && node tests/content-details-browser.cjs && node tests/ai-publishing-browser.cjs && node tests/admin-languages-browser.cjs && node tests/language-ui-browser.cjs && node tests/navigation-menus-browser.cjs && node tests/permalink-browser.cjs && node tests/events-editor-browser.cjs && node tests/direct-editor-browser.cjs && node tests/backend-toolbar-browser.cjs && node tests/editor-startup-browser.cjs && node tests/editor-study-browser.cjs && node tests/media-library-browser.cjs && node tests/dashboard-browser.cjs"
   },
   "devDependencies": {
     "playwright": "1.63.0",

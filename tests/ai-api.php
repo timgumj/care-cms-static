@@ -50,10 +50,10 @@ try {
     $save['publish'] = false;
     [$status, $body] = $request($path, 'POST', $save, $key);
     if ($status !== 200) throw new RuntimeException('Draft save failed: '.$status.' '.$body.' '.file_get_contents($fixture['work'].'/ai-server.log'));
-    expect($request('/en/first/')[0] === 404, 'AI draft is not publicly visible');
+    expect($request($page['path'])[0] === 404, 'AI draft is not publicly visible');
     $draft = json_decode($body, true, 128, JSON_THROW_ON_ERROR)['page'];
     $store->updatePage($page['id'], $draft['version'], $draft, true);
-    [$status, $body] = $request('/en/first/');
+    [$status, $body] = $request($page['path']);
     expect($status === 200 && str_contains($body, 'Published by the AI connection'), 'a person can publish the AI draft');
     expect($request($path, 'POST', $save, $key)[0] === 409, 'stale AI edits cannot overwrite newer content');
     $invalid = $save; $invalid['version']++; $invalid['document']['nodes'][0]['tag'] = 'script';
@@ -84,7 +84,7 @@ try {
     [$status,$body]=$request($articlePath, 'POST', ['version'=>$article['version'],'fields'=>['title'=>'First article'],'document'=>$articleDoc,'publish'=>false], $key);
     expect($status === 200, 'AI can draft an article');
     $draft=json_decode($body,true,128,JSON_THROW_ON_ERROR)['page'];$store->updatePage($article['id'],$draft['version'],$draft,true);
-    [$status, $body] = $request('/en/articles/first-article/');
+    [$status, $body] = $request($article['path']);
     expect($status === 200 && str_contains($body, 'Article text'), 'published article uses the shared blog design');
     $store->changeCategories(static function(array &$site):void {
         \CareFile\Fields::save($site,null,'Location','','text','',[],true,'');

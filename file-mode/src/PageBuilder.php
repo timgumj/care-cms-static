@@ -12,7 +12,7 @@ final class PageBuilder
         if(!is_file($file))return false;$manifest=json_decode((string)file_get_contents($file),true);$entry=$manifest['builder.html']['file']??'';
         return is_string($entry)&&$entry!==''&&is_file($root.$entry);
     }
-    public static function catalog(): array {return json_decode((string)file_get_contents(dirname(__DIR__,2).'/resources/editor/module-definitions.json'),true,32,JSON_THROW_ON_ERROR);}
+    public static function catalog(): array {return json_decode((string)file_get_contents(dirname(__DIR__,2).'/resources/editor/module-definitions.json'),true,32,JSON_THROW_ON_ERROR)+['advanced'=>BuilderAdvanced::catalog()];}
     public static function builtins(): array {
         static $patterns=null;if($patterns!==null)return $patterns;$patterns=[];$catalog=new \App\Service\ModuleCatalog();
         foreach($catalog->definitions() as $type=>$definition){if($type==='video-embed')continue;$fields=[];
@@ -67,17 +67,17 @@ final class PageBuilder
         $sources=$base;foreach(self::library($site) as $pattern)$sources+=($pattern['sources']??[]);return $sources;
     }
     public static function safeLink(string $value): bool {return $value===''||(!preg_match('~[\x00-\x20\x7f\\\\<>"\x27]~',$value)&&preg_match('~^(?:/(?!/)|https://[^/]+|mailto:[^@]+@|tel:\+?[0-9]|#[a-zA-Z0-9_-]+$)~D',$value)===1);}
-    public static function validate(array $document,array $sources,bool $template=false,?array $images=null): void {
+    public static function validate(array $document,array $sources,bool $template=false,?array $images=null,bool $layout=false): void {
         if(array_diff(array_keys($document),['version','nodes'])||($document['version']??null)!==1||!is_array($document['nodes']??null)||!array_is_list($document['nodes']))throw new \InvalidArgumentException('Unsupported page module document.');
         $ids=[];$count=0;$slots=[];$catalog=self::catalog();$types=['section','row','column','heading','paragraph','image','button','divider','spacer','posts','slider','slide','richtext'];
         $tags=['main','section','article','header','footer','div','aside','nav','h1','h2','h3','h4','h5','h6','p','a','span','strong','em','b','i','u','s','sub','sup','small','ul','ol','li','blockquote','figure','figcaption','img','br','hr','details','summary','time'];
         $walk=function(array $nodes,int $depth)use(&$walk,&$ids,&$count,&$slots,$sources,$catalog,$types,$tags,$template,$images):void{
             if($depth>$catalog['limits']['depth'])throw new \InvalidArgumentException('Too many nested modules.');
-            foreach($nodes as $n){if(!is_array($n)||array_diff(array_keys($n),['id','type','source','tag','props','children','text','module','style','box','columns','binding','image','variant','layout','motion','query'])||++$count>$catalog['limits']['nodes'])throw new \InvalidArgumentException('Invalid page modules.');
+            foreach($nodes as $n){if(!is_array($n)||array_diff(array_keys($n),['id','type','source','tag','props','children','text','module','style','box','columns','binding','image','variant','layout','motion','query','advanced'])||++$count>$catalog['limits']['nodes'])throw new \InvalidArgumentException('Invalid page modules.');
                 $id=$n['id']??null;if(!is_string($id)||!preg_match('/^[a-z][a-z0-9-]{0,79}$/D',$id)||isset($ids[$id]))throw new \InvalidArgumentException('Every module needs a unique identity.');$ids[$id]=true;
                 $type=$n['type']??'';if(!in_array($type,['text','element','locked','binding'],true))throw new \InvalidArgumentException('Unsupported module type.');
                 if($type==='text'){\App\Service\TextDefinitions::validateContent($n['text']??null,'page');if(array_diff(array_keys($n),['id','type','text']))throw new \InvalidArgumentException('Invalid text node.');continue;}
-                if($type==='binding'){if(!$template||(!in_array($n['binding']??null,$catalog['bindings'],true)&&!preg_match('/^field:[a-z][a-z0-9_]{0,39}$/D',(string)($n['binding']??'')))||array_diff(array_keys($n),['id','type','binding']))throw new \InvalidArgumentException('Dynamic fields belong in a blog template.');$slots[]=$n['binding'];continue;}
+                if($type==='binding'){if((!$template&&!preg_match('/^field:[a-z][a-z0-9_]{0,39}$/D',(string)($n['binding']??'')))||(!in_array($n['binding']??null,$catalog['bindings'],true)&&!preg_match('/^field:[a-z][a-z0-9_]{0,39}$/D',(string)($n['binding']??'')))||array_diff(array_keys($n),['id','type','binding']))throw new \InvalidArgumentException('Choose an available content detail or a layout binding.');$slots[]=$n['binding'];continue;}
                 if(isset($n['source'])&&!is_string($n['source']))throw new \InvalidArgumentException('Invalid original component reference.');
                 $source=isset($n['source'])?($sources[$n['source']]??throw new \InvalidArgumentException('Unknown original component.')):null;
                 if($type==='locked'){if(!$source||!isset($source['html'])||array_diff(array_keys($n),['id','type','source','tag','props','children'])||($n['props']??[])!==[]||($n['children']??[])!==[])throw new \InvalidArgumentException('Custom components must retain their original content.');continue;}
@@ -89,7 +89,7 @@ final class PageBuilder
                     foreach($q['show']??[] as $k)if(!is_string($k)||!preg_match($key,$k))throw new \InvalidArgumentException('Invalid post list field.');}
                 if(isset($n['module'])&&!in_array($n['module'],$types,true))throw new \InvalidArgumentException('Unsupported module.');
                 $props=$n['props']??[];if(!is_array($props)||array_diff(array_keys($props),['src','alt','href','title','target','id']))throw new \InvalidArgumentException('Unsupported element property.');
-                foreach($props as $key=>$v){if(!is_string($v)||mb_strlen($v)>2000||str_contains($v,"\0"))throw new \InvalidArgumentException('Invalid element property.');if($key==='src'&&($tag!=='img'||!preg_match('~^/(?:assets|uploads|theme|demo-media|optimized-images)/[a-zA-Z0-9/_.-]+\.(?:webp|png|jpe?g|gif|avif)$~iD',$v)||($images!==null&&!in_array($v,$images,true))))throw new \InvalidArgumentException('Choose an image from the library.');if($key==='href'&&($tag!=='a'||!self::safeLink($v)))throw new \InvalidArgumentException('Choose a safe link.');if($key==='target'&&!in_array($v,['_self','_blank'],true))throw new \InvalidArgumentException('Invalid link target.');if($key==='id'&&!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]{0,99}$/D',$v))throw new \InvalidArgumentException('Invalid anchor.');}
+                foreach($props as $key=>$v){if(!is_string($v)||mb_strlen($v)>2000||str_contains($v,"\0"))throw new \InvalidArgumentException('Invalid element property.');if($key==='src'&&($tag!=='img'||!preg_match('~^/(?:assets|uploads|theme|demo-media|optimized-images)/[a-zA-Z0-9/_.-]+\.(?:webp|png|jpe?g|gif|avif)$~iD',$v)||($images!==null&&!in_array($v,$images,true))))throw new \InvalidArgumentException('Choose an image from the library.');if($key==='href'&&($tag!=='a'||!self::safeLink($v)))throw new \InvalidArgumentException('Choose a safe link.');if($key==='target'&&!in_array($v,['_self','_blank'],true))throw new \InvalidArgumentException('Invalid link target.');if($key==='id'&&$v!==''&&!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]{0,99}$/D',$v))throw new \InvalidArgumentException('Invalid anchor.');}
                 if(isset($n['image'])){$v=$n['image'];if($tag!=='img'||!is_array($v)||array_diff(array_keys($v),['ratio','fit','focusX','focusY','width','filter','align'])||!in_array($v['ratio']??'auto',$catalog['image']['ratios'],true)||!in_array($v['fit']??'cover',$catalog['image']['fits'],true))throw new \InvalidArgumentException('Invalid image presentation.');foreach(['focusX','focusY'] as $k)if(isset($v[$k])&&((!is_int($v[$k])&&!is_float($v[$k]))||!is_finite((float)$v[$k])||$v[$k]<0||$v[$k]>100))throw new \InvalidArgumentException('Image focus must be between zero and one hundred.');
                     if(isset($v['width'])&&!in_array($v['width'],$catalog['image']['widths'],true))throw new \InvalidArgumentException('Choose an approved image width.');
                     if(isset($v['filter'])&&!in_array($v['filter'],$catalog['image']['filters'],true))throw new \InvalidArgumentException('Choose an approved image style.');
@@ -97,6 +97,7 @@ final class PageBuilder
                 }
                 if(isset($n['variant'])&&($tag!=='a'||!in_array($n['variant'],$catalog['button']['variants'],true)))throw new \InvalidArgumentException('Choose a supported button style.');
                 if(isset($n['layout']))self::validateLayout($n['layout']);
+                if(isset($n['advanced']))BuilderAdvanced::validate($n['advanced']);
                 if(isset($n['motion'])&&!in_array($n['motion'],$catalog['motion'],true))throw new \InvalidArgumentException('Choose a supported animation.');
                 if(isset($n['style']))\App\Service\TextDefinitions::validateStyle($n['style']);
                 if(isset($n['box']))self::validateBox($n['box']);
@@ -106,7 +107,7 @@ final class PageBuilder
                 $walk($children,$depth+1);
             }
         };$walk($document['nodes'],0);
-        if($template&&(count(array_filter($slots,static fn($s)=>$s==='content'))!==1||count(array_filter($slots,static fn($s)=>$s==='title'))!==1))throw new \InvalidArgumentException('A blog template needs exactly one post title and one post content field.');
+        if($template&&(count(array_filter($slots,static fn($s)=>$s==='content'))!==1||(!$layout&&count(array_filter($slots,static fn($s)=>$s==='title'))!==1)))throw new \InvalidArgumentException('A blog template needs exactly one post title and one post content field.');
         if(strlen(json_encode($document,JSON_THROW_ON_ERROR))>1500000)throw new \InvalidArgumentException('This page is too large.');
     }
     public static function authorable(array $doc): bool {try{self::validateAuthorDocument($doc,[]);return true;}catch(\InvalidArgumentException){return false;}}
@@ -114,7 +115,7 @@ final class PageBuilder
         $walk=function($nodes)use(&$walk,$sources){foreach($nodes as $n){if($n['type']==='text')continue;if($n['type']!=='element'||!in_array($n['tag'],['p','h2','h3','h4','h5','h6','a','span','strong','em','b','i','u','s','sub','sup','small','ul','ol','li','blockquote','img','br','hr','figure','figcaption'],true))throw new \InvalidArgumentException('Blog authors can write article content, not edit layout containers or custom widgets.');
             if(isset($n['style'])&&$n['style']!==\App\Service\TextDefinitions::defaults())throw new \InvalidArgumentException('Blog typography follows the shared design.');
             foreach($n['box']??[] as $settings)if(array_filter($settings,static fn($v)=>$v!==null&&$v!==''))throw new \InvalidArgumentException('Blog spacing follows the shared design.');
-            foreach(['columns','variant','image','layout','motion'] as $setting)if(isset($n[$setting]))throw new \InvalidArgumentException('This design setting is locked for blog authors.');$walk($n['children']??[]);
+            foreach(['columns','variant','image','layout','motion','advanced'] as $setting)if(isset($n[$setting]))throw new \InvalidArgumentException('This design setting is locked for blog authors.');$walk($n['children']??[]);
         }};$walk($doc['nodes']);
     }
     private static function validateLayout(mixed $layout): void {
@@ -137,8 +138,8 @@ final class PageBuilder
         $css='';$walk=function($nodes,$parentModule=null,$parentTag=null)use(&$walk,&$css,$sources,$context,$editing):string{$out='';foreach($nodes as $position=>$n){$id=$n['id'];$type=$n['type'];
             if($type==='text'){$text=Renderer::escape($n['text']);if(!$editing&&in_array($parentTag,['p','h1','h2','h3','h4','h5','h6','span','strong','em','b','i','u','s','sub','sup','small','a','li','blockquote'],true)&&str_contains($n['text'],"\n"))$text=str_replace("\n",'<br>',$text);$out.=($editing&&trim($n['text'])!=='')?'<span data-care-builder-text="'.$id.'">'.$text.'</span>':$text;continue;}
             if($type==='locked'){$html=$sources[$n['source']]['html'];$out.=$editing?'<div data-care-builder-node="'.$id.'" data-care-builder-locked>'.$html.'</div>':$html;continue;}
-            if($type==='binding'){if($n['binding']==='inquiry'){if(isset($context['__site'])&&!Plugins::enabled($context['__site'],'forms'))continue;$html=self::inquiryForm((string)($context['__id']??''),(string)($context['__locale']??'en-AT'));$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}$value=$context[$n['binding']]??'';if(str_starts_with($n['binding'],'field:')){$html=Fields::html($context['__fieldTypes'][substr($n['binding'],6)]??'text',(string)$value);$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}$html=$n['binding']==='content'?$value:($n['binding']==='featuredImage'?($value!==''?'<img src="'.Renderer::escape($value).'" alt="'.Renderer::escape($context['featuredAlt']??'').'">':''):Renderer::escape($value));$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}
-            $tag=$n['tag'];$attrs=isset($n['source'])?$sources[$n['source']]['attrs']:[];$attrs=array_replace($attrs,$n['props']??[]);
+            if($type==='binding'){if($n['binding']==='inquiry'){if(isset($context['__site'])&&!Plugins::enabled($context['__site'],'forms'))continue;$html=self::inquiryForm((string)($context['__id']??''),(string)($context['__locale']??'en-AT'));$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}$value=$context[$n['binding']]??'';if(str_starts_with($n['binding'],'field:')){if(!Fields::visible($context['__fieldDefs'][substr($n['binding'],6)]??[],$context['__fieldValues']??[]))continue;$html=Fields::html($context['__fieldTypes'][substr($n['binding'],6)]??'text',$value,'',$context['__fieldDefs'][substr($n['binding'],6)]??[],$context['__site']??[],$context['__locale']??'en-AT');$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}$html=$n['binding']==='content'?$value:($n['binding']==='featuredImage'?($value!==''?'<img src="'.Renderer::escape($value).'" alt="'.Renderer::escape($context['featuredAlt']??'').'">':''):Renderer::escape($value));$out.=$editing?'<div data-care-builder-node="'.$id.'">'.$html.'</div>':$html;continue;}
+            $tag=$n['tag'];$attrs=isset($n['source'])?$sources[$n['source']]['attrs']:[];$attrs=array_replace($attrs,$n['props']??[]);if(($attrs['id']??null)==='')unset($attrs['id']);
             $attrs['data-care-builder-id']=$id;if(($n['module']??'')==='richtext')$attrs['class']=trim(($attrs['class']??'').' care-rich-text');if(($n['module']??'')==='slider')$attrs['data-care-builder-slider']='';if(($n['module']??'')==='slide'&&$parentModule==='slider'){$attrs['data-care-builder-slide']='';$attrs['hidden']=!$editing&&$position>0;}if(($n['motion']??'none')!=='none')$attrs['data-care-builder-motion']=$n['motion'];if($tag==='section')$attrs['data-care-builder-section']='';if($editing)$attrs['data-care-builder-node']=$id;
             if(($attrs['target']??'')==='_blank')$attrs['rel']='noopener noreferrer';
             $selector='html body '.str_repeat(':is(#care-builder-specificity,[data-care-builder-id="'.$id.'"])',24);
@@ -149,6 +150,8 @@ final class PageBuilder
             foreach($n['style']['sizes']??[] as $v)if($v!==null)$overrides[]='font-size';if(isset($n['columns']))$overrides=[...$overrides,'display','grid-template-columns'];
             foreach($n['layout']??[] as $settings)foreach($settings as $key=>$v)if($v!==null&&$v!=='')$overrides[]=$layoutProps[$key];
             if(isset($n['image'])){foreach(['ratio'=>['aspect-ratio','height'],'fit'=>['object-fit'],'focusX'=>['object-position'],'focusY'=>['object-position'],'width'=>['width','max-width'],'filter'=>['filter'],'align'=>['display','margin-left','margin-right','justify-self']] as $setting=>$properties)if(isset($n['image'][$setting]))$overrides=[...$overrides,...$properties];}
+            foreach($n['advanced']['css']??[] as $value){preg_match_all('/(?:^|;)([-a-z]+):/',BuilderAdvanced::declarations($value),$advancedProperties);$overrides=[...$overrides,...$advancedProperties[1]];}
+            if(isset($n['advanced']['visibility']))$overrides[]='display';
             if(isset($attrs['style'])&&$overrides){$original=[];$keep=[];foreach(explode(';',$attrs['style']) as $declaration){$property=strtolower(trim(explode(':',$declaration,2)[0]));if(in_array($property,$overrides,true))$original[]=$declaration;else $keep[]=$declaration;}$attrs['style']=implode(';',$keep);if($original)$css.=$selector.'{'.implode(';',$original).'}';}
             if(isset($n['image'])){
                 $v=$n['image'];$rules='';
@@ -165,7 +168,7 @@ final class PageBuilder
             if(isset($n['columns']))$css.=$selector.'{display:grid!important;grid-template-columns:repeat('.$n['columns'].',minmax(0,1fr))!important;}@media(max-width:620px){'.$selector.'{grid-template-columns:1fr!important;}}';
             if(($n['module']??'')==='button'&&!isset($n['source']))$attrs['class']='pm-builder-button';
             if(($n['module']??'')==='section'&&!isset($n['source']))$attrs['class']='pm-builder-section';
-            $box=[];$typeStyle=$n['style']??[];
+            $box=[];$typeStyle=$n['style']??[];if(isset($n['advanced']['visibility']))foreach(['desktop','tablet','mobile'] as $d)unset($n['box'][$d]['hidden']);
             foreach(['desktop','tablet','mobile'] as $device){$box=array_replace($box,$n['box'][$device]??[]);$rules=self::declarations($box);
                 if($device==='desktop'){
                     foreach(['family'=>'font-family','weight'=>'font-weight','lineHeight'=>'line-height','spaceAfter'=>'margin-bottom','color'=>'color','align'=>'text-align'] as $key=>$prop){$v=$typeStyle[$key]??null;if($v===null||$v===''||$v===0||$v==='global'||$v==='inherit')continue;if($key==='family'){$rules.='font-family:"Inter",Arial,sans-serif!important;';continue;}$rules.=$prop.':'.$v.($key==='spaceAfter'?'px':'').'!important;';}
@@ -177,6 +180,13 @@ final class PageBuilder
             $layout=[];foreach(['desktop','tablet','mobile'] as $device){$layout=array_replace($layout,array_filter($n['layout'][$device]??[],static fn($v)=>$v!==null&&$v!==''));$rules='';foreach(['display','direction','align','justify','wrap'] as $key)if(isset($layout[$key]))$rules.=$layoutProps[$key].':'.$layout[$key].'!important;';
                 if(isset($layout['columns'])||isset($layout['proportions'])){$columns=$device==='mobile'&&!isset($n['layout']['mobile']['columns'])?1:($layout['columns']??$n['columns']??2);$value=$columns===2?match($layout['proportions']??'equal'){'wide-first'=>'2fr 1fr','wide-last'=>'1fr 2fr',default=>'repeat(2,minmax(0,1fr))'}:'repeat('.$columns.',minmax(0,1fr))';$rules.='grid-template-columns:'.$value.'!important;';}
                 if($rules!==''){$rule=$selector.'{'.$rules.'}';$css.=$device==='desktop'?$rule:'@media(max-width:'.($device==='tablet'?'1100':'620').'px){'.$rule.'}';}
+            }
+            if(isset($n['advanced'])){
+                $advanced=$n['advanced'];
+                $attrs['class']=trim(($attrs['class']??'').' '.($advanced['classes']??''));
+                foreach($advanced['attributes']??[] as $name=>$value)$attrs[$name]=$value;
+                foreach($advanced['css']??[] as $device=>$value){$rules=BuilderAdvanced::declarations($value);if($rules!==''){$rule=$selector.'{'.$rules.'}';$css.=$device==='desktop'?$rule:'@media(max-width:'.($device==='tablet'?'1100':'620').'px){'.$rule.'}';}}
+                foreach($advanced['visibility']??[] as $device=>$visible)if(!$visible){$rule=$selector.'{display:none!important;}';$css.='@media'.match($device){'desktop'=>'(min-width:1101px)','tablet'=>'(min-width:621px) and (max-width:1100px)',default=>'(max-width:620px)' }.'{'.$rule.'}';if($editing)$attrs['data-care-builder-hidden-'.$device]='';}
             }
             if(($n['module']??'')==='posts'){
                 $out.='<div'.SitePublisher::attributes($attrs).' class="file-blog-list">'.(isset($context['__site'])?self::postsList($n['query']??[],$context):'').'</div>';continue;
@@ -216,9 +226,9 @@ final class PageBuilder
         $in=($query['category']??'')!==''?array_merge([$query['category']],Categories::descendants($site,$query['category'])):null;
         foreach(Renderer::articles($site,$locale) as $post){
             if(isset($post['trashedAt'])||!($post['wasPublished']??false)||($in!==null&&!in_array($post['category']??'',$in,true)))continue;
-            foreach($query['where']??[] as $k=>$v)if((string)($post['fields'][$k]??'')!==$v)continue 2;
+            foreach($query['where']??[] as $k=>$v)if(is_array($post['fields'][$k]??null)?!in_array($v,$post['fields'][$k],true):(string)($post['fields'][$k]??'')!==$v)continue 2;
             if(++$i>$limit)break;
-            $meta='';foreach($query['show']??[] as $k){$def=Fields::find($site,$k);$v=(string)($post['fields'][$k]??'');if($def&&$v!=='')$meta.='<li><span>'.Renderer::escape($def['label']).'</span> '.Fields::html($def['type'],$v).'</li>';}
+            $meta='';foreach($query['show']??[] as $k){$def=Fields::find($site,$k);$v=$post['fields'][$k]??'';if($def&&$v!=='')$meta.='<li><span>'.Renderer::escape($def['label']).'</span> '.Fields::html($def['type'],$v,'',$def,$site,$locale).'</li>';}
             $img=($post['featuredImage']??'')!==''?'<img src="'.Renderer::escape($post['featuredImage']).'" alt="'.Renderer::escape($post['featuredAlt']??'').'" loading="lazy">':'';
             $list.='<article>'.$img.'<h2><a href="'.Renderer::escape($post['path']).'">'.Renderer::escape($post['title']).'</a></h2><p>'.Renderer::escape($post['description']).'</p>'.($meta!==''?'<ul class="care-post-fields">'.$meta.'</ul>':'').'</article>';
         }

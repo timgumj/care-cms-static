@@ -16,7 +16,7 @@ The ZIP includes [installation instructions](INSTALLATION.txt). See the [deploym
 
 ## About Care CMS
 
-Start with the [review guide](docs/REVIEW_GUIDE.md) for a short path through the architecture, code and regression tests. Care CMS combines a shared visual editor, account-level permissions, private file storage and published releases, with optional Events and Announcements plugins. VITA provides fictional German/English pages for testing; no client content is required.
+Start with the [review guide](docs/REVIEW_GUIDE.md) for a short path through the architecture, code and regression tests. Care CMS combines a shared visual editor, account-level permissions, private file storage and published releases, with optional Events, Announcements and multilingual website plugins. VITA provides fictional German/English pages for testing; no client content is required.
 
 ```mermaid
 flowchart LR
@@ -97,3 +97,14 @@ Page editing now supports a complete-page content view with inline text and medi
 ## Business plugins
 
 Use **Plugins** to turn on features and configure contact forms, bookings, newsletters, cookie consent, Google services, and AI or frontend connections. Events and Announcements can also be selected during installation. Deactivation preserves saved settings and data. [Plugin setup and architecture](docs/PLUGINS.md)
+
+## Editing, languages and AI
+
+- **Visual editing:** pages, posts and events open directly in their editor. Use the content library, nested page outline, rich text/source switch, responsive visibility and scoped styles. Personal editing-tool choices apply immediately; account permissions remain enforced.
+- **Content details:** define reusable typed fields, groups, repeatable items, media collections and linked content. Required fields are checked on publication. [Field guide](docs/CONTENT-DETAILS.md)
+- **Website languages:** enable the multilingual plugin, choose a default and optional second language, then create linked translations from the content list. VITA starts with German and English. Dashboard language is independent and supports English, German, Spanish, French, Arabic and Simplified Chinese. [Languages](docs/LANGUAGES.md)
+- **Menu:** create named menus, nest items by dragging, edit short navigation labels and assign menus by language, location or page. [Navigation](docs/NAVIGATION.md)
+- **Site layouts:** assign shared headers, content layouts and footers to pages, posts, events or groups. VITA includes homepage, blog and other-page layouts for each starter language. [Layouts](docs/SITE-LAYOUTS.md)
+- **AI editing and publishing:** Plugins → Connect AI creates a private editing key. Keys save drafts by default. Enable **Allow publishing** and **Save access** for a connection that should publish when instructed. Validation, version conflicts and publication rules still apply. [AI contract](docs/FRONTENDS.md)
+
+For the full editor and new-feature checks after building assets, run `npm run build:studio`, `npm run test:ai-connection` and `npm run test:extended`. Dashboard translation coverage is checked with `python tests/admin-language-coverage.py`. GitHub Actions also runs the existing editor regressions and the PHP 8.2–8.5 matrix. These tests use disposable installations and never publish the local preview or a client site.

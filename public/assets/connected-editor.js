@@ -45,7 +45,7 @@ function update(id,value){if(!schema[id]||!allowed.has(id)||values[id]===value)r
 
 const sliders=JSON.parse(find('[data-slider-schema]')?.textContent||'[]');
 const sliderPanel=find('[data-sliders-panel]'),sliderContent=find('[data-sliders-content]');
-const english=document.documentElement.lang!=='de',label=(en,de)=>english?en:de;
+const english=document.documentElement.lang!=='de',label=(en,de)=>globalThis.CareAdminI18n?.text(en,de)??(english?en:de);
 function plainText(html){const box=document.createElement('div');box.innerHTML=html||'';return box.textContent;}
 function refreshSliderValues(){
  if(!sliderContent)return;
@@ -189,7 +189,7 @@ find('[data-panel]').addEventListener('click',()=>{find('[data-settings]').hidde
 find('[data-panel="sections"]')?.addEventListener('click',()=>{const panel=find('[data-sections-panel]');panel.hidden=!panel.hidden;});
 const fullscreenContainer=form.closest('main'),fullscreenToggle=find('[data-fullscreen]'),returnWorkspace=find('[data-return-workspace]'),en=document.documentElement.lang.startsWith('en');
 let fullscreenOverflow='';
-function syncFullscreen(){const active=document.fullscreenElement===fullscreenContainer||fullscreenContainer.classList.contains('connected-fallback-fullscreen');returnWorkspace.hidden=!active;fullscreenToggle.textContent=active?(en?'Exit full screen':'Vollbild verlassen'):(en?'Fullscreen':'Vollbild');fullscreenToggle.setAttribute('aria-pressed',String(active));}
+function syncFullscreen(){const active=document.fullscreenElement===fullscreenContainer||fullscreenContainer.classList.contains('connected-fallback-fullscreen');returnWorkspace.hidden=!active;fullscreenToggle.textContent=active?(globalThis.CareAdminI18n?.text('Exit full screen','Vollbild verlassen')??(en?'Exit full screen':'Vollbild verlassen')):(globalThis.CareAdminI18n?.text('Full screen','Vollbild')??(en?'Fullscreen':'Vollbild'));fullscreenToggle.setAttribute('aria-pressed',String(active));}
 async function leaveFullscreen(){if(document.fullscreenElement===fullscreenContainer)await document.exitFullscreen();if(fullscreenContainer.classList.contains('connected-fallback-fullscreen')){fullscreenContainer.classList.remove('connected-fallback-fullscreen');document.body.style.overflow=fullscreenOverflow;}syncFullscreen();}
 fullscreenToggle.addEventListener('click',async()=>{if(document.fullscreenElement===fullscreenContainer||fullscreenContainer.classList.contains('connected-fallback-fullscreen')){await leaveFullscreen();return;}try{await fullscreenContainer.requestFullscreen();}catch{fullscreenOverflow=document.body.style.overflow;document.body.style.overflow='hidden';fullscreenContainer.classList.add('connected-fallback-fullscreen');}syncFullscreen();});
 returnWorkspace.addEventListener('click',leaveFullscreen);document.addEventListener('fullscreenchange',syncFullscreen);window.addEventListener('keydown',event=>{if(event.key==='Escape'&&fullscreenContainer.classList.contains('connected-fallback-fullscreen'))leaveFullscreen();});syncFullscreen();

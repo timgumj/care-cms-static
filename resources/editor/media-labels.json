@@ -1,0 +1,234 @@
+[
+  {
+    "en": "Images",
+    "de": "Bilder"
+  },
+  {
+    "en": "Spreadsheets",
+    "de": "Tabellen"
+  },
+  {
+    "en": "Add files",
+    "de": "Dateien hinzufügen"
+  },
+  {
+    "en": "Choose files",
+    "de": "Dateien auswählen"
+  },
+  {
+    "en": "Up to 10 files per upload. Images up to 25 MB retain up to 3,840 px. PDF, MP4, WebM, CSV, XLSX and ODS files up to 25 MB are stored privately. Your server may have lower limits.",
+    "de": "Bis zu 10 Dateien pro Upload. Bilder bis 25 MB behalten bis zu 3.840 px. PDF, MP4, WebM, CSV, XLSX und ODS bis 25 MB werden privat gespeichert. Der Server kann niedrigere Limits vorgeben."
+  },
+  {
+    "en": "Upload files",
+    "de": "Dateien hochladen"
+  },
+  {
+    "en": "Cancel",
+    "de": "Abbrechen"
+  },
+  {
+    "en": "Filter media",
+    "de": "Medien filtern"
+  },
+  {
+    "en": "View",
+    "de": "Ansicht"
+  },
+  {
+    "en": "List view",
+    "de": "Listenansicht"
+  },
+  {
+    "en": "List view",
+    "de": "Listenansicht"
+  },
+  {
+    "en": "Grid view",
+    "de": "Rasteransicht"
+  },
+  {
+    "en": "Grid view",
+    "de": "Rasteransicht"
+  },
+  {
+    "en": "File type",
+    "de": "Dateityp"
+  },
+  {
+    "en": "All file types",
+    "de": "Alle Dateitypen"
+  },
+  {
+    "en": "File date",
+    "de": "Dateidatum"
+  },
+  {
+    "en": "All dates",
+    "de": "Alle Daten"
+  },
+  {
+    "en": "More filters",
+    "de": "Weitere Filter"
+  },
+  {
+    "en": "File size",
+    "de": "Dateigröße"
+  },
+  {
+    "en": "Any file size",
+    "de": "Alle Dateigrößen"
+  },
+  {
+    "en": "Image dimensions",
+    "de": "Bildabmessungen"
+  },
+  {
+    "en": "Any dimensions",
+    "de": "Alle Bildabmessungen"
+  },
+  {
+    "en": "Bulk select",
+    "de": "Mehrfachauswahl"
+  },
+  {
+    "en": "Manage audio",
+    "de": "Audiodateien verwalten"
+  },
+  {
+    "en": "Manage image replacements",
+    "de": "Bildersetzungen verwalten"
+  },
+  {
+    "en": "Search media",
+    "de": "Medien suchen"
+  },
+  {
+    "en": "Search media",
+    "de": "Medien suchen"
+  },
+  {
+    "en": "Select visible",
+    "de": "Sichtbare auswählen"
+  },
+  {
+    "en": "Download ZIP",
+    "de": "ZIP herunterladen"
+  },
+  {
+    "en": "Optimize as WebP",
+    "de": "Als WebP optimieren"
+  },
+  {
+    "en": "Show more files",
+    "de": "Mehr Dateien anzeigen"
+  },
+  {
+    "en": "Attachment details",
+    "de": "Dateidetails"
+  },
+  {
+    "en": "Previous file",
+    "de": "Vorherige Datei"
+  },
+  {
+    "en": "Next file",
+    "de": "Nächste Datei"
+  },
+  {
+    "en": "Close",
+    "de": "Schließen"
+  },
+  {
+    "en": "Alt text",
+    "de": "Alternativtext"
+  },
+  {
+    "en": "Title",
+    "de": "Titel"
+  },
+  {
+    "en": "Caption",
+    "de": "Bildunterschrift"
+  },
+  {
+    "en": "Description",
+    "de": "Beschreibung"
+  },
+  {
+    "en": "Use this image",
+    "de": "Dieses Bild verwenden"
+  },
+  {
+    "en": "Save details",
+    "de": "Details speichern"
+  },
+  {
+    "en": "Download file",
+    "de": "Datei herunterladen"
+  },
+  {
+    "en": "Delete",
+    "de": "Löschen"
+  },
+  {
+    "en": "Starter images cannot be deleted.",
+    "de": "Starterbilder können nicht gelöscht werden."
+  },
+  {
+    "en": "File URL",
+    "de": "Datei-URL"
+  },
+  {
+    "en": "Copy URL",
+    "de": "URL kopieren"
+  },
+  {
+    "en": "Create a WebP copy",
+    "de": "WebP-Kopie erstellen"
+  },
+  {
+    "en": "The original stays unchanged.",
+    "de": "Das Original bleibt unverändert."
+  },
+  {
+    "en": "Width (px)",
+    "de": "Breite (px)"
+  },
+  {
+    "en": "Aspect ratio",
+    "de": "Seitenverhältnis"
+  },
+  {
+    "en": "Focal position",
+    "de": "Bildposition"
+  },
+  {
+    "en": "Quality",
+    "de": "Qualität"
+  },
+  {
+    "en": "Create WebP copy",
+    "de": "WebP-Kopie erstellen"
+  },
+  {
+    "en": "Back to list",
+    "de": "Zurück zur Liste"
+  },
+  {
+    "en": "Quick edit",
+    "de": "Schnellbearbeitung"
+  },
+  {
+    "en": "Title",
+    "de": "Titel"
+  },
+  {
+    "en": "Description",
+    "de": "Beschreibung"
+  },
+  {
+    "en": "Save changes",
+    "de": "Änderungen speichern"
+  }
+]

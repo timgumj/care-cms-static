@@ -17,6 +17,7 @@ final class Plugins
             $catalog[$id] = $class::manifest() + ['group'=>'website','path'=>'/manage/'.$id.'/'];
         }
         $integrations = [
+            'multilingual'=>['website','Multilingual website','Mehrsprachige Website','Choose a default and optional second website language. Translate pages, posts and media.','Standard- und optionale zweite Website-Sprache wählen. Seiten, Beiträge und Medien übersetzen.'],
             'forms'=>['website','Contact forms','Kontaktformulare','Collect messages and send email notifications.','Nachrichten empfangen und E-Mail-Benachrichtigungen senden.'],
             'booking'=>['website','Online booking','Online-Termine','Let visitors book through Google Calendar, CLICKDOC or another provider.','Termine über Google Kalender, CLICKDOC oder einen anderen Anbieter buchen lassen.'],
             'newsletter'=>['website','Newsletter signup','Newsletter-Anmeldung','Connect a Kit signup form and its confirmation pages.','Ein Kit-Anmeldeformular und seine Bestätigungsseiten verbinden.'],
@@ -39,6 +40,7 @@ final class Plugins
         // Existing installations keep their configuration until a plugin is explicitly toggled.
         return match ($id) {
             'announcements'=>true,
+            'multilingual'=>count(Languages::configured($site))>1,
             'events'=>(bool)array_filter($site['pages']??[],self::isEvent(...)),
             'forms','connect'=>true,
             'booking'=>($site['bookingVisible']??true) && !empty($site['bookingUrl']),
@@ -54,6 +56,7 @@ final class Plugins
     public static function isEvent(array $page): bool { return str_starts_with($page['category']??'','event-'); }
     public static function visible(array $site, array $page): bool
     {
+        if(empty($page['blankStarter'])&&!Languages::enabled($site,$page['locale']))return false;
         $owner=$page['carePlugin']??(self::isEvent($page)?'events':'');return $owner===''||self::enabled($site,$owner);
     }
     /** Used by new installs and activation changes; never deletes content on deactivation. */

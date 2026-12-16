@@ -4,7 +4,7 @@
 
   const get = selector => root.querySelector(selector);
   const en = root.dataset.uiLocale.startsWith('en');
-  const label = (english, german) => en ? english : german;
+  const label = (english, german) => globalThis.CareAdminI18n?.text(english,german) ?? (en ? english : german);
   const failed = label('The operation failed. Please try again.', 'Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.');
   const grid = get('[data-media-grid]');
   const more = get('[data-media-more]');
@@ -45,6 +45,8 @@
   const pixelSize = file => file.width && file.height ? file.width + ' × ' + file.height + ' px' : '';
   const downloadUrl = (file, options = {}) => root.dataset.downloadUrl + '?' + new URLSearchParams({src:file.src, ...options});
   const imageUrl = file => file.src.split('/').map(encodeURIComponent).join('/');
+  const localeControl=get('[data-content-locale]'),detailLocale=get('[data-detail-locale]');
+  let contentLocale=localeControl?.value||form.elements.locale?.value||'en-AT';
   const fields = () => JSON.stringify(Object.fromEntries(new FormData(form)));
   const tokenHeaders = {'X-CSRF-Token':root.dataset.token, Accept:'application/json'};
 
@@ -85,7 +87,7 @@
       checkbox.disabled = busy || (!checkbox.checked && selected.size >= 50);
       checkbox.closest('tr').classList.toggle('is-selected', checkbox.checked);
     }
-    get('[data-selection-count]').textContent = label(selected.size + ' selected', selected.size + ' ausgewählt');
+    get('[data-selection-count]').textContent = selected.size+' '+label('selected','ausgewählt');
     get('[data-select-visible]').disabled = busy || !shown.length;
     const selectedFiles = files.filter(file => selected.has(file.src));
     for (const button of root.querySelectorAll('[data-operation]')) {
@@ -119,10 +121,10 @@
     grid.classList.toggle('media-selecting', bulk);
     for (const button of root.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed', String(button.dataset.view === mode));
     grid.replaceChildren();
-    const count=get('[data-media-count]');if(count)count.textContent=label(shown.length+' items',shown.length+' Dateien')+(shown.length>limit?label(' · Showing '+limit,' · '+limit+' angezeigt'):'');
+    const count=get('[data-media-count]');if(count)count.textContent=shown.length+' '+label('items','Dateien')+(shown.length>limit?' · '+label('Showing','Angezeigt')+' '+limit:'');
     let target=grid;
     if(mode==='list'){
-      const table=document.createElement('table');table.className='media-file-table';table.setAttribute('aria-label',label('Media files','Mediendateien'));
+      const table=document.createElement('table');table.className='media-file-table care-data-table';table.setAttribute('aria-label',label('Media files','Mediendateien'));
       const thead=document.createElement('thead'),row=document.createElement('tr');
       const selectionHeading=document.createElement('th');selectionHeading.scope='col';selectionHeading.className='media-checkbox-cell';selectionHeading.setAttribute('aria-label',label('Selection','Auswahl'));row.append(selectionHeading);
       for(const text of [label('File','Datei'),label('Type','Typ'),label('Size','Größe'),label('Dimensions','Abmessungen'),label('Date','Datum')]){const th=document.createElement('th');th.scope='col';th.textContent=text;row.append(th);}
@@ -173,7 +175,7 @@
         checkbox.addEventListener('change',()=>{if(checkbox.checked&&selected.size<50)selected.add(file.src);else selected.delete(file.src);refreshBulk();});
         selectionCell.append(checkbox);card.append(selectionCell);
         const cell=document.createElement('td'),entry=document.createElement('div'),actions=document.createElement('nav');
-        entry.className='media-list-entry';actions.className='media-file-actions';actions.setAttribute('aria-label',label('File actions: ','Dateiaktionen: ')+title(file));
+        entry.className='media-list-entry';actions.className='media-file-actions care-row-actions';actions.setAttribute('aria-label',label('File actions: ','Dateiaktionen: ')+title(file));
         const detailButton=document.createElement('button');detailButton.type='button';detailButton.textContent=label('View details','Details ansehen');detailButton.addEventListener('click',()=>openDetails(file));actions.append(detailButton);
         if(file.type==='image'){
           const url=new URL(imageUrl(file),location.origin).href;
@@ -200,10 +202,10 @@
 
   const uploadInput=root.querySelector('input[type=file][multiple]');
   const uploadStatus=get('[data-upload-status]');
-  if(uploadInput)uploadInput.addEventListener('change',()=>{const count=uploadInput.files.length;uploadStatus.textContent=count?label(count+(count===1?' file selected.':' files selected.'),count+(count===1?' Datei ausgewählt.':' Dateien ausgewählt.')):'';});
+  if(uploadInput)uploadInput.addEventListener('change',()=>{const count=uploadInput.files.length;uploadStatus.textContent=count?count+' '+label(count===1?'file selected.':'files selected.',count===1?'Datei ausgewählt.':'Dateien ausgewählt.'):'';});
 
   async function load() {
-    const response = await fetch(root.dataset.listUrl, {headers:{Accept:'application/json'}});
+    const response = await fetch(root.dataset.listUrl+'?locale='+encodeURIComponent(contentLocale), {headers:{Accept:'application/json'}});
     if (!response.ok) throw new Error(failed);
     files = (await response.json()).data;
     const current = date.value;
@@ -253,6 +255,7 @@
       item.append(dt, dd);
       info.append(item);
     }
+    form.elements.locale.value=contentLocale;if(detailLocale)detailLocale.value=contentLocale;
     for (const name of ['alt_text', 'title', 'caption', 'description']) form.elements[name].value = file.metadata?.[name] || '';
     savedFields = fields();
     for (const element of root.querySelectorAll('[data-image-field], [data-public-url], [data-media-optimize]')) element.hidden = file.type !== 'image';
@@ -273,8 +276,8 @@
     get('[data-detail-step="1"]').disabled = index < 0 || index >= shown.length - 1;
   }
 
-  function canLeaveDetails() {
-    return !busy && (savedFields === fields() || window.confirm(label('Discard unsaved file details?', 'Ungespeicherte Dateidetails verwerfen?')));
+  async function canLeaveDetails() {
+    return !busy && (savedFields === fields() || await globalThis.CareConfirm(label('Discard unsaved file details?', 'Ungespeicherte Dateidetails verwerfen?')));
   }
 
   function setBusy(value) {
@@ -313,8 +316,8 @@
 
   async function bulkAction(operation, sources) {
     if (busy) return;
-    if (operation === 'delete' && !window.confirm(label('Permanently delete the selected files?', 'Ausgewählte Dateien endgültig löschen?'))) return;
-    if (operation === 'optimize' && !window.confirm(label('Create WebP versions and update the published website? WebP, SVG and GIF files are skipped.', 'WebP-Versionen erstellen und die veröffentlichte Website aktualisieren? WebP-, SVG- und GIF-Dateien werden übersprungen.'))) return;
+    if (operation === 'delete' && !await globalThis.CareConfirm(label('Permanently delete the selected files?', 'Ausgewählte Dateien endgültig löschen?'))) return;
+    if (operation === 'optimize' && !await globalThis.CareConfirm(label('Create WebP versions and update the published website? WebP, SVG and GIF files are skipped.', 'WebP-Versionen erstellen und die veröffentlichte Website aktualisieren? WebP-, SVG- und GIF-Dateien werden übersprungen.'))) return;
     setBusy(true);
     const feedback = details.open ? detailStatus : status;
     feedback.textContent = label('Working…', 'Wird verarbeitet …');
@@ -331,8 +334,8 @@
       const skipped=results.filter(result=>result.skipped).length;
       const updated = results.length - errors.length - skipped;
       const success = operation === 'optimize'
-        ? label(updated + ' images optimized and website references updated.', updated + ' Bilder optimiert und Website-Verweise aktualisiert.') + (skipped?label(' '+skipped+' WebP, SVG or animated files kept unchanged.',' '+skipped+' WebP-, SVG- oder animierte Dateien unverändert belassen.'):'')
-        : label(updated + ' files deleted.', updated + ' Dateien gelöscht.');
+        ? updated+' '+label('images optimized and website references updated.','Bilder optimiert und Website-Verweise aktualisiert.') + (skipped?' '+skipped+' '+label('WebP, SVG or animated files kept unchanged.','WebP-, SVG- oder animierte Dateien unverändert belassen.'):'')
+        : updated+' '+label('files deleted.','Dateien gelöscht.');
       const message = errors.length ? [success, ...new Set(errors.map(result => result.error))].join(' ') : success;
       (details.open ? detailStatus : status).textContent = operation === 'download' ? label('ZIP download started.', 'ZIP-Download gestartet.') : message;
     } catch (error) { feedback.textContent = error.message || failed; }
@@ -369,24 +372,31 @@
     button.addEventListener('click', () => bulkAction(button.dataset.operation, [...selected]));
   }
   get('[data-detail-delete]')?.addEventListener('click', () => bulkAction('delete', [active.src]));
-  get('[data-media-select]')?.addEventListener('click',()=>{
-    if(active?.type==='image'&&canLeaveDetails()&&window.parent!==window)window.parent.postMessage({type:'care:media-select',source:active.src},location.origin);
+  get('[data-media-select]')?.addEventListener('click',async()=>{
+    if(active?.type==='image'&&await canLeaveDetails()&&window.parent!==window)window.parent.postMessage({type:'care:media-select',source:active.src},location.origin);
   });
   for (const button of root.querySelectorAll('[data-detail-step]')) {
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
       const current = shown.findIndex(file => file.src === active?.src);
       const next = current < 0 ? null : shown[current + Number(button.dataset.detailStep)];
-      if (next && canLeaveDetails()) openDetails(next);
+      if (next && await canLeaveDetails()) openDetails(next);
     });
   }
-  details.addEventListener('cancel', event => { if (!canLeaveDetails()) event.preventDefault(); });
-  get('[data-media-details-close]').addEventListener('click', () => { if (canLeaveDetails()) details.close(); });
+  details.addEventListener('cancel', async event => { event.preventDefault();if(await canLeaveDetails())details.close(); });
+  get('[data-media-details-close]').addEventListener('click', async () => { if (await canLeaveDetails()) details.close(); });
   details.addEventListener('close', () => {
     preview.replaceChildren();
     if (needsRefresh) render();
     needsRefresh = false;
     [...grid.querySelectorAll('[data-source]')].find(button => button.dataset.source === active?.src)?.focus({preventScroll:true});
   });
+  async function changeContentLocale(control){
+    const next=control.value;if(!await canLeaveDetails()){control.value=contentLocale;return;}
+    const src=active?.src;contentLocale=next;localeControl.value=next;detailLocale.value=next;
+    try{await load();if(details.open&&src){const file=files.find(f=>f.src===src);if(file)openDetails(file);}}catch{status.textContent=failed;}
+  }
+  localeControl?.addEventListener('change',()=>changeContentLocale(localeControl));
+  detailLocale?.addEventListener('change',()=>changeContentLocale(detailLocale));
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const body = fields();

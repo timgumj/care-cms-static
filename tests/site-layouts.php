@@ -20,8 +20,9 @@ try{
  $settings=$json($request('/api/ai/v1/site/'));expect($settings['defaultHomepage']['id']==='home','AI receives the existing built-in homepage identity');
  $before=file_get_contents($store->root.'/workspace.json');$release=$store->current();
  expect($request('/api/ai/v1/site/',['version'=>$settings['version'],'fields'=>['languages'=>['de-AT'],'name'=>'Rohrwerk Test'],'publish'=>true])[0]===403&&file_get_contents($store->root.'/workspace.json')===$before&&$store->current()===$release,'AI cannot change site settings');
+ $store->configureLanguages(['de-AT'],[],$settings['version']);
  $reading=['homepage'=>'theme','home_de'=>'','home_en'=>'','posts_per_page'=>9,'website_languages'=>'de','discourage_indexing'=>'1'];
- $values=CareFile\SiteOptions::readInput('reading',$reading,$store->published(),[]);$store->updateSiteSettings($values,$settings['version']);
+ $values=CareFile\SiteOptions::readInput('reading',$reading,$store->published(),[]);$store->updateSiteSettings($values,$store->workspace()['configVersion']);
  $html=file_get_contents($store->staticFile('/',$store->current()));
  expect(str_contains($html,'<html lang="de">')&&!str_contains($html,'class="care-language"'),'German-only configuration uses the existing root and hides automatic language links');
  expect(!str_contains($html,'Family practice')&&!str_contains($html,'care-shortcuts'),'blank websites do not inherit practice labels or shortcut widgets');
@@ -55,10 +56,21 @@ try{
  $values=CareFile\SiteOptions::readInput('reading',$reading,$store->published(),[]);$store->updateSiteSettings($values,$site['configVersion']);
  expect(str_contains(file_get_contents($store->staticFile('/',$store->current())),'Our services'),'Reading can switch a German-only site to another published page');
  rejects(fn()=>CareFile\SiteOptions::readInput('reading',$reading+['home_en'=>'home'],array_replace($store->published(),['pages'=>[]]),[]),'Reading does not select unpublished or missing homepages');
- $reading['website_languages']='de,en';$reading['home_en']='';
+ $store->configureLanguages(['de-AT','en-AT'],[],$store->workspace()['configVersion']);
+ $reading['home_en']='';
  rejects(fn()=>CareFile\SiteOptions::readInput('reading',$reading,$store->published(),[]),'bilingual mode requests a real homepage for both languages');
- $settings=$json($request('/api/ai/v1/site/'));$reading['website_languages']='en';$reading['homepage']='theme';
+ $en=$store->createTranslation('home','en-AT','owner');$store->setPublication($en,true);
+ $store->configureLanguages(['en-AT'],['en'=>$en],$store->workspace()['configVersion']);
+ $settings=$json($request('/api/ai/v1/site/'));$reading['homepage']='theme';
  $values=CareFile\SiteOptions::readInput('reading',$reading,$store->published(),[]);$store->updateSiteSettings($values,$settings['version']);
  $html=file_get_contents($store->staticFile('/',$store->current()));expect(str_contains($html,'<html lang="en">')&&!str_contains($html,'class="care-language"'),'English-only sites also keep the root address without a language switcher');
+ $layoutState=$json($request('/api/ai/v1/site-layouts/'));$releaseBefore=$store->current();$pageVersions=$store->workspace()['pages'];
+ $created=$json($request('/api/ai/v1/site-layouts/',['version'=>$layoutState['version'],'operation'=>'create','name'=>'AI service layout']));$setId=array_key_last($created['sets']);
+ $rules=$json($request('/api/ai/v1/site-layouts/',['version'=>$created['version'],'operation'=>'settings','id'=>$setId,'include'=>['kind:page'],'exclude'=>['home']]));
+ $area=$json($request('/api/ai/v1/site-layouts/'.$setId.'/en-AT/body/'));
+ $draftBody=$json($request('/api/ai/v1/site-layouts/'.$setId.'/en-AT/body/',['version'=>$area['version'],'document'=>$area['document'],'publish'=>false]));
+ expect($store->current()===$releaseBefore&&$store->workspace()['pages']===$pageVersions,'AI prepares assigned layout drafts without publishing or changing page drafts');
+ expect($request('/api/ai/v1/site-layouts/',['version'=>$rules['version'],'operation'=>'publish'])[0]===403,'AI cannot apply layout assignments');
+ expect($request('/api/ai/v1/site-layouts/'.$setId.'/en-AT/body/',['version'=>$draftBody['layout']['version'],'document'=>$area['document'],'publish'=>true])[0]===403,'AI cannot publish assigned layout areas');
  echo "Site language and global layout checks passed.\n";
 }finally{proc_terminate($process);proc_close($process);}

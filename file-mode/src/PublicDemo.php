@@ -18,7 +18,7 @@ final class PublicDemo
             if(!str_starts_with($path,'/manage/'))return false;
             return !preg_match('~^/manage/(?:$|(?:pages|articles|events|events/new|new|trash|layouts|builder-library|workspace|library)/$|media/files/$|(?:avatar|edit|quick-edit|content-view)/[a-zA-Z0-9-]+/$|builder/[a-zA-Z0-9-]+/(?:state/|preview/|save/)?$)~D',$path);
         }
-        return !preg_match('~^/manage/(?:builder/[a-zA-Z0-9-]+/(?:preview|save)/|builder-library/|new/|events/new/|quick-edit/[a-zA-Z0-9-]+/|publication/[a-zA-Z0-9-]+/|content/[a-zA-Z0-9-]+/(?:trash|restore)/|bulk/|workspace/|logout/)$~D',$path);
+        return !preg_match('~^/manage/(?:builder/[a-zA-Z0-9-]+/(?:preview|save)/|builder-library/|articles/compose/|new/|events/new/|quick-edit/[a-zA-Z0-9-]+/|publication/[a-zA-Z0-9-]+/|content/[a-zA-Z0-9-]+/(?:trash|restore)/|bulk/|workspace/|logout/)$~D',$path);
     }
     public static function page(string $title,string $body,int $status=200): never
     {

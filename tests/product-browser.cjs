@@ -35,10 +35,9 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   assert.equal(await page.locator('.gjs-toolbar-item__care-edit').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(226, 247, 85)','existing VITA content uses the same edit tools');
   await page.goto(origin+'/manage/settings/sessions/');await page.locator('[name=idle_minutes]').fill('45');await page.locator('[name=password]').fill(password);await page.locator('main form button[type=submit]').click();await page.waitForURL('**/sessions/?status=saved');
   assert.equal(JSON.parse(fs.readFileSync(path.join(data,'session-settings.json'))).idle_minutes,45);
-  await page.goto(origin+'/manage/new/?kind=page');await page.locator('[name=title]').fill('Pattern browser example');await page.locator('[name=slug]').fill('pattern-browser-example');await page.locator('[name=locale]').selectOption('en-AT');
-  await page.locator('button.submit').click();await page.waitForURL(/\/manage\/edit\/[a-f0-9]+\//);
+  await page.goto(origin+'/manage/new/?kind=page');await page.getByRole('button',{name:'Page settings',exact:true}).click();await page.locator('[name="Entry[title]"]').fill('Pattern browser example');await page.locator('.pm-page-settings').getByRole('button',{name:'Close',exact:true}).click();
   await page.locator('.gjs-frame').waitFor({state:'attached'});const canvas=page.frameLocator('.gjs-frame');await canvas.locator('main').waitFor();
-  const pattern=page.locator('.gjs-block').filter({hasText:'Hero with image'});await pattern.waitFor();
+  const pattern=page.locator('.gjs-block').filter({hasText:/Hero (?:with image|mit Bild)/});await pattern.waitFor();
   await pattern.scrollIntoViewIfNeeded();
   // Real pointer movement across the iframe, not programmatic model insertion.
   const box=await pattern.boundingBox(),target=await canvas.locator('main').boundingBox();
@@ -93,11 +92,11 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   await page.screenshot({path:path.join(work,'page-editor.png'),fullPage:true});
   const saving=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/manage/edit/'));
   await page.getByRole('button',{name:'Publish page',exact:true}).click();assert.equal((await (await saving).json()).status,'published');
-  await page.goto(origin+'/en/pattern-browser-example/');assert.equal(await page.locator('.care-module-hero').count(),1,'dragged pattern publishes');
+  await page.goto(origin+'/pattern-browser-example/');assert.equal(await page.locator('.care-module-hero').count(),1,'dragged pattern publishes');
   assert.equal(await page.locator('.care-module-hero h1').textContent(),'Edited using the pencil','pencil changes publish');
   await page.goto(origin+'/manage/library/');await page.locator('.media-tile[data-source="'+uploadedImage.src+'"]').click();
   const deleted=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/manage/media/bulk/'));
-  page.once('dialog',dialog=>dialog.accept());await page.locator('[data-detail-delete]').click();
+  await page.locator('[data-detail-delete]').click();await page.locator('dialog.care-confirm [data-confirm-accept]').click();
   assert.ok((await (await deleted).json()).results.every(r=>r.ok));await page.locator('.media-tile[data-source="'+uploadedImage.src+'"]').waitFor({state:'detached'});
   await page.locator('.media-tile[data-source="/assets/starters/team.webp"]').click();
   assert.equal(await page.locator('[data-detail-delete]').isDisabled(),true);assert.equal(await page.locator('[data-media-protected]').isVisible(),true);

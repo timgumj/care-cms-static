@@ -65,10 +65,10 @@ final class Seo
         $webpage=['@type'=>!empty($settings['profilePage'])?'ProfilePage':'WebPage','@id'=>$canonical.'#webpage','url'=>$canonical,'name'=>$title,'description'=>$description,'inLanguage'=>$locale,'isPartOf'=>['@id'=>$origin.'/#website']];
         if($image!=='')$webpage['primaryImageOfPage']=['@type'=>'ImageObject','url'=>$image];
         if(!empty($settings['profilePage'])&&$person!=='')$webpage['mainEntity']=['@id'=>$origin.'/#person'];
-        $publishedPaths=array_column($site['pages'],'path');$en=str_starts_with($locale,'en');$home=$en&&in_array('/en/',$publishedPaths,true)?'/en/':'/';
+        $publishedPaths=array_column($site['pages'],'path');$en=str_starts_with($locale,'en');$home=Languages::prefix($site,$locale);
         if($page['path']!==$home){
             $crumbs=[['@type'=>'ListItem','position'=>1,'name'=>$en?'Home':'Startseite','item'=>$origin.$home]];
-            $archive=Renderer::archivePath($locale);
+            $archive=Renderer::archivePath($locale,$site);
             if($article&&in_array($archive,$publishedPaths,true))$crumbs[]=['@type'=>'ListItem','position'=>2,'name'=>'Blog','item'=>$origin.$archive];
             elseif(str_starts_with($page['path'],'/angebote/')&&$page['path']!=='/angebote/'&&in_array('/angebote/',$publishedPaths,true))$crumbs[]=['@type'=>'ListItem','position'=>2,'name'=>'Angebote','item'=>$origin.'/angebote/'];
             $crumbs[]=['@type'=>'ListItem','position'=>count($crumbs)+1,'name'=>self::plain($fields[$template['titleField']??'']??$page['title']),'item'=>$canonical];

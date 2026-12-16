@@ -7,7 +7,7 @@ $toggle=static function(string $name,bool $checked,string $label)use($t):void{?>
 $row=static function(string $label,string $hint,callable $control):void{?><div class="care-option-row"><div class="care-option-label"><?=View::escape($label)?><?php if($hint):?><p><?=View::escape($hint)?></p><?php endif?></div><div class="care-option-control"><?php $control();?></div></div><?php };
 ?>
 <main class="file-workspace-content care-options-screen"><section class="cms-settings">
-<div class="care-options-heading"><div><h1>Care Options</h1><p><?=$t('Website-wide settings, in one place.','Website-weite Einstellungen an einem Ort.')?></p></div><button type="submit" form="care-options-form" class="care-options-save"><?=$t('Publish Care Options','Care Options veröffentlichen')?></button></div>
+<div class="care-options-heading care-screen-heading"><div><h1><?=$t('Care Options','Care Optionen')?></h1><p><?=$t('Website-wide settings, in one place.','Website-weite Einstellungen an einem Ort.')?></p></div><button type="submit" form="care-options-form" class="care-options-save"><?=$t('Publish Care Options','Care Options veröffentlichen')?></button></div>
 <?php if($status==='saved'):?><p class="notice" role="status"><?=$t('Care Options published.','Care Options veröffentlicht.')?></p><?php endif?>
 <?php if($error!==''):?><p class="notice" role="alert"><?=View::escape($error)?></p><?php endif?>
 <form method="post" id="care-options-form" class="care-options-form" data-care-option-tabs><input type="hidden" name="_token" value="<?=View::escape($token)?>"><input type="hidden" name="version" value="<?=(int)$site['configVersion']?>"><input type="hidden" name="codeControls" value="1">

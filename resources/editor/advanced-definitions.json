@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "nodeKey": "advanced",
+  "designPermission": "design",
+  "devices": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "breakpoints": {
+    "tablet": 1100,
+    "mobile": 620
+  },
+  "fields": {
+    "classes": "Additional class names; original theme classes are retained.",
+    "attributes": "aria-label, aria-labelledby, aria-describedby, role or data-* (except reserved data-care-*, data-builder-* and data-rich-*).",
+    "css": "Object with desktop/tablet/mobile declaration strings. Applies only to this element. Smaller devices inherit larger device CSS. Selectors, at-rules and URLs are unsupported.",
+    "visibility": "Object with all three boolean keys desktop/tablet/mobile. true means visible on that device; devices are independent."
+  },
+  "roles": [
+    "region",
+    "group",
+    "note",
+    "presentation",
+    "none"
+  ],
+  "cssProperties": [
+    "color",
+    "background-color",
+    "font-size",
+    "font-weight",
+    "font-style",
+    "line-height",
+    "letter-spacing",
+    "text-align",
+    "text-transform",
+    "text-decoration",
+    "text-wrap",
+    "white-space",
+    "word-break",
+    "overflow-wrap",
+    "opacity",
+    "width",
+    "min-width",
+    "max-width",
+    "height",
+    "min-height",
+    "max-height",
+    "margin",
+    "margin-top",
+    "margin-right",
+    "margin-bottom",
+    "margin-left",
+    "margin-inline",
+    "margin-block",
+    "padding",
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "padding-inline",
+    "padding-block",
+    "gap",
+    "row-gap",
+    "column-gap",
+    "border",
+    "border-width",
+    "border-style",
+    "border-color",
+    "border-radius",
+    "box-shadow",
+    "display",
+    "grid-template-columns",
+    "align-items",
+    "align-self",
+    "justify-content",
+    "justify-self",
+    "flex-direction",
+    "flex-wrap",
+    "flex-grow",
+    "flex-shrink",
+    "flex-basis",
+    "object-fit",
+    "object-position",
+    "aspect-ratio"
+  ],
+  "messages": [
+    {
+      "en": "Unsupported advanced module setting.",
+      "de": "Nicht unterstützte erweiterte Moduleinstellung."
+    },
+    {
+      "en": "Use plain CSS class names.",
+      "de": "Einfache CSS-Klassennamen verwenden."
+    },
+    {
+      "en": "Use up to twelve module attributes.",
+      "de": "Höchstens zwölf Modulattribute verwenden."
+    },
+    {
+      "en": "Use accessibility labels or a data attribute.",
+      "de": "Barrierefreie Beschriftungen oder ein Datenattribut verwenden."
+    },
+    {
+      "en": "Invalid module attribute value.",
+      "de": "Ungültiger Wert für das Modulattribut."
+    },
+    {
+      "en": "Choose a supported accessibility role.",
+      "de": "Eine unterstützte Rolle für Barrierefreiheit wählen."
+    },
+    {
+      "en": "Unknown CSS device.",
+      "de": "Unbekanntes CSS-Gerät."
+    },
+    {
+      "en": "Set visibility separately for desktop, tablet and mobile.",
+      "de": "Sichtbarkeit für Desktop, Tablet und Mobilgeräte getrennt festlegen."
+    },
+    {
+      "en": "Enter CSS declarations for this module, without selectors or external URLs.",
+      "de": "CSS-Deklarationen für dieses Modul ohne Selektoren oder externe URLs eingeben."
+    },
+    {
+      "en": "Close the CSS comment.",
+      "de": "CSS-Kommentar schließen."
+    },
+    {
+      "en": "Use a supported CSS property and a plain value.",
+      "de": "Eine unterstützte CSS-Eigenschaft und einen einfachen Wert verwenden."
+    },
+    {
+      "en": "CSS functions must use local values, without external URLs.",
+      "de": "CSS-Funktionen müssen lokale Werte ohne externe URLs verwenden."
+    },
+    {
+      "en": "Close the parentheses in the CSS value.",
+      "de": "Die Klammern im CSS-Wert schließen."
+    }
+  ]
+}

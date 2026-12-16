@@ -23,3 +23,6 @@ body { margin:0; }
 .file-announcement { position: relative !important; margin: 12px auto; max-width: min(90%, 44rem); }
 .file-account-menu { margin: 0; }
 .file-account-menu button { border: 0; padding: 10px 14px; color: #fff; background: transparent; cursor: pointer; font: inherit; }
+
+/* Structured content keeps the website typography and palette. */
+.care-detail-items{display:grid;gap:18px;min-width:0}.care-details{display:grid;gap:12px;margin:0;padding:16px;border:1px solid var(--cp-rule,#ddd)}.care-details .care-detail{min-width:0}.care-details dt{font-weight:600;margin-bottom:4px}.care-details dd{margin:0;overflow-wrap:anywhere}.care-detail-list{padding-inline-start:20px}.care-detail-list--gallery{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px}.care-detail-image{margin:0}.care-detail-image img{display:block;width:100%;height:auto;max-width:100%;object-fit:cover}.care-detail-image figcaption{font-size:.875em;margin-top:8px}.care-data-table-wrap{overflow:auto;max-width:100%}.care-data-table-wrap table{border-collapse:collapse;width:100%}.care-data-table-wrap td{border:1px solid var(--cp-rule,#ddd);padding:10px;text-align:start}

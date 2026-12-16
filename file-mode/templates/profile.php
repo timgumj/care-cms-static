@@ -21,7 +21,7 @@ require __DIR__.'/head.php';require __DIR__.'/chrome.php';
       <?php if ($own): ?>
         <form method="post" class="care-admin-fields care-admin-separated">
           <input type="hidden" name="_token" value="<?= View::escape($token) ?>">
-          <label><?= $t('Dashboard language','Sprache der Verwaltung') ?><select name="language"><option value="de"<?= $preferred==='de'?' selected':'' ?>>Deutsch</option><option value="en"<?= $preferred==='en'?' selected':'' ?>>English</option></select></label>
+          <label><?= $t('Dashboard language','Sprache der Verwaltung') ?><select name="language"><option value=""><?= $t('Use site default','Website-Standard verwenden') ?></option><?php foreach (\App\Service\AdminTranslations::LANGUAGES as $locale=>$name): ?><option value="<?= $locale ?>"<?= $preferred===$locale?' selected':'' ?>><?= View::escape($name) ?></option><?php endforeach ?></select></label>
           <div class="care-admin-actions"><button class="cms-outline-button" type="submit" name="action" value="locale"><?= $t('Save language','Sprache speichern') ?></button></div>
         </form>
       <?php endif ?>

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const assets=['admin-theme','admin-auth','admin-settings','cms-toolbar','cms-workspace','care-settings','media-library','menu-editor','users','file-editor-tools','page-editor','connected-editor','layout-library'];
+const assets=['admin-theme','admin-auth','admin-settings','cms-toolbar','cms-workspace','care-ui','care-settings','media-library','menu-editor','users','file-editor-tools','page-editor','connected-editor','layout-library'];
 const files=assets.map(name=>'public/assets/'+name+'.css').concat(['file-mode/public/file-admin.css','file-mode/public/file-site-icon.css']);
 for(const name of fs.readdirSync(path.join(root,'examples/svelte-frontend/studio')))if(/\.(css|svelte)$/.test(name))files.push('examples/svelte-frontend/studio/'+name);
 const errors=[];

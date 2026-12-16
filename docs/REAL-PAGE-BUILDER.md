@@ -95,3 +95,31 @@ Save is now a split button. Save draft, Publish, Save page as layout and the lay
 The built editor is also the default when starting PHP normally with its compiled assets present. Explicit `CARE_PAGE_BUILDER=0` retains the legacy fallback for compatibility testing. No client content or accounts are migrated on page load.
 
 `tests/editor-interface-browser.cjs` exercises the compact workspace, hover-only menu, actual native module dragging, rich text, saved draft review, save options, confirmation, fullscreen return and image settings. `tests/all-pages-builder-browser.cjs` repeats contextual editing and dashboard exit across every existing VITA page/article plus an added page.
+
+
+## Focused text and advanced editing
+
+The page/post visual inspector follows the selected module, shows a short content preview and keeps its Content, Design and Advanced controls together. Hover tools use one outline and one compact toolbar labelled with the module type. The original theme, locked integrations and content permissions remain the source of truth.
+
+The shared text editor offers **Visual** and **Text** modes in page modules and article writing. Text mode edits formatting HTML, not complete page layouts: paragraphs, headings, lists, emphasis, links and existing library images in article bodies. It rejects scripts, event handlers, layout/style attributes and unsafe links. Invalid source stays visible with an error and blocks saving. Merely switching modes preserves the document. Rich paragraphs retain explicit line breaks.
+
+**Advanced** provides a small declarative contract rather than a general code builder:
+
+- **Device visibility:** independent Desktop (>1100px), Tablet (621–1100px) and Mobile (≤620px) switches. Hidden content remains selectable in Layers. Existing inherited box visibility remains supported; setting the new switches explicitly replaces that inherited behaviour.
+- **Identity & attributes:** existing element ID/title, additional CSS classes that preserve theme classes, and a limited set of accessibility/data attributes. Reserved builder attributes and executable attributes are rejected.
+- **Custom CSS:** validated declarations scoped to the current element, with Desktop/Tablet/Mobile overrides. Smaller devices inherit larger-device declarations. No selectors, at-rules, imports, external URLs, arbitrary HTML or JavaScript. Supported properties and limits are in `resources/editor/advanced-definitions.json`.
+
+The same `advanced` node object is exposed to AI through `catalog.advanced` and validated for previews, drafts, publishing and saved patterns. Example:
+
+```json
+{
+  "advanced": {
+    "classes": "practice-introduction",
+    "attributes": {"aria-label": "About the practice", "data-topic": "practice"},
+    "css": {"desktop": "max-width: 760px;", "mobile": "padding: 16px;"},
+    "visibility": {"desktop": true, "tablet": true, "mobile": false}
+  }
+}
+```
+
+Advanced changes require design access and obey Workspace restrictions. Article content authors retain their shared design restrictions. AI editing defaults to drafts. Publishing is available only when an administrator enables Allow publishing for that connection key. These controls do not introduce a new global theme-builder workflow.

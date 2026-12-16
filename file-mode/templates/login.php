@@ -7,7 +7,7 @@ require __DIR__.'/head.php';
 <header class="auth-topbar">
   <a class="brand" href="/"><?= studioIcon('workspace') ?><strong>Care Studio</strong><span>/ <?= $t('Administration','Verwaltung') ?></span></a>
   <nav aria-label="<?= $t('Interface language','Sprache der Oberfläche') ?>" class="admin-language-switch">
-    <?php foreach (['de'=>'Deutsch','en'=>'English'] as $locale=>$label): ?>
+    <?php foreach (\App\Service\AdminTranslations::LANGUAGES as $locale=>$label): ?>
     <a href="?_locale=<?= $locale ?>" lang="<?= $locale ?>"<?= $language===$locale?' aria-current="true"':'' ?>><?= $label ?></a>
     <?php endforeach ?>
   </nav>

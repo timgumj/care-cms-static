@@ -1,0 +1,252 @@
+English	Español	Français	العربية	简体中文
+Bulk edit	Edición en lote	Modification groupée	تحرير جماعي	批量编辑
+Unpublish	Retirar publicación	Dépublier	إلغاء النشر	取消发布
+Move to Trash	Mover a la papelera	Mettre à la corbeille	نقل إلى سلة المهملات	移至回收站
+List pagination	Paginación de lista	Pagination de liste	ترقيم صفحات القائمة	列表分页
+item	elemento	élément	عنصر	项
+items	elementos	éléments	عناصر	项
+First page	Primera página	Première page	الصفحة الأولى	第一页
+Previous page	Página anterior	Page précédente	الصفحة السابقة	上一页
+of	de	sur	من	共
+Next page	Página siguiente	Page suivante	الصفحة التالية	下一页
+Last page	Última página	Dernière page	الصفحة الأخيرة	最后一页
+Rows per page	Filas por página	Lignes par page	الصفوف لكل صفحة	每页行数
+Filters	Filtros	Filtres	عوامل التصفية	筛选条件
+Content language	Idioma del contenido	Langue du contenu	لغة المحتوى	内容语言
+Add Article	Añadir artículo	Ajouter un article	إضافة مقال	添加文章
+Add Page	Añadir página	Ajouter une page	إضافة صفحة	添加页面
+Changes saved.	Cambios guardados.	Modifications enregistrées.	تم حفظ التغييرات.	更改已保存。
+items updated.	elementos actualizados.	éléments mis à jour.	عناصر تم تحديثها.	项已更新。
+Choose an action and select at least one item.	Elige una acción y selecciona al menos un elemento.	Choisissez une action et sélectionnez au moins un élément.	اختر إجراءً وحدد عنصرًا واحدًا على الأقل.	请选择操作并至少选中一项。
+Move the selected items to Trash? You can restore them later.	¿Mover los elementos a la papelera? Podrás restaurarlos después.	Mettre les éléments sélectionnés à la corbeille ? Vous pourrez les restaurer.	هل تريد نقل العناصر المحددة إلى سلة المهملات؟ يمكنك استعادتها لاحقًا.	将所选项移至回收站？之后可以恢复。
+URL path	Ruta URL	Chemin de l’URL	مسار الرابط	网址路径
+Updated	Actualizado	Mis à jour	تم التحديث	已更新
+Select	Seleccionar	Sélectionner	تحديد	选择
+Content actions	Acciones de contenido	Actions sur le contenu	إجراءات المحتوى	内容操作
+Quick edit	Edición rápida	Modification rapide	تحرير سريع	快速编辑
+View	Ver	Voir	عرض	查看
+Clear site cache	Vaciar caché del sitio	Vider le cache du site	مسح ذاكرة الموقع المؤقتة	清除网站缓存
+Move this item to Trash? You can restore it later.	¿Mover este elemento a la papelera? Podrás restaurarlo después.	Mettre cet élément à la corbeille ? Vous pourrez le restaurer.	هل تريد نقل هذا العنصر إلى سلة المهملات؟ يمكنك استعادته لاحقًا.	将此项移至回收站？之后可以恢复。
+English	Inglés	Anglais	الإنجليزية	英语
+German	Alemán	Allemand	الألمانية	德语
+No matching content.	No hay contenido coincidente.	Aucun contenu correspondant.	لا يوجد محتوى مطابق.	没有匹配的内容。
+URL slug	Slug de URL	Identifiant de l’URL	الاسم اللطيف للرابط	网址别名
+The URL is generated from your title. You can edit it if needed.	La URL se genera a partir del título. Puedes modificarla.	L’URL est générée à partir du titre. Vous pouvez la modifier.	يُنشأ الرابط من العنوان. يمكنك تعديله عند الحاجة.	网址根据标题生成，可按需修改。
+Page template	Plantilla de página	Modèle de page	قالب الصفحة	页面模板
+Your draft starts with this approved layout. Change its text and images in the editor.	El borrador usa este diseño aprobado. Cambia sus textos e imágenes en el editor.	Votre brouillon utilise cette mise en page approuvée. Modifiez ses textes et images dans l’éditeur.	تبدأ المسودة بهذا التخطيط المعتمد. عدّل النصوص والصور في المحرر.	草稿将使用此已批准布局。请在编辑器中修改文字和图片。
+Choose a starting layout	Elegir diseño inicial	Choisir une mise en page de départ	اختيار تخطيط البداية	选择起始布局
+Start empty or choose a saved page. Each layout creates an independent draft.	Empieza en blanco o elige una página guardada. Cada diseño crea un borrador independiente.	Commencez à vide ou choisissez une page enregistrée. Chaque mise en page crée un brouillon indépendant.	ابدأ بصفحة فارغة أو اختر صفحة محفوظة. يُنشئ كل تخطيط مسودة مستقلة.	从空白开始或选择已保存的页面。每个布局都会创建独立草稿。
+Open layout library	Abrir biblioteca de diseños	Ouvrir la bibliothèque de mises en page	فتح مكتبة التخطيطات	打开布局库
+Reusable layout	Diseño reutilizable	Mise en page réutilisable	تخطيط قابل لإعادة الاستخدام	可复用布局
+Start empty / use the standard blog design	Empezar en blanco / usar diseño estándar del blog	Commencer à vide / utiliser le design standard du blog	البدء فارغًا / استخدام تصميم المدونة الافتراضي	空白开始／使用标准博客设计
+Empty page / standard article	Página vacía / artículo estándar	Page vide / article standard	صفحة فارغة / مقال قياسي	空白页面／标准文章
+Type	Tipo	Type	النوع	类型
+Create draft	Crear borrador	Créer un brouillon	إنشاء مسودة	创建草稿
+Unpublished changes	Cambios sin publicar	Modifications non publiées	تغييرات غير منشورة	未发布的更改
+Save as draft	Guardar como borrador	Enregistrer comme brouillon	حفظ كمسودة	保存为草稿
+No content yet.	Todavía no hay contenido.	Aucun contenu pour le moment.	لا يوجد محتوى بعد.	暂无内容。
+Set your website’s identity, default language and regional formats.	Define la identidad, el idioma predeterminado y los formatos regionales del sitio.	Définissez l’identité, la langue par défaut et les formats régionaux du site.	حدّد هوية موقعك ولغته الافتراضية والتنسيقات الإقليمية.	设置网站标识、默认语言和区域格式。
+Organise your articles with categories and custom fields.	Organiza los artículos con categorías y campos personalizados.	Organisez vos articles avec des catégories et des champs personnalisés.	نظّم المقالات باستخدام التصنيفات والحقول المخصصة.	使用分类和自定义字段组织文章。
+Choose what visitors see on your homepage and how articles are listed.	Elige qué ven los visitantes en el inicio y cómo se muestran los artículos.	Choisissez le contenu de l’accueil et la présentation des articles.	اختر ما يراه الزوار في الصفحة الرئيسية وكيف تُعرض المقالات.	选择访客在首页看到的内容以及文章的显示方式。
+Group articles by topic and organise them into subcategories.	Agrupa los artículos por tema y organízalos en subcategorías.	Regroupez les articles par sujet et organisez-les en sous-catégories.	اجمع المقالات حسب الموضوع ونظّمها في تصنيفات فرعية.	按主题分组文章并整理到子分类中。
+Add structured information to articles in selected categories.	Añade información estructurada a los artículos de las categorías seleccionadas.	Ajoutez des informations structurées aux articles des catégories sélectionnées.	أضف معلومات منظمة إلى المقالات في التصنيفات المحددة.	向所选分类中的文章添加结构化信息。
+Ask your administrator for access to categories or custom fields.	Pide al administrador acceso a categorías o campos personalizados.	Demandez à votre administrateur l’accès aux catégories ou aux champs personnalisés.	اطلب من المسؤول الوصول إلى التصنيفات أو الحقول المخصصة.	请联系管理员获取分类或自定义字段的访问权限。
+24-hour · 13:00	24 horas · 13:00	24 heures · 13:00	24 ساعة · 13:00	24 小时制 · 13:00
+12-hour · 1 pm	12 horas · 1 p. m.	12 heures · 1 pm	12 ساعة · 1 مساءً	12 小时制 · 下午 1 点
+Ask search engines to skip this website	Pedir a los buscadores que no indexen el sitio	Demander aux moteurs de ne pas indexer ce site	مطالبة محركات البحث بعدم فهرسة الموقع	请求搜索引擎不收录此网站
+Settings sections	Secciones de ajustes	Sections des réglages	أقسام الإعدادات	设置分区
+Profile photo	Foto de perfil	Photo de profil	صورة الملف الشخصي	个人头像
+Choose a photo	Elegir una foto	Choisir une photo	اختيار صورة	选择照片
+Save photo	Guardar foto	Enregistrer la photo	حفظ الصورة	保存照片
+Remove photo	Quitar foto	Retirer la photo	إزالة الصورة	移除照片
+Visual studio · Test	Estudio visual · Prueba	Studio visuel · Test	الاستوديو المرئي · تجربة	可视化工作室 · 测试
+Not yet available in the file-based pilot	Aún no disponible en la versión piloto basada en archivos	Pas encore disponible dans le pilote basé sur des fichiers	غير متاح بعد في الإصدار التجريبي القائم على الملفات	文件模式试用版尚未提供此功能
+Open full visual builder	Abrir editor visual completo	Ouvrir l’éditeur visuel complet	فتح المحرر المرئي الكامل	打开完整可视化编辑器
+Edit text and images on the full page	Editar textos e imágenes en la página completa	Modifier textes et images sur la page entière	تحرير النصوص والصور في الصفحة الكاملة	在完整页面中编辑文字和图片
+Published to the static website.	Publicado en el sitio estático.	Publié sur le site statique.	تم النشر على الموقع الثابت.	已发布到静态网站。
+Draft saved. The public site has not changed.	Borrador guardado. El sitio público no ha cambiado.	Brouillon enregistré. Le site public n’a pas changé.	تم حفظ المسودة. لم يتغير الموقع العام.	草稿已保存。公开网站未发生更改。
+Post fields	Campos de entrada	Champs d’article	حقول المقال	文章字段
+Preview page	Vista previa de página	Aperçu de la page	معاينة الصفحة	页面预览
+Designer: import a module draft (JSON)	Diseñador: importar borrador de módulo (JSON)	Designer : importer un brouillon de module (JSON)	المصمم: استيراد مسودة وحدة (JSON)	设计者：导入模块草稿（JSON）
+Validate draft	Validar borrador	Valider le brouillon	التحقق من المسودة	验证草稿
+Append validated draft	Añadir borrador validado	Ajouter le brouillon validé	إلحاق المسودة المعتمدة	追加已验证草稿
+Edit category	Editar categoría	Modifier la catégorie	تحرير التصنيف	编辑分类
+Inherit (parent or site default)	Heredar del padre o del sitio	Hériter du parent ou du site	توريث من الأصل أو إعداد الموقع	继承父级或网站默认值
+The name is how it appears on your site.	El nombre aparece así en el sitio.	Ce nom sera affiché sur votre site.	الاسم كما سيظهر على موقعك.	此名称会显示在网站上。
+The slug is the URL-friendly version of the name: lowercase letters, numbers and hyphens.	El slug es el nombre adaptado a la URL: minúsculas, números y guiones.	L’identifiant est la version du nom pour l’URL : minuscules, chiffres et tirets.	الاسم اللطيف هو صيغة الاسم المناسبة للرابط: أحرف صغيرة وأرقام وشرطات.	别名是名称的网址形式：小写字母、数字和连字符。
+Parent category	Categoría superior	Catégorie parente	التصنيف الأصل	父分类
+Nest categories up to three levels: parent, sub and sub of sub.	Anida categorías en tres niveles: principal, subcategoría y sub-subcategoría.	Imbriquez les catégories sur trois niveaux : parent, enfant et petit-enfant.	رتّب التصنيفات في ثلاثة مستويات: أصل وفرعي وفرعي ثانٍ.	分类最多支持三级：父分类、子分类和下级子分类。
+Blog design	Diseño del blog	Design du blog	تصميم المدونة	博客设计
+Shared blog template for articles in this category. Sub categories inherit it.	Plantilla compartida para artículos de esta categoría. Las subcategorías la heredan.	Modèle partagé des articles de cette catégorie. Les sous-catégories en héritent.	قالب مدونة مشترك لمقالات هذا التصنيف، وترثه التصنيفات الفرعية.	此分类中的文章共用此博客模板，子分类会继承该模板。
+Update	Actualizar	Mettre à jour	تحديث	更新
+Back to categories	Volver a categorías	Retour aux catégories	العودة إلى التصنيفات	返回分类
+Delete this category? Its articles move to the default category.	¿Eliminar esta categoría? Sus artículos pasarán a la categoría predeterminada.	Supprimer cette catégorie ? Ses articles iront dans la catégorie par défaut.	هل تريد حذف هذا التصنيف؟ ستنتقل مقالاته إلى التصنيف الافتراضي.	删除此分类？其中的文章将移至默认分类。
+Search categories	Buscar categorías	Rechercher des catégories	بحث في التصنيفات	搜索分类
+Category added.	Categoría añadida.	Catégorie ajoutée.	تمت إضافة التصنيف.	分类已添加。
+Category updated.	Categoría actualizada.	Catégorie mise à jour.	تم تحديث التصنيف.	分类已更新。
+categories deleted.	categorías eliminadas.	catégories supprimées.	تصنيفات تم حذفها.	个分类已删除。
+Choose an action and select at least one category.	Elige una acción y selecciona al menos una categoría.	Choisissez une action et au moins une catégorie.	اختر إجراءً وحدد تصنيفًا واحدًا على الأقل.	请选择操作并至少选中一个分类。
+Add category	Añadir categoría	Ajouter une catégorie	إضافة تصنيف	添加分类
+Used in the web address. Filled in from the name if left empty.	Se usa en la dirección web. Si lo dejas vacío, se genera del nombre.	Utilisé dans l’adresse web. Généré à partir du nom si vide.	يُستخدم في عنوان الويب. يُشتق من الاسم إذا تُرك فارغًا.	用于网址。留空时会根据名称生成。
+Up to three levels: parent, sub and sub of sub.	Hasta tres niveles: principal, subcategoría y sub-subcategoría.	Trois niveaux maximum : parent, enfant et petit-enfant.	ثلاثة مستويات كحد أقصى: أصل وفرعي وفرعي ثانٍ.	最多三级：父分类、子分类和下级子分类。
+Published shared blog template for this category.	Plantilla compartida publicada para esta categoría.	Modèle de blog partagé publié pour cette catégorie.	قالب مدونة مشترك منشور لهذا التصنيف.	此分类已发布的共享博客模板。
+Delete the selected categories? Their articles move to the default category.	¿Eliminar estas categorías? Sus artículos pasarán a la categoría predeterminada.	Supprimer ces catégories ? Leurs articles iront dans la catégorie par défaut.	هل تريد حذف التصنيفات المحددة؟ ستنتقل مقالاتها إلى التصنيف الافتراضي.	删除所选分类？其中的文章将移至默认分类。
+Count	Cantidad	Nombre	العدد	数量
+Category actions	Acciones de categoría	Actions de catégorie	إجراءات التصنيف	分类操作
+No categories found.	No se encontraron categorías.	Aucune catégorie trouvée.	لم يتم العثور على تصنيفات.	未找到分类。
+Deleting a category does not delete its articles. They move to the default category, and sub categories move up one level. The default category cannot be deleted.	Eliminar una categoría no elimina sus artículos. Pasan a la predeterminada y las subcategorías suben un nivel. La categoría predeterminada no se puede eliminar.	Supprimer une catégorie ne supprime pas ses articles. Ils passent dans la catégorie par défaut et les sous-catégories remontent d’un niveau. La catégorie par défaut ne peut pas être supprimée.	حذف التصنيف لا يحذف مقالاته. تنتقل إلى التصنيف الافتراضي، وترتفع التصنيفات الفرعية مستوى واحدًا. لا يمكن حذف التصنيف الافتراضي.	删除分类不会删除文章。文章会移至默认分类，子分类会上移一级。默认分类不能删除。
+Long text	Texto largo	Texte long	نص طويل	长文本
+Number	Número	Nombre	رقم	数字
+Image address	Dirección de imagen	Adresse de l’image	عنوان الصورة	图片地址
+Yes / no	Sí / no	Oui / non	نعم / لا	是／否
+Choice list	Lista de opciones	Liste de choix	قائمة خيارات	选项列表
+Edit field	Editar campo	Modifier le champ	تحرير الحقل	编辑字段
+Add field	Añadir campo	Ajouter un champ	إضافة حقل	添加字段
+Label	Etiqueta	Libellé	التسمية	标签
+Key	Clave	Clé	المفتاح	键名
+Used by your website and the API, for example rent or city. It cannot be changed later.	Lo usan el sitio y la API, por ejemplo rent o city. No se puede cambiar después.	Utilisée par le site et l’API, par exemple rent ou city. Non modifiable ensuite.	يستخدمه الموقع وواجهة API، مثل rent أو city. لا يمكن تغييره لاحقًا.	供网站和 API 使用，例如 rent 或 city。创建后不可更改。
+Choices (for choice lists, one per line)	Opciones (una por línea)	Choix (un par ligne)	الخيارات (خيار لكل سطر)	选项（每行一个）
+Short help text	Texto de ayuda breve	Court texte d’aide	نص مساعدة قصير	简短帮助文字
+Show for categories	Mostrar en categorías	Afficher pour les catégories	إظهار لهذه التصنيفات	在以下分类中显示
+Leave all unticked to show the field for every article. Sub categories inherit their parent. Reassign or remove this field before deleting its last category.	Deja todo sin marcar para mostrar el campo en todos los artículos. Las subcategorías heredan del padre. Reasigna o elimina el campo antes de borrar su última categoría.	Ne cochez rien pour afficher le champ sur tous les articles. Les sous-catégories héritent du parent. Réaffectez ou retirez le champ avant de supprimer sa dernière catégorie.	اترك الكل دون تحديد لعرض الحقل في جميع المقالات. ترث التصنيفات الفرعية إعداد الأصل. أعد تعيين الحقل أو أزله قبل حذف آخر تصنيف مرتبط به.	全部不选时会在所有文章中显示此字段。子分类继承父分类。删除其最后一个分类前，请重新分配或移除此字段。
+Required	Obligatorio	Obligatoire	مطلوب	必填
+Update field	Actualizar campo	Mettre à jour le champ	تحديث الحقل	更新字段
+Delete this field? Saved values stay hidden in the articles.	¿Eliminar este campo? Los valores guardados quedarán ocultos en los artículos.	Supprimer ce champ ? Les valeurs enregistrées resteront masquées dans les articles.	هل تريد حذف هذا الحقل؟ ستبقى القيم المحفوظة مخفية في المقالات.	删除此字段？已保存的值将保留在文章中但不再显示。
+No custom fields yet. Add one to store extra details on your articles.	Aún no hay campos personalizados. Añade uno para guardar detalles adicionales.	Aucun champ personnalisé. Ajoutez-en un pour enregistrer des détails supplémentaires.	لا توجد حقول مخصصة بعد. أضف حقلًا لحفظ تفاصيل إضافية للمقالات.	暂无自定义字段。添加字段以存储文章的额外信息。
+Menu location	Ubicación del menú	Emplacement du menu	موضع القائمة	菜单位置
+Choose pages, articles or custom links. Drag to reorder or use the arrow buttons.	Elige páginas, artículos o enlaces. Arrastra para ordenar o usa las flechas.	Choisissez des pages, articles ou liens. Glissez pour réordonner ou utilisez les flèches.	اختر صفحات أو مقالات أو روابط مخصصة. اسحب لترتيبها أو استخدم أزرار الأسهم.	选择页面、文章或自定义链接。拖动或使用箭头按钮调整顺序。
+Menu language	Idioma del menú	Langue du menu	لغة القائمة	菜单语言
+Save menu	Guardar menú	Enregistrer le menu	حفظ القائمة	保存菜单
+Menu published.	Menú publicado.	Menu publié.	تم نشر القائمة.	菜单已发布。
+Add menu item	Añadir elemento de menú	Ajouter un élément de menu	إضافة عنصر للقائمة	添加菜单项
+Menu item	Elemento de menú	Élément de menu	عنصر القائمة	菜单项
+Drag to reorder	Arrastrar para ordenar	Glisser pour réordonner	اسحب لتغيير الترتيب	拖动以排序
+Move up	Subir	Monter	نقل لأعلى	上移
+Move down	Bajar	Descendre	نقل لأسفل	下移
+Remove from menu	Quitar del menú	Retirer du menu	إزالة من القائمة	从菜单移除
+Navigation label	Etiqueta de navegación	Libellé de navigation	تسمية التنقل	导航标签
+Link type	Tipo de enlace	Type de lien	نوع الرابط	链接类型
+Page or article	Página o artículo	Page ou article	صفحة أو مقال	页面或文章
+Custom link	Enlace personalizado	Lien personnalisé	رابط مخصص	自定义链接
+Choose content	Elegir contenido	Choisir du contenu	اختيار المحتوى	选择内容
+Unavailable	No disponible	Indisponible	غير متاح	不可用
+Custom URL	URL personalizada	URL personnalisée	رابط مخصص	自定义网址
+Open in a new tab	Abrir en una pestaña nueva	Ouvrir dans un nouvel onglet	فتح في علامة تبويب جديدة	在新标签页中打开
+Display as a button	Mostrar como botón	Afficher comme bouton	عرض كزر	显示为按钮
+Image links & replacements	Enlaces y sustituciones de imágenes	Liens et remplacements d’images	روابط الصور واستبدالها	图片链接与替换
+Back to media library	Volver a la biblioteca de medios	Retour à la médiathèque	العودة إلى مكتبة الوسائط	返回媒体库
+Replace images across your website or manage old image links.	Sustituye imágenes en todo el sitio o gestiona enlaces antiguos.	Remplacez les images du site ou gérez les anciens liens.	استبدل الصور في الموقع أو أدر روابط الصور القديمة.	替换整个网站的图片或管理旧图片链接。
+Saved. Published pages and old image links have been updated.	Guardado. Se actualizaron las páginas publicadas y los enlaces antiguos.	Enregistré. Pages publiées et anciens liens mis à jour.	تم الحفظ. تم تحديث الصفحات المنشورة وروابط الصور القديمة.	已保存。已发布页面和旧图片链接已更新。
+Replace an image everywhere	Sustituir una imagen en todo el sitio	Remplacer une image partout	استبدال صورة في كل الموقع	全站替换图片
+Upload the new image to the library first. This updates published pages, drafts, social previews and old links. The original remains available for saved releases.	Sube primero la nueva imagen. Se actualizarán páginas, borradores, vistas sociales y enlaces antiguos. La original se conserva para las versiones guardadas.	Téléversez d’abord la nouvelle image. Pages, brouillons, aperçus sociaux et anciens liens seront mis à jour. L’original reste disponible pour les versions sauvegardées.	ارفع الصورة الجديدة إلى المكتبة أولًا. ستُحدّث الصفحات والمسودات ومعاينات المشاركة والروابط القديمة. تبقى الصورة الأصلية للإصدارات المحفوظة.	请先将新图片上传到媒体库。此操作会更新已发布页面、草稿、社交预览和旧链接。原图仍可用于已保存的版本。
+Current image	Imagen actual	Image actuelle	الصورة الحالية	当前图片
+New image from library	Nueva imagen de la biblioteca	Nouvelle image de la médiathèque	صورة جديدة من المكتبة	媒体库中的新图片
+Replace everywhere	Sustituir en todo el sitio	Remplacer partout	استبدال في كل الموقع	全站替换
+Replace this image everywhere	Sustituir esta imagen en todo el sitio	Remplacer cette image partout	استبدال هذه الصورة في كل الموقع	全站替换此图片
+Old WordPress image addresses	Direcciones antiguas de imágenes de WordPress	Anciennes adresses d’images WordPress	عناوين صور WordPress القديمة	旧 WordPress 图片地址
+Redirect an old address to a library image, or retire it with status 410.	Redirige una dirección antigua a una imagen, o retírala con estado 410.	Redirigez une ancienne adresse vers une image ou retirez-la avec le statut 410.	أعد توجيه عنوان قديم إلى صورة من المكتبة، أو أوقفه بالحالة 410.	将旧地址重定向至媒体库图片，或以 410 状态停用。
+Old image URL or path	URL o ruta de la imagen antigua	Ancienne URL ou chemin de l’image	رابط الصورة القديم أو مسارها	旧图片网址或路径
+Replacement from the library	Sustitución desde la biblioteca	Remplacement depuis la médiathèque	البديل من المكتبة	媒体库中的替换图片
+Save redirect	Guardar redirección	Enregistrer la redirection	حفظ إعادة التوجيه	保存重定向
+Retire old address (410)	Retirar dirección antigua (410)	Retirer l’ancienne adresse (410)	إيقاف العنوان القديم (410)	停用旧地址（410）
+Existing redirects	Redirecciones existentes	Redirections existantes	عمليات إعادة التوجيه الحالية	现有重定向
+Old address	Dirección antigua	Ancienne adresse	العنوان القديم	旧地址
+Current destination	Destino actual	Destination actuelle	الوجهة الحالية	当前目标
+Choose the image visitors see in their browser tabs.	Elige la imagen que aparece en las pestañas del navegador.	Choisissez l’image affichée dans les onglets du navigateur.	اختر الصورة التي يراها الزوار في علامات تبويب المتصفح.	选择访客在浏览器标签页中看到的图标。
+Website icon published on all pages.	Icono publicado en todas las páginas.	Icône publiée sur toutes les pages.	تم نشر أيقونة الموقع على جميع الصفحات.	网站图标已发布到所有页面。
+Upload and crop	Subir y recortar	Téléverser et recadrer	رفع واقتصاص	上传与裁剪
+Choose a square image of at least 512 × 512 pixels for a clear icon at small sizes.	Elige una imagen cuadrada de al menos 512 × 512 píxeles.	Choisissez une image carrée d’au moins 512 × 512 pixels pour une icône nette.	اختر صورة مربعة لا تقل عن 512 × 512 بكسل لتظهر الأيقونة بوضوح.	请选择至少 512 × 512 像素的正方形图片，以确保小尺寸下清晰。
+Current icon	Icono actual	Icône actuelle	الأيقونة الحالية	当前图标
+Current website icon	Icono actual del sitio	Icône actuelle du site	أيقونة الموقع الحالية	当前网站图标
+Upload image · PNG, JPG or WebP (up to 25 MB)	Subir imagen · PNG, JPG o WebP (hasta 25 MB)	Téléverser une image · PNG, JPG ou WebP (25 Mo maximum)	رفع صورة · PNG أو JPG أو WebP (حتى 25 ميغابايت)	上传图片 · PNG、JPG 或 WebP（最大 25 MB）
+Square crop preview	Vista previa del recorte cuadrado	Aperçu du recadrage carré	معاينة الاقتصاص المربع	正方形裁剪预览
+Zoom	Zoom	Zoom	التكبير	缩放
+Horizontal position	Posición horizontal	Position horizontale	الموضع الأفقي	水平位置
+Vertical position	Posición vertical	Position verticale	الموضع الرأسي	垂直位置
+Reset crop	Restablecer recorte	Réinitialiser le recadrage	إعادة تعيين الاقتصاص	重置裁剪
+Browser-tab preview	Vista previa de pestaña	Aperçu d’onglet	معاينة علامة التبويب	浏览器标签页预览
+Automatically creates 16, 32, 48, 96 and 512 px browser icons, an ICO file and a 180 px Apple touch icon.	Crea iconos de 16, 32, 48, 96 y 512 px, un archivo ICO y un icono Apple de 180 px.	Crée des icônes de 16, 32, 48, 96 et 512 px, un fichier ICO et une icône Apple de 180 px.	يُنشئ أيقونات بأحجام 16 و32 و48 و96 و512 بكسل، وملف ICO وأيقونة Apple بحجم 180 بكسل.	自动生成 16、32、48、96 和 512 像素浏览器图标、ICO 文件和 180 像素 Apple 触屏图标。
+Save and publish icon	Guardar y publicar icono	Enregistrer et publier l’icône	حفظ الأيقونة ونشرها	保存并发布图标
+Remove icon	Quitar icono	Retirer l’icône	إزالة الأيقونة	移除图标
+Enable JavaScript to crop and upload the icon.	Activa JavaScript para recortar y subir el icono.	Activez JavaScript pour recadrer et téléverser l’icône.	فعّل JavaScript لاقتصاص الأيقونة ورفعها.	请启用 JavaScript 以裁剪和上传图标。
+Edit account	Editar cuenta	Modifier le compte	تحرير الحساب	编辑账户
+Manage who can sign in to Care Studio.	Gestiona quién puede iniciar sesión en Care Studio.	Gérez les personnes autorisées à accéder à Care Studio.	أدر من يمكنه تسجيل الدخول إلى Care Studio.	管理可登录 Care Studio 的人员。
+Invite user	Invitar usuario	Inviter un utilisateur	دعوة مستخدم	邀请用户
+Manage this account’s access	Gestionar acceso de esta cuenta	Gérer l’accès de ce compte	إدارة صلاحيات هذا الحساب	管理此账户的访问权限
+Account saved.	Cuenta guardada.	Compte enregistré.	تم حفظ الحساب.	账户已保存。
+Profile photo updated.	Foto de perfil actualizada.	Photo de profil mise à jour.	تم تحديث صورة الملف الشخصي.	头像已更新。
+Invitation sent.	Invitación enviada.	Invitation envoyée.	تم إرسال الدعوة.	邀请已发送。
+Email was unavailable. Open or share the local invitation link.	El correo no está disponible. Abre o comparte el enlace de invitación local.	E-mail indisponible. Ouvrez ou partagez le lien d’invitation local.	البريد غير متاح. افتح رابط الدعوة المحلي أو شاركه.	邮件不可用。请打开或分享本地邀请链接。
+Open invitation	Abrir invitación	Ouvrir l’invitation	فتح الدعوة	打开邀请
+Team members	Miembros del equipo	Membres de l’équipe	أعضاء الفريق	团队成员
+Find a user	Buscar un usuario	Rechercher un utilisateur	بحث عن مستخدم	查找用户
+Active	Activo	Actif	نشط	有效
+Invitation pending	Invitación pendiente	Invitation en attente	دعوة معلقة	邀请待处理
+Sign-in disabled	Acceso desactivado	Connexion désactivée	تسجيل الدخول معطل	登录已禁用
+Your account	Tu cuenta	Votre compte	حسابك	您的账户
+No matching users.	No hay usuarios coincidentes.	Aucun utilisateur correspondant.	لا يوجد مستخدمون مطابقون.	没有匹配的用户。
+Invite someone to Care Studio	Invitar a alguien a Care Studio	Inviter quelqu’un dans Care Studio	دعوة شخص إلى Care Studio	邀请他人使用 Care Studio
+They’ll receive a link to set their own password.	Recibirá un enlace para crear su contraseña.	Cette personne recevra un lien pour définir son mot de passe.	سيصله رابط لتعيين كلمة مروره.	受邀者会收到设置密码的链接。
+Role	Rol	Rôle	الدور	角色
+Send invitation	Enviar invitación	Envoyer l’invitation	إرسال الدعوة	发送邀请
+Used by this team member to sign in.	Este miembro lo usa para iniciar sesión.	Utilisé par ce membre pour se connecter.	يستخدمه عضو الفريق لتسجيل الدخول.	此团队成员用于登录的信息。
+New password (optional)	Nueva contraseña (opcional)	Nouveau mot de passe (facultatif)	كلمة مرور جديدة (اختياري)	新密码（可选）
+Allow sign-in	Permitir acceso	Autoriser la connexion	السماح بتسجيل الدخول	允许登录
+Save account	Guardar cuenta	Enregistrer le compte	حفظ الحساب	保存账户
+Send invitation again	Reenviar invitación	Renvoyer l’invitation	إعادة إرسال الدعوة	重新发送邀请
+Moved to Trash.	Movido a la papelera.	Mis à la corbeille.	تم النقل إلى سلة المهملات.	已移至回收站。
+Content restored.	Contenido restaurado.	Contenu restauré.	تمت استعادة المحتوى.	内容已恢复。
+Removed from Trash.	Eliminado de la papelera.	Retiré de la corbeille.	تمت الإزالة من سلة المهملات.	已从回收站移除。
+Permanently delete the selected items? This cannot be undone.	¿Eliminar permanentemente los elementos seleccionados? No se puede deshacer.	Supprimer définitivement les éléments sélectionnés ? Cette action est irréversible.	هل تريد حذف العناصر المحددة نهائيًا؟ لا يمكن التراجع عن ذلك.	永久删除所选项？此操作无法撤销。
+Permanently remove this item? This cannot be undone.	¿Eliminar este elemento permanentemente? No se puede deshacer.	Supprimer définitivement cet élément ? Cette action est irréversible.	هل تريد حذف هذا العنصر نهائيًا؟ لا يمكن التراجع عن ذلك.	永久删除此项？此操作无法撤销。
+Trash is empty.	La papelera está vacía.	La corbeille est vide.	سلة المهملات فارغة.	回收站为空。
+Create page	Crear página	Créer une page	إنشاء صفحة	创建页面
+Create article	Crear artículo	Créer un article	إنشاء مقال	创建文章
+Your first layout starts with a page	Tu primer diseño empieza con una página	Votre première mise en page commence par une page	ابدأ أول تخطيط بصفحة	从一个页面开始创建首个布局
+Build or edit a page, save it as a layout, and it will appear here.	Crea o edita una página y guárdala como diseño para verla aquí.	Créez ou modifiez une page, enregistrez-la comme mise en page et elle apparaîtra ici.	أنشئ صفحة أو حررها واحفظها كتخطيط لتظهر هنا.	创建或编辑页面并保存为布局，即可在此处看到。
+Article layout	Diseño de artículo	Mise en page d’article	تخطيط المقال	文章布局
+Page layout	Diseño de página	Mise en page de page	تخطيط الصفحة	页面布局
+Use layout	Usar diseño	Utiliser la mise en page	استخدام التخطيط	使用布局
+Manage layout	Gestionar diseño	Gérer la mise en page	إدارة التخطيط	管理布局
+Removing this saved layout does not delete pages created from it.	Eliminar este diseño no elimina las páginas creadas con él.	Retirer cette mise en page ne supprime pas les pages créées avec elle.	إزالة هذا التخطيط لا تحذف الصفحات التي أُنشئت به.	移除此已保存布局不会删除使用它创建的页面。
+Remove saved layout	Eliminar diseño guardado	Retirer la mise en page enregistrée	إزالة التخطيط المحفوظ	移除已保存的布局
+Website design	Diseño del sitio	Design du site	تصميم الموقع	网站设计
+Colours and typography	Colores y tipografía	Couleurs et typographie	الألوان والخطوط	颜色与字体
+Set the shared header, footer and styles that appear across your website.	Define la cabecera, el pie y los estilos compartidos del sitio.	Définissez l’en-tête, le pied de page et les styles partagés du site.	اضبط رأس الصفحة وتذييلها والأنماط المشتركة في الموقع.	设置整个网站共用的页眉、页脚和样式。
+Design settings published.	Ajustes de diseño publicados.	Réglages de design publiés.	تم نشر إعدادات التصميم.	设计设置已发布。
+Design sections	Secciones de diseño	Sections du design	أقسام التصميم	设计分区
+Header and footer language	Idioma de cabecera y pie	Langue de l’en-tête et du pied de page	لغة الرأس والتذييل	页眉和页脚语言
+Header name	Nombre de cabecera	Nom de l’en-tête	اسم الرأس	页眉名称
+Name shown in the header	Nombre mostrado en la cabecera	Nom affiché dans l’en-tête	الاسم المعروض في الرأس	页眉中显示的名称
+Leave empty to use the website name.	Déjalo vacío para usar el nombre del sitio.	Laissez vide pour utiliser le nom du site.	اتركه فارغًا لاستخدام اسم الموقع.	留空以使用网站名称。
+Desktop navigation	Navegación de escritorio	Navigation sur ordinateur	تنقل سطح المكتب	桌面导航
+Links in a row	Enlaces en una fila	Liens sur une ligne	روابط في صف	链接横向排列
+Menu button	Botón de menú	Bouton de menu	زر القائمة	菜单按钮
+Visual header layout	Diseño visual de cabecera	Mise en page visuelle de l’en-tête	التخطيط المرئي للرأس	可视化页眉布局
+Open the builder to rearrange the header across pages in the selected language.	Abre el editor para reorganizar la cabecera de las páginas del idioma elegido.	Ouvrez l’éditeur pour réorganiser l’en-tête des pages dans la langue choisie.	افتح المحرر لإعادة ترتيب الرأس في صفحات اللغة المحددة.	打开编辑器以调整所选语言各页面的页眉布局。
+Edit global header	Editar cabecera global	Modifier l’en-tête global	تحرير الرأس العام	编辑全局页眉
+Footer text	Texto del pie	Texte du pied de page	نص التذييل	页脚文字
+The homepage has no editable footer text.	El inicio no tiene texto de pie editable.	L’accueil n’a pas de texte de pied de page modifiable.	لا تحتوي الصفحة الرئيسية على نص تذييل قابل للتحرير.	首页没有可编辑的页脚文字。
+Visual footer layout	Diseño visual del pie	Mise en page visuelle du pied de page	التخطيط المرئي للتذييل	可视化页脚布局
+Open the builder to change the footer structure.	Abre el editor para cambiar la estructura del pie.	Ouvrez l’éditeur pour modifier la structure du pied de page.	افتح المحرر لتغيير بنية التذييل.	打开编辑器以修改页脚结构。
+Edit global footer	Editar pie global	Modifier le pied de page global	تحرير التذييل العام	编辑全局页脚
+Website colours	Colores del sitio	Couleurs du site	ألوان الموقع	网站颜色
+Empty fields use the colours from your theme.	Los campos vacíos usan los colores del tema.	Les champs vides utilisent les couleurs du thème.	تستخدم الحقول الفارغة ألوان القالب.	空字段会使用主题颜色。
+Accent colour	Color de acento	Couleur d’accent	لون التمييز	强调色
+Page background	Fondo de página	Arrière-plan de page	خلفية الصفحة	页面背景
+Theme default	Predeterminado del tema	Valeur du thème	إعداد القالب الافتراضي	主题默认值
+Typography and spacing	Tipografía y espaciado	Typographie et espacement	الخطوط والمسافات	字体与间距
+Body font	Fuente del cuerpo	Police du corps	خط النص الأساسي	正文字体
+Heading font	Fuente de encabezados	Police des titres	خط العناوين	标题字体
+Inherit theme font	Heredar fuente del tema	Hériter de la police du thème	توريث خط القالب	继承主题字体
+Paragraph line height	Interlineado de párrafo	Hauteur de ligne des paragraphes	ارتفاع سطر الفقرة	段落行高
+Section padding (px)	Relleno de sección (px)	Marge intérieure de section (px)	حشو القسم (بكسل)	区块内边距（px）
+Text sizes by device	Tamaños de texto por dispositivo	Tailles de texte par appareil	أحجام النص حسب الجهاز	各设备的文字大小
+Text type	Tipo de texto	Type de texte	نوع النص	文本类型
+Publish design settings	Publicar ajustes de diseño	Publier les réglages de design	نشر إعدادات التصميم	发布设计设置
+Show password	Mostrar contraseña	Afficher le mot de passe	إظهار كلمة المرور	显示密码
+Hide password	Ocultar contraseña	Masquer le mot de passe	إخفاء كلمة المرور	隐藏密码
+Choose PNG, JPG or WebP up to 25 MB.	Elige PNG, JPG o WebP de hasta 25 MB.	Choisissez un fichier PNG, JPG ou WebP de 25 Mo maximum.	اختر PNG أو JPG أو WebP حتى 25 ميغابايت.	请选择不超过 25 MB 的 PNG、JPG 或 WebP 图片。
+For a sharper icon, use an image at least 512 × 512 pixels.	Para mayor nitidez, usa una imagen de al menos 512 × 512 píxeles.	Pour une icône nette, utilisez une image d’au moins 512 × 512 pixels.	لأيقونة أوضح، استخدم صورة لا تقل عن 512 × 512 بكسل.	要获得清晰图标，请使用至少 512 × 512 像素的图片。
+Could not crop the image.	No se pudo recortar la imagen.	Impossible de recadrer l’image.	تعذر اقتصاص الصورة.	无法裁剪图片。
+Publishing icon …	Publicando icono…	Publication de l’icône…	جارٍ نشر الأيقونة…	正在发布图标…

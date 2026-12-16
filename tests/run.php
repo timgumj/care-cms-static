@@ -10,7 +10,7 @@ foreach(['',str_repeat('z',64)] as $invalid){file_put_contents($fixture['data'].
 unlink($fixture['data'].'/preview-key');expect(!CareFile\SitePackage::authorizedDraft($store,$q),'missing preview key fails closed');file_put_contents($fixture['data'].'/preview-key',$key);
 $expired=['draft'=>$id,'expires'=>(string)(time()-60),'signature'=>hash_hmac('sha256',$id.':'.(time()-60),$key)];expect(!CareFile\SitePackage::authorizedDraft($store,$expired),'expired preview rejected');
 $created=$store->createEntry(['title'=>'New Example Page','slug'=>'','kind'=>'page','locale'=>'en-AT','template'=>'page-pattern']);$page=$store->workspace()['pages'][$created];
-expect($page['path']==='/en/new-example-page/'&&!isset($store->published()['pages'][$created]),'new page receives title slug and stays unpublished');
+expect($page['path']==='/new-example-page/'&&!isset($store->published()['pages'][$created]),'new page receives title slug and stays unpublished');
 $input=['title'=>$page['title'],'description'=>$page['description'],'content'=>'','themeFields'=>CareFile\SitePackage::values($page)];$input['themeFields']['description']='<p>Changed through the CMS.</p>';
 $store->updatePage($created,$page['version'],$input,true,'owner');$page=$store->workspace()['pages'][$created];expect(str_contains(file_get_contents($store->staticFile($page['path'],$store->current())),'Changed through the CMS.'),'publishing writes edited static HTML');
 rejects(fn()=>$store->updatePage($created,$page['version']-1,$input,true,'owner'),'stale edits cannot overwrite newer content');

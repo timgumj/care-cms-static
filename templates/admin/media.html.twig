@@ -3,68 +3,69 @@
 {% block extra_head %}<link rel="stylesheet" href="/assets/media-library.css?v=23"><script src="/assets/media-library.js?v=9" defer></script>{% endblock %}
 {% block content %}
 {% set en = app.request.locale starts with 'en' %}
-{% set types = {image: en ? 'Images' : 'Bilder', video: 'Videos', pdf: 'PDF', spreadsheet: en ? 'Spreadsheets' : 'Tabellen'} %}
+{% set types = {image: ('Images'|trans), video: ('Videos'|trans), pdf: 'PDF', spreadsheet: ('Spreadsheets'|trans)} %}
 <section class="media-library" data-media-library data-ui-locale="{{ app.request.locale }}"
     data-picker="{{ picker|default(false) ? 'true' : 'false' }}"
     data-list-url="{{ path('admin_media_files') }}" data-upload-url="{{ path('admin_media_upload') }}"
     data-details-url="{{ path('admin_media_details') }}" data-download-url="{{ path('admin_media_download') }}"
     data-bulk-url="{{ path('admin_media_bulk') }}" data-token="{{ csrf_token('editor_upload') }}">
-  <header class="media-heading">
+  <header class="media-heading care-screen-heading">
     <h1>{{ 'Media library'|trans }}</h1>
-    <button class="media-primary" type="button" data-open-upload aria-controls="media-upload" aria-expanded="false">{% include 'admin/_icon.html.twig' with {name:'plus'} %}{{ en ? 'Add files' : 'Dateien hinzufügen' }}</button>
+    <button class="media-primary" type="button" data-open-upload aria-controls="media-upload" aria-expanded="false">{% include 'admin/_icon.html.twig' with {name:'plus'} %}{{ ('Add files'|trans) }}</button>
   </header>
   <form data-media-upload id="media-upload" class="media-upload" hidden>
-    <label for="media-files">{{ en ? 'Choose files' : 'Dateien auswählen' }}</label>
+    <label for="media-files">{{ ('Choose files'|trans) }}</label>
     <input id="media-files" name="files[]" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf,.csv,.xlsx,.ods" multiple required>
-    <p>{{ en ? 'Up to 10 files per upload. Images up to 25 MB retain up to 3,840 px. PDF, MP4, WebM, CSV, XLSX and ODS files up to 25 MB are stored privately. Your server may have lower limits.' : 'Bis zu 10 Dateien pro Upload. Bilder bis 25 MB behalten bis zu 3.840 px. PDF, MP4, WebM, CSV, XLSX und ODS bis 25 MB werden privat gespeichert. Der Server kann niedrigere Limits vorgeben.' }}</p>
+    <p>{{ ('Up to 10 files per upload. Images up to 25 MB retain up to 3,840 px. PDF, MP4, WebM, CSV, XLSX and ODS files up to 25 MB are stored privately. Your server may have lower limits.'|trans) }}</p>
     <p class="media-upload-status" data-upload-status role="status" aria-live="polite"></p>
-    <div class="media-upload-actions"><button class="media-primary" type="submit">{{ en ? 'Upload files' : 'Dateien hochladen' }}</button>
-    <button type="button" data-close-upload>{{ en ? 'Cancel' : 'Abbrechen' }}</button></div>
+    <div class="media-upload-actions"><button class="media-primary" type="submit">{{ ('Upload files'|trans) }}</button>
+    <button type="button" data-close-upload>{{ ('Cancel'|trans) }}</button></div>
   </form>
-  <div class="media-filters" role="group" aria-label="{{ en ? 'Filter media' : 'Medien filtern' }}">
-    <div class="media-view-switch" role="group" aria-label="{{ en ? 'View' : 'Ansicht' }}">
-      <button type="button" data-view="list" aria-pressed="false" title="{{ en ? 'List view' : 'Listenansicht' }}" aria-label="{{ en ? 'List view' : 'Listenansicht' }}">{% include 'admin/_icon.html.twig' with {name:'list'} %}</button>
-      <button type="button" data-view="grid" aria-pressed="true" title="{{ en ? 'Grid view' : 'Rasteransicht' }}" aria-label="{{ en ? 'Grid view' : 'Rasteransicht' }}">{% include 'admin/_icon.html.twig' with {name:'grid'} %}</button>
+  <label class="media-metadata-locale"{% if contentLanguages|length < 2 %} hidden{% endif %}>{{ 'Metadata language'|trans }}<select data-content-locale>{% for locale in contentLanguages %}<option value="{{ locale }}"{{ locale == defaultContentLocale ? ' selected' : '' }}>{{ contentLanguageNames[locale] }}</option>{% endfor %}</select></label>
+  <div class="media-filters" role="group" aria-label="{{ ('Filter media'|trans) }}">
+    <div class="media-view-switch" role="group" aria-label="{{ ('View'|trans) }}">
+      <button type="button" data-view="list" aria-pressed="false" title="{{ ('List view'|trans) }}" aria-label="{{ ('List view'|trans) }}">{% include 'admin/_icon.html.twig' with {name:'list'} %}</button>
+      <button type="button" data-view="grid" aria-pressed="true" title="{{ ('Grid view'|trans) }}" aria-label="{{ ('Grid view'|trans) }}">{% include 'admin/_icon.html.twig' with {name:'grid'} %}</button>
     </div>
-    <select data-media-type aria-label="{{ en ? 'File type' : 'Dateityp' }}">
-      <option value="">{{ en ? 'All file types' : 'Alle Dateitypen' }}</option>
+    <select data-media-type aria-label="{{ ('File type'|trans) }}">
+      <option value="">{{ ('All file types'|trans) }}</option>
       {% for key, label in types %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
     </select>
-    <select data-media-date aria-label="{{ en ? 'File date' : 'Dateidatum' }}"><option value="">{{ en ? 'All dates' : 'Alle Daten' }}</option></select>
-    <details class="media-extra-filters"><summary>{{ en ? 'More filters' : 'Weitere Filter' }}</summary><div>
-    <select data-media-size aria-label="{{ en ? 'File size' : 'Dateigröße' }}">
-      <option value="">{{ en ? 'Any file size' : 'Alle Dateigrößen' }}</option>
+    <select data-media-date aria-label="{{ ('File date'|trans) }}"><option value="">{{ ('All dates'|trans) }}</option></select>
+    <details class="media-extra-filters"><summary>{{ ('More filters'|trans) }}</summary><div>
+    <select data-media-size aria-label="{{ ('File size'|trans) }}">
+      <option value="">{{ ('Any file size'|trans) }}</option>
       <option value="small">&lt; 500 KB</option><option value="medium">500 KB – 2 MB</option><option value="large">&gt; 2 MB</option>
     </select>
-    <select data-media-dimensions aria-label="{{ en ? 'Image dimensions' : 'Bildabmessungen' }}">
-      <option value="">{{ en ? 'Any dimensions' : 'Alle Bildabmessungen' }}</option>
+    <select data-media-dimensions aria-label="{{ ('Image dimensions'|trans) }}">
+      <option value="">{{ ('Any dimensions'|trans) }}</option>
       <option value="under">&lt; 1,920 px</option><option value="over">≥ 1,920 px</option>
     </select>
     </div></details>
-    <button type="button" data-bulk-toggle aria-pressed="false">{{ en ? 'Bulk select' : 'Mehrfachauswahl' }}</button>
+    <button type="button" data-bulk-toggle aria-pressed="false">{{ ('Bulk select'|trans) }}</button>
     {% if not picker|default(false) %}
-    {% if audio ?? true %}<a class="media-toolbar-link" href="/manage/media/audio/">{{ en ? 'Manage audio' : 'Audiodateien verwalten' }}</a>{% endif %}
-    {% if mediaLinks ?? is_granted('ROLE_ADMIN') %}<a class="media-toolbar-link" href="/manage/media/links/">{{ en ? 'Manage image replacements' : 'Bildersetzungen verwalten' }}</a>{% endif %}
+    {% if audio ?? true %}<a class="media-toolbar-link" href="/manage/media/audio/">{{ ('Manage audio'|trans) }}</a>{% endif %}
+    {% if mediaLinks ?? is_granted('ROLE_ADMIN') %}<a class="media-toolbar-link" href="/manage/media/links/">{{ ('Manage image replacements'|trans) }}</a>{% endif %}
     {% endif %}
-    <input type="search" data-media-search autocomplete="off" aria-label="{{ en ? 'Search media' : 'Medien suchen' }}" placeholder="{{ en ? 'Search media' : 'Medien suchen' }}">
+    <input type="search" data-media-search autocomplete="off" aria-label="{{ ('Search media'|trans) }}" placeholder="{{ ('Search media'|trans) }}">
   </div>
   <div class="media-bulk" data-bulk-controls hidden>
     <span data-selection-count></span>
-    <button type="button" data-select-visible>{{ en ? 'Select visible' : 'Sichtbare auswählen' }}</button>
-    <button type="button" data-operation="download">{{ en ? 'Download ZIP' : 'ZIP herunterladen' }}</button>
-    <button type="button" data-operation="optimize">{{ en ? 'Optimize as WebP' : 'Als WebP optimieren' }}</button>
+    <button type="button" data-select-visible>{{ ('Select visible'|trans) }}</button>
+    <button type="button" data-operation="download">{{ ('Download ZIP'|trans) }}</button>
+    <button type="button" data-operation="optimize">{{ ('Optimize as WebP'|trans) }}</button>
   </div>
   <p class="media-status" data-media-status role="status" aria-live="polite"></p>
   <div class="media-summary"><span data-media-count></span></div>
   <div class="media-grid" data-media-grid></div>
-  <button class="media-more" type="button" data-media-more hidden>{{ en ? 'Show more files' : 'Mehr Dateien anzeigen' }}</button>
+  <button class="media-more" type="button" data-media-more hidden>{{ ('Show more files'|trans) }}</button>
   <dialog class="media-details" aria-labelledby="media-details-title" data-media-details>
     <header class="media-dialog-head">
-      <h2 id="media-details-title">{{ en ? 'Attachment details' : 'Dateidetails' }}</h2>
+      <h2 id="media-details-title">{{ ('Attachment details'|trans) }}</h2>
       <div>
-        <button type="button" data-detail-step="-1" aria-label="{{ en ? 'Previous file' : 'Vorherige Datei' }}">{% include 'admin/_icon.html.twig' with {name:'arrow-left'} %}</button>
-        <button type="button" data-detail-step="1" aria-label="{{ en ? 'Next file' : 'Nächste Datei' }}">{% include 'admin/_icon.html.twig' with {name:'arrow-right'} %}</button>
-        <button type="button" data-media-details-close aria-label="{{ en ? 'Close' : 'Schließen' }}">{% include 'admin/_icon.html.twig' with {name:'close'} %}</button>
+        <button type="button" data-detail-step="-1" aria-label="{{ ('Previous file'|trans) }}">{% include 'admin/_icon.html.twig' with {name:'arrow-left'} %}</button>
+        <button type="button" data-detail-step="1" aria-label="{{ ('Next file'|trans) }}">{% include 'admin/_icon.html.twig' with {name:'arrow-right'} %}</button>
+        <button type="button" data-media-details-close aria-label="{{ ('Close'|trans) }}">{% include 'admin/_icon.html.twig' with {name:'close'} %}</button>
       </div>
     </header>
     <div class="media-dialog-body">
@@ -72,36 +73,37 @@
       <div class="media-inspector">
         <p class="media-status" data-detail-status role="status" aria-live="polite"></p>
         <dl class="media-file-info" data-media-file-info></dl>
-        <form data-media-details-form>
+        <label class="media-metadata-locale"{% if contentLanguages|length < 2 %} hidden{% endif %}>{{ 'Metadata language'|trans }}<select data-detail-locale>{% for locale in contentLanguages %}<option value="{{ locale }}"{{ locale == defaultContentLocale ? ' selected' : '' }}>{{ contentLanguageNames[locale] }}</option>{% endfor %}</select></label>
+        <form data-media-details-form><input type="hidden" name="locale" value="{{ defaultContentLocale }}">
           <div class="media-detail-fields">
-          <label data-image-field>{{ en ? 'Alt text' : 'Alternativtext' }}<textarea name="alt_text" maxlength="300" rows="2"></textarea></label>
-          <label>{{ en ? 'Title' : 'Titel' }}<input name="title" maxlength="200"></label>
-          <label data-image-field>{{ en ? 'Caption' : 'Bildunterschrift' }}<textarea name="caption" maxlength="500" rows="2"></textarea></label>
-          <label>{{ en ? 'Description' : 'Beschreibung' }}<textarea name="description" maxlength="2000" rows="3"></textarea></label>
+          <label data-image-field>{{ ('Alt text'|trans) }}<textarea name="alt_text" maxlength="300" rows="2"></textarea></label>
+          <label>{{ ('Title'|trans) }}<input name="title" maxlength="200"></label>
+          <label data-image-field>{{ ('Caption'|trans) }}<textarea name="caption" maxlength="500" rows="2"></textarea></label>
+          <label>{{ ('Description'|trans) }}<textarea name="description" maxlength="2000" rows="3"></textarea></label>
           </div>
           <div class="media-inline media-detail-actions">
-            {% if picker|default(false) %}<button type="button" class="media-primary" data-media-select>{{ en ? 'Use this image' : 'Dieses Bild verwenden' }}</button>{% endif %}
-            <button type="submit" class="media-primary">{{ en ? 'Save details' : 'Details speichern' }}</button>
-            <a class="media-button" data-detail-download>{{ en ? 'Download file' : 'Datei herunterladen' }}</a>
-            {% if deleteMedia ?? is_granted('ROLE_ADMIN') %}<button type="button" data-detail-delete class="media-danger">{{ en ? 'Delete' : 'Löschen' }}</button>{% endif %}
+            {% if picker|default(false) %}<button type="button" class="media-primary" data-media-select>{{ ('Use this image'|trans) }}</button>{% endif %}
+            <button type="submit" class="media-primary">{{ ('Save details'|trans) }}</button>
+            <a class="media-button" data-detail-download>{{ ('Download file'|trans) }}</a>
+            {% if deleteMedia ?? is_granted('ROLE_ADMIN') %}<button type="button" data-detail-delete class="media-danger">{{ ('Delete'|trans) }}</button>{% endif %}
           </div>
-          <p data-media-protected hidden>{{ en ? 'Starter images cannot be deleted.' : 'Starterbilder können nicht gelöscht werden.' }}</p>
+          <p data-media-protected hidden>{{ ('Starter images cannot be deleted.'|trans) }}</p>
         </form>
         <div data-public-url>
-          <label for="media-public-url">{{ en ? 'File URL' : 'Datei-URL' }}</label>
-          <div class="media-inline"><input id="media-public-url" readonly><button type="button" data-copy-url>{{ en ? 'Copy URL' : 'URL kopieren' }}</button></div>
+          <label for="media-public-url">{{ ('File URL'|trans) }}</label>
+          <div class="media-inline"><input id="media-public-url" readonly><button type="button" data-copy-url>{{ ('Copy URL'|trans) }}</button></div>
         </div>
         <section class="media-optimize" data-media-optimize aria-labelledby="media-optimize-title">
-          <h3 id="media-optimize-title">{{ en ? 'Create a WebP copy' : 'WebP-Kopie erstellen' }}</h3>
-          <p>{{ en ? 'The original stays unchanged.' : 'Das Original bleibt unverändert.' }}</p>
+          <h3 id="media-optimize-title">{{ ('Create a WebP copy'|trans) }}</h3>
+          <p>{{ ('The original stays unchanged.'|trans) }}</p>
           <form data-media-variant data-url="{{ path('admin_editor_image_variant') }}">
             <div class="media-variant-settings">
-              <label>{{ en ? 'Width (px)' : 'Breite (px)' }}<input name="width" type="number" min="160" max="2560" value="1920" required></label>
-              <label>{{ en ? 'Aspect ratio' : 'Seitenverhältnis' }}<select name="ratio">{% for ratio in ['auto','1/1','4/3','3/2','16/9'] %}<option>{{ ratio }}</option>{% endfor %}</select></label>
-              <label>{{ en ? 'Focal position' : 'Bildposition' }}<select name="position">{% for value in ['center','top','bottom','left','right'] %}<option>{{ value }}</option>{% endfor %}</select></label>
-              <label>{{ en ? 'Quality' : 'Qualität' }}<input name="quality" type="number" min="50" max="90" value="82" required></label>
+              <label>{{ ('Width (px)'|trans) }}<input name="width" type="number" min="160" max="2560" value="1920" required></label>
+              <label>{{ ('Aspect ratio'|trans) }}<select name="ratio">{% for ratio in ['auto','1/1','4/3','3/2','16/9'] %}<option value="{{ ratio }}">{{ ratio == 'auto' ? ('Automatic'|trans) : ratio }}</option>{% endfor %}</select></label>
+              <label>{{ ('Focal position'|trans) }}<select name="position">{% for value in ['center','top','bottom','left','right'] %}<option value="{{ value }}">{{ value|capitalize|trans }}</option>{% endfor %}</select></label>
+              <label>{{ ('Quality'|trans) }}<input name="quality" type="number" min="50" max="90" value="82" required></label>
             </div>
-            <button type="submit">{{ en ? 'Create WebP copy' : 'WebP-Kopie erstellen' }}</button>
+            <button type="submit">{{ ('Create WebP copy'|trans) }}</button>
           </form>
         </section>
       </div>

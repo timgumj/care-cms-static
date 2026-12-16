@@ -54,7 +54,17 @@
       "@php tests/homepage-selection.php",
       "@php tests/homepage-selection.php --template",
       "@php tests/site-layouts.php",
-      "@php tests/plugins.php"
+      "@php tests/plugins.php",
+      "@php tests/admin-languages.php",
+      "@php tests/website-languages.php",
+      "@php tests/builder-advanced.php",
+      "@php tests/content-details.php",
+      "@php tests/content-details-api.php",
+      "@php tests/direct-creation.php",
+      "@php tests/layout-sets.php",
+      "@php tests/navigation-menus.php",
+      "@php tests/vita-layout-defaults.php",
+      "@php tests/ai-publishing.php"
     ],
     "check:distribution": "@php tools/check-distribution.php"
   }

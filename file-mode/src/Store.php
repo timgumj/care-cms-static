@@ -93,6 +93,7 @@ final class Store
         $this->locked(function () use ($site) {
             if ($this->ready()) throw new Conflict('This pilot already has content.');
             $site['configVersion'] = 1;
+            $site=Fields::withVitaDetails(LayoutSets::withVitaDefaults($site));
             $live = $site;
             $live['pages'] = array_filter($site['pages'], static fn(array $page) => $page['wasPublished']);
             $release = $this->build($live);
@@ -123,7 +124,7 @@ final class Store
                 foreach ($vita['pages'] as $id=>$page) { $site['pages'][$id] = $page; $live['pages'][$id] = $page; }
                 foreach ([&$site,&$live] as &$target) {
                     foreach (['name','site_title','siteTemplate','language','sharedFooters'] as $key) $target[$key] = $vita[$key];
-                    $target['starter'] = 'vita';
+                    $target['starter'] = 'vita';unset($target['vitaLayoutSetsVersion']);$target=Fields::withVitaDetails(LayoutSets::withVitaDefaults($target));
                     $target['configVersion'] = ($target['configVersion']??1) + 1;
                 }
                 unset($target);
@@ -131,7 +132,7 @@ final class Store
                 if (self::starterOf($site)!=='vita') throw new Conflict('The VITA starter pack is already off.');
                 foreach ([&$site,&$live] as &$target) {
                     $target['pages'] = array_filter($target['pages'], static fn(array $page): bool => !$isStarter($page['id']));
-                    unset($target['siteTemplate'],$target['sharedFooters']);
+                    unset($target['siteTemplate'],$target['sharedFooters'],$target['vitaLayoutSetsVersion'],$target['vitaDetailsVersion']);$target['customFields']=array_values(array_filter($target['customFields']??[],fn($f)=>empty($f['starterDetail'])));$target['layoutSets']=array_filter($target['layoutSets']??[],static fn($set)=>empty($set['starterRole']));
                     $target['name'] = $target['site_title'] = $blank['name'];
                     $target['language'] = $blank['language'];
                     $target['starter'] = 'blank';
@@ -204,9 +205,21 @@ final class Store
             if (isset($page['trashedAt'])) throw new Conflict('Restore this item from Trash before editing it.');
             if ($page['version'] !== $version) throw new Conflict('This draft was saved in another session. Reopen it before making further changes.');
             if (in_array($page['kind'],['booking','archive'],true)) throw new \InvalidArgumentException('Edit bookings in the booking settings.');
+            if(!empty($page['autoDraft'])&&!Access::canCreate($account,$site,Access::contentFeature($page)))throw new \InvalidArgumentException('Creating this content type is locked.');
             $previous = $page;
             $page = $this->applyValues($page, $input);
             $caps=EditorAccess::resolve($account);
+            if(!empty($previous['autoDraft']))$caps['settings']=true;
+            if(!empty($previous['autoDraft'])){
+                if($page['path']===$previous['path']){
+                $slug=self::slugFromTitle($page['title']);if($slug==='')$slug='page';
+                $prefix=Languages::prefix($site,$page['locale']).($page['kind']==='article'?(Plugins::isEvent($page)?'events/':(Languages::code($page['locale'])==='de'?'artikel/':'articles/')):'');
+                $taken=array_flip(array_column($site['pages'],'path'))+array_flip(array_column($this->published()['pages'],'path'))+array_fill_keys(array_keys($site['aliases']??[]),true);
+                $candidate=$prefix.$slug.'/';$suffix=2;while(isset($taken[$candidate])||!self::isPagePath($candidate))$candidate=$prefix.$slug.'-'.$suffix++.'/';
+                $page['path']=$candidate;
+                }
+                unset($page['autoDraft']);
+            }
             if($page['path']!==$previous['path']){
                 foreach($site['pages'] as $otherId=>$other)if($otherId!==$id&&$other['path']===$page['path'])throw new Conflict('Another page already uses this address.');
                 $livePages=$this->published()['pages'];foreach($livePages as $otherId=>$other)if($otherId!==$id&&$other['path']===$page['path'])throw new Conflict('Another published page uses this address.');
@@ -233,16 +246,17 @@ final class Store
                 $page['category'] = $category;
                 Plugins::requirePage($site,$page);
             }
-            if ($page['kind']==='article' && ($publish || array_key_exists('fields',$input))) {
-                $page['fields'] = Fields::clean($site,$page['category']??SiteOptions::defaults($site)['default_category'],array_key_exists('fields',$input)?$input['fields']:[],$page['fields']??[],$publish);
+            if (in_array($page['kind'],['page','article'],true) && ($publish || array_key_exists('fields',$input))) {
+                $page['fields'] = Fields::clean($site,$page['category']??SiteOptions::defaults($site)['default_category'],array_key_exists('fields',$input)?$input['fields']:[],$page['fields']??[],$publish,$page['kind']);
             }
             if($publish&&!Access::enabled($account,'workspace:publishing'))throw new \InvalidArgumentException('Publishing is locked for this account.');
             EditorAccess::assertPage($previous,$page,$caps,$publish);
-            Workspace::assertPage($previous,$page,Workspace::rules($account));
+            Workspace::assertPage($previous,$page,!empty($previous['autoDraft'])?array_replace(Workspace::rules($account),['metadata'=>true]):Workspace::rules($account));
             if(isset($input['builderDocument'])) Access::assertModules($account,$page['builderDocument'],$previous['builderDocument']??PageBuilder::load($previous,$site)['document']);
             $page['version']++;
             $page['updatedAt'] = gmdate('c');
             $site['pages'][$id] = $page;
+            Fields::syncShared($site,$page);
             $release = $this->current();
             if ($publish) {
                 $live = $this->published($release);
@@ -250,11 +264,13 @@ final class Store
                     $old=$live['pages'][$id]['path'];$new=$page['path'];
                     foreach(['site','live'] as $name){
                         $target=&${$name};unset($target['aliases'][$new]);foreach($target['aliases'] as &$destination)if($destination===$old)$destination=$new;unset($destination);$target['aliases'][$old]=$new;
-                        foreach(['de','en'] as $lang){$target['menus'][$lang]??=Renderer::defaultMenu($lang);foreach($target['menus'][$lang] as $i=>$item)if(($item['url']??'')===$old)$target['menus'][$lang][$i]['url']=$new;}unset($target);
+                        if(!isset($target['navigationMenus']))$target=array_replace($target,Navigation::settings(Navigation::state($target),$target));
+                        foreach(['menus','footerMenus'] as $slot)foreach($target[$slot]??[] as $lang=>$items)foreach($items as $i=>$item)if(($item['url']??'')===$old)$target[$slot][$lang][$i]['url']=$new;foreach($target['navigationMenus']??[] as $menuId=>$menu)foreach($menu['items'] as $i=>$item)if($item['url']===$old)$target['navigationMenus'][$menuId]['items'][$i]['url']=$new;unset($target);
                     }
                     $site['configVersion']++;$live['configVersion']=$site['configVersion'];
                 }
                 $live['pages'][$id] = $page;
+                Fields::syncShared($live,$page);
                 if(isset($page['template'])){$live['themeSharedFields']=$site['themeSharedFields']??[];$live['themeSharedVersion']=$site['themeSharedVersion']??1;}
                 $release = $this->build($live);
             }
@@ -304,7 +320,8 @@ final class Store
         if(array_key_exists('path',$input)){
             $path=self::field($input,'path',255,true);
             if(!self::isPagePath($path))throw new \InvalidArgumentException('Use a local URL path with lowercase words, hyphens and a trailing slash.');
-            if(in_array($page['path'],['/','/en/'],true)&&$path!==$page['path'])throw new \InvalidArgumentException('The homepage address is fixed.');
+            if(Languages::isHome($this->workspace(),$page['path'])&&$path!==$page['path'])throw new \InvalidArgumentException('The homepage address is fixed.');
+            if(Plugins::enabled($this->workspace(),'multilingual')&&!Languages::same(Languages::atPath($this->workspace(),$path),$page['locale']))throw new \InvalidArgumentException('Keep the URL inside this page’s language.');
             $page['path']=$path;
         }
         $page['title'] = self::field($input,'title',255,true);
@@ -319,7 +336,7 @@ final class Store
             $site=$this->workspace();$base=PageBuilder::load($page,$site);
             $sources=PageBuilder::sources($base['sources'],$site);
             $images=array_keys((new FileMedia($this,dirname(__DIR__,2).'/public'))->files(false));
-            PageBuilder::validate($input['builderDocument'],$sources,false,$images);
+            PageBuilder::validate($input['builderDocument'],$sources,($page['layoutSlot']??'')==='body',$images,($page['layoutSlot']??'')==='body');
             $page['builderDocument']=$input['builderDocument'];$page['builderSources']=$base['sources']+PageBuilder::usedSources($page['builderDocument'],$sources);if(strlen(json_encode($page['builderSources'],JSON_THROW_ON_ERROR))>4000000)throw new \InvalidArgumentException('This page contains too many original components.');
             $page['content']=PageBuilder::render($page['builderDocument'],$page['builderSources']);
         }else{
@@ -337,6 +354,7 @@ final class Store
             $page['themeImageSettings'] = SitePackage::validateImageSettings($page,$input['themeImageSettings']);
         }
         if(isset($page['template'])&&array_key_exists('themeHiddenSections',$input))$page['themeHiddenSections']=Sections::validate($page,$input['themeHiddenSections']);
+        if(array_key_exists('fields',$input))$page['fields']=Fields::clean($this->workspace(),$input['category']??$page['category']??'', $input['fields'],$page['fields']??[],false,$page['kind']);
         return $page;
     }
 
@@ -359,24 +377,52 @@ final class Store
 
     public function createEntry(array $input,string $actor='owner'): string
     {
+        return $this->initializeEntry($input,$actor)['id'];
+    }
+
+    /** Private working entry opened directly in the editor; hidden from lists until saved. */
+    public function createAutoDraft(string $kind,bool $event,string $actor,string $pattern=''): array
+    {
+        $site=$this->workspace();$category=SiteOptions::defaults($site)['default_category'];
+        if($event){if(!Plugins::enabled($site,'events'))throw new \InvalidArgumentException('Activate the Events plugin first.');foreach(array_keys($site['categories']) as $key)if(str_starts_with($key,'event-')){$category=$key;break;}}
+        return $this->initializeEntry(['title'=>'New entry','slug'=>'draft-'.bin2hex(random_bytes(8)),'kind'=>$kind,'locale'=>Languages::primary($site),'category'=>$category,'builderPattern'=>$pattern],$actor,null,'draft',true);
+    }
+
+    public function composeArticle(array $input,string $actor,string $intent): array
+    {
+        if (!in_array($intent,['draft','preview','publish'],true) || !is_array($input['document']??null)) {
+            throw new \InvalidArgumentException('Choose an article action and supply its content.');
+        }
+        $fields = array_intersect_key($input,array_flip(['title','slug','locale','category','description','seoTitle','featuredImage','featuredAlt','fields']));
+        return $this->initializeEntry(['kind'=>'article']+$fields,$actor,$input['document'],$intent);
+    }
+
+    private function initializeEntry(array $input,string $actor,?array $document=null,string $intent='draft',bool $autoDraft=false): array
+    {
         $title = self::field($input,'title',255,true);
         $slug = strtolower(self::field($input,'slug',100));
         if($slug==='')$slug=self::slugFromTitle($title);
         $locale = self::field($input,'locale',10,true);
         $kind = self::field($input,'kind',10,true);
         if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$slug)
-            || !in_array($locale,['de-AT','en-AT'],true) || !in_array($kind,['page','article'],true)) {
+            || (!isset(Languages::CHOICES[$locale])||((isset($this->workspace()['contentLanguages'])||isset($this->workspace()['plugins']['multilingual']))&&!Languages::enabled($this->workspace(),$locale))) || !in_array($kind,['page','article'],true)) {
             throw new \InvalidArgumentException('Use a valid type and language and a URL slug such as opening-hours.');
         }
-        $prefix = $locale==='en-AT'?'/en/':'/';
-        $path = $prefix.($kind==='article'?($locale==='en-AT'?'articles/':'artikel/'):'').$slug.'/';
+        $prefix = Languages::prefix($this->workspace(),$locale);
+        $path = $prefix.($kind==='article'?(Languages::code($locale)==='de'?'artikel/':'articles/'):'').$slug.'/';
         if (!self::isPagePath($path)) throw new \InvalidArgumentException('That URL is reserved.');
 
         $templateId=isset($input['template'])?self::field($input,'template',100):'';
-        return $this->locked(function () use ($title,$locale,$kind,$path,$templateId,$input,$slug,$actor) {
+        return $this->locked(function () use ($title,$locale,$kind,$path,$templateId,$input,$slug,$actor,$document,$intent,$autoDraft) {
             $site = $this->workspace();
-            if(isset($input['category'])&&!isset(SiteOptions::defaults($site)['categories'][$input['category']]))throw new \InvalidArgumentException('Choose an existing category.');
-            $newCategory=($kind==='article'&&isset($input['category'])&&isset(SiteOptions::defaults($site)['categories'][$input['category']]))?$input['category']:SiteOptions::defaults($site)['default_category'];
+            if ($document!==null && (!PageBuilder::enabled() || isset($site['packageVersion']))) {
+                throw new \InvalidArgumentException('Use the editor for this website’s article template.');
+            }
+            $options=SiteOptions::defaults($site);
+            $category=isset($input['category'])?self::field($input,'category',60,true):null;
+            if($category!==null&&!isset($options['categories'][$category]))throw new \InvalidArgumentException('Choose an existing category.');
+            $newCategory=$kind==='article'&&$category!==null?$category:$options['default_category'];
+            if ($document!==null && str_starts_with($newCategory,'event-')) throw new \InvalidArgumentException('Choose an article category.');
             $account = $this->accessAccount($actor);
             $article = $kind==='article';
             $feature = $article ? (str_starts_with($newCategory,'event-')?'events':'articles') : 'pages';
@@ -384,7 +430,7 @@ final class Store
             if (!Access::canCreate($account,$site,$feature)) throw new \InvalidArgumentException('Creating this content type is locked.');
             if($kind==='article'&&str_starts_with($newCategory,'event-')){
                 if(!Plugins::enabled($site,'events'))throw new \InvalidArgumentException('Activate the Events plugin first.');
-                $path=($locale==='en-AT'&&count(SiteOptions::languages($site))>1?'/en':'').'/events/'.$slug.'/';
+                $path=rtrim(Languages::prefix($site,$locale),'/').'/events/'.$slug.'/';
             }
             foreach ($site['pages'] as $page) {
                 if ($page['path']===$path) throw new Conflict('A page already uses this URL.');
@@ -411,10 +457,12 @@ final class Store
                 'footer'=>$footer,'translationKey'=>null,'version'=>1,'wasPublished'=>false,'updatedAt'=>gmdate('c'),
             ];
             if ($kind==='article'){$site['pages'][$id]['category'] = $newCategory;if(str_starts_with($newCategory,'event-'))$site['pages'][$id]['carePlugin']='events';}
+            if($kind==='article'&&str_starts_with($newCategory,'event-'))$site['pages'][$id]['fields']=Fields::clean($site,$newCategory,$input['fields']??[],[],false);
             if(isset($site['packageVersion'])){
                 if($templateId===''){
                     $package=json_decode((string)file_get_contents($this->root.'/site-package.json'),true,128,JSON_THROW_ON_ERROR);
                     $templateId=$package['creationTemplates'][$kind]??'';
+                    if($autoDraft&&$templateId==='')foreach($package['templates'] as $candidate)if($candidate['kind']===$kind&&empty($candidate['reviewOnly'])){$templateId=$candidate['id'];break;}
                 }
                 if($templateId==='')throw new \InvalidArgumentException('Choose a page template.');
                 $template=SitePackage::template($templateId);
@@ -429,12 +477,41 @@ final class Store
                 $site['pages'][$id]['builderDocument']=$pattern['document'];$site['pages'][$id]['builderSources']=$pattern['sources'];
                 $site['pages'][$id]['content']=PageBuilder::render($pattern['document'],$pattern['sources']);
             }
+            if($document!==null){
+                $baseline=$site['pages'][$id];
+                $baseline['builderDocument']=['version'=>1,'nodes'=>[['id'=>'post-paragraph','type'=>'element','module'=>'paragraph','tag'=>'p','props'=>[],'children'=>[]]]];
+                $baseline['builderSources']=[];
+                $baseline['fields']=[];
+                $values=array_intersect_key($input,array_flip(['description','seoTitle','featuredImage','featuredAlt']));
+                $entry=$this->applyValues($baseline,$values+['title'=>$title,'content'=>'','builderDocument'=>$document]);
+                PageBuilder::validateAuthorDocument($document,$entry['builderSources']);
+                $publishing=$intent==='publish';
+                $entry['fields']=Fields::clean($site,$newCategory,$input['fields']??[],[],$publishing);
+                $caps=EditorAccess::resolve($account);
+                if ($publishing && !Access::enabled($account,'workspace:publishing')) throw new \InvalidArgumentException('Publishing is locked for this account.');
+                EditorAccess::assertPage($baseline,$entry,$caps,$publishing);
+                Workspace::assertPage($baseline,$entry,Workspace::rules($account));
+                Access::assertModules($account,$document,$baseline['builderDocument']);
+                if ($intent==='preview') return $entry;
+                if ($publishing) {
+                    $entry['wasPublished']=true;
+                    $entry['publishedAt']=gmdate('c');
+                    $live=$this->published();
+                    $live['pages'][$id]=$entry;
+                    $release=$this->build($live);
+                }
+                $site['pages'][$id]=$entry;
+                $this->write($this->root.'/workspace.json',$site);
+                if ($publishing) $this->activate($release);
+                return $entry;
+            }
             if($kind==='article'&&PageBuilder::enabled()&&!isset($site['pages'][$id]['template'])&&!isset($site['pages'][$id]['builderDocument'])){
-                $site['pages'][$id]['builderDocument']=['version'=>1,'nodes'=>[['id'=>'post-paragraph','type'=>'element','module'=>'paragraph','tag'=>'p','props'=>[],'children'=>[['id'=>'post-text','type'=>'text','text'=>'Write your article here.']]]]];
+                $site['pages'][$id]['builderDocument']=['version'=>1,'nodes'=>[['id'=>'post-paragraph','type'=>'element','module'=>'paragraph','tag'=>'p','props'=>[],'children'=>$autoDraft?[]:[['id'=>'post-text','type'=>'text','text'=>'Write your article here.']]]]];
                 $site['pages'][$id]['builderSources']=[];$site['pages'][$id]['content']=PageBuilder::render($site['pages'][$id]['builderDocument'],[]);
             }
+            if($autoDraft){$site['pages'][$id]['autoDraft']=true;$site['pages'][$id]['title']='';}
             $this->write($this->root.'/workspace.json',$site);
-            return $id;
+            return $site['pages'][$id];
         });
     }
 
@@ -552,7 +629,7 @@ final class Store
     {
         $this->locked(function () use ($id,$published,$actor) {
             $page = $this->workspace()['pages'][$id]??null;
-            if (!$page || isset($page['trashedAt']) || in_array($page['path'],['/','/en/'],true)) throw new \InvalidArgumentException('This publication cannot be changed here.');
+            if (!$page || !empty($page['autoDraft']) || isset($page['trashedAt']) || (!$published&&Languages::isHome($this->workspace(),$page['path']))) throw new \InvalidArgumentException('This publication cannot be changed here.');
             $account = $this->accessAccount($actor);
             foreach ([Access::contentFeature($page),'publishFromList','editor:publish','workspace:publishing'] as $feature) {
                 if (!Access::enabled($account,$feature)) throw new \InvalidArgumentException('Publishing is locked for this account.');
@@ -560,7 +637,7 @@ final class Store
             if($published)Plugins::requirePage($this->workspace(),$page);
             $live = $this->published();
             if ($published && !isset($live['pages'][$id])) {
-                if ($page['kind']==='article') $page['fields']=Fields::clean($this->workspace(),$page['category']??SiteOptions::defaults($this->workspace())['default_category'],[],$page['fields']??[]);
+                if (in_array($page['kind'],['page','article'],true)) $page['fields']=Fields::clean($this->workspace(),$page['category']??SiteOptions::defaults($this->workspace())['default_category'],[],$page['fields']??[],true,$page['kind']);
                 $live['pages'][$id]=$page;
             }
             elseif (!$published) unset($live['pages'][$id]);
@@ -605,7 +682,7 @@ final class Store
         $this->locked(function () use ($id,$action) {
             $site = $this->workspace();
             $page = $site['pages'][$id] ?? throw new \OutOfBoundsException('Content not found.');
-            if (!in_array($page['kind'],['page','article'],true) || in_array($page['path'],['/','/en/'],true)) {
+            if (!in_array($page['kind'],['page','article'],true) || Languages::isHome($site,$page['path'])) {
                 throw new \InvalidArgumentException('This page is required for the website.');
             }
             $live = $this->published();
@@ -669,10 +746,73 @@ final class Store
             $before=SiteLayout::page($site,$locale,$slot);$after=$before;$after['builderDocument']=$input['document'];
             Workspace::assertPage($before,$after,Workspace::rules($account));
             $part=['version'=>$base['version']+1,'updatedAt'=>gmdate('c'),'enabled'=>$input['enabled']??true,'document'=>$input['document'],'sources'=>PageBuilder::usedSources($input['document'],$sources)];
-            $site['globalLayouts'][$locale][$slot]=$part;
-            if($input['publish']){$live=$this->published();$live['globalLayouts'][$locale][$slot]=$part;$release=$this->build($live);}
+            $site['globalLayouts'][$locale][$slot]=$part;unset($site['layoutSets']['default']['parts'][$locale][$slot]);
+            if($input['publish']){$live=$this->published();$live['globalLayouts'][$locale][$slot]=$part;unset($live['layoutSets']['default']['parts'][$locale][$slot]);$release=$this->build($live);}
             $this->write($this->root.'/workspace.json',$site);if(isset($release))$this->activate($release);
             return ['layout'=>$part,'page'=>SiteLayout::page($site,$locale,$slot),'published'=>$input['publish']];
+        });
+    }
+
+    public function ensureVitaDetails(): void {
+        $site=$this->workspace();if(self::starterOf($site)!=='vita'||!empty($site['vitaDetailsVersion']))return;
+        $this->locked(function(){
+            $site=$this->workspace();if(!empty($site['vitaDetailsVersion']))return;
+            $this->write($this->root.'/backups/before-content-details-'.gmdate('YmdHis').'.json',$site);
+            $next=Fields::withVitaDetails($site);$live=Fields::withVitaDetails($this->published());
+            $release=$this->build($live);$this->write($this->root.'/workspace.json',$next);$this->activate($release);
+        });
+    }
+
+    public function ensureVitaLayouts(): void
+    {
+        if(Store::starterOf($this->workspace())!=='vita'||!empty($this->workspace()['vitaLayoutSetsVersion']))return;
+        $this->locked(function(){
+            $site=$this->workspace();if(!empty($site['vitaLayoutSetsVersion']))return;
+            $site=LayoutSets::withVitaDefaults($site);$live=LayoutSets::withVitaDefaults($this->published());
+            $release=$this->build($live);$this->write($this->root.'/workspace.json',$site);$this->activate($release);
+        });
+    }
+
+    /** Save presentation rules without publishing page drafts. */
+    public function updateLayoutSets(array $input,string $author='owner'): array
+    {
+        return $this->locked(function()use($input,$author){
+            $site=$this->workspace();if(($input['version']??null)!==($site['layoutSetsVersion']??1))throw new Conflict('Site layouts changed. Reload this screen.');
+            $account=$this->accessAccount($author);$caps=EditorAccess::resolve($account);
+            if(!$caps['design']||!$caps['shared']||!Access::enabled($account,'siteDesign')||!Access::enabled($account,'workspace:globalStyles'))throw new \InvalidArgumentException('Shared layout editing is locked for this account.');
+            if(($input['operation']??'')==='publish'&&(!$caps['publish']||!Access::enabled($account,'workspace:publishing')))throw new \InvalidArgumentException('Publishing is locked for this account.');
+            if(($input['operation']??'')==='paste-area'){
+                $base=LayoutSets::load($site,$input['id']??'',$input['locale']??'',$input['slot']??'');$source=LayoutSets::load($site,$input['sourceId']??'',$input['sourceLocale']??'',$input['slot']??'');
+                PageBuilder::validate($source['document'],$source['sources'],($input['slot']??'')==='body',array_keys((new FileMedia($this,dirname(__DIR__,2).'/public'))->files(false)),($input['slot']??'')==='body');Access::assertModules($account,$source['document'],$base['document']);
+            }
+            $site=LayoutSets::change($site,$input);$site['layoutSetsVersion']=($site['layoutSetsVersion']??1)+1;
+            if(($input['operation']??'')==='publish'){
+                $live=$this->published();foreach(['layoutSets','layoutSetsVersion','layoutSetLibrary','globalLayouts'] as $key)if(isset($site[$key]))$live[$key]=$site[$key];
+                $release=$this->build($live);
+            }
+            $this->write($this->root.'/workspace.json',$site);if(isset($release))$this->activate($release);
+            return ['sets'=>LayoutSets::all($site),'library'=>$site['layoutSetLibrary']??[],'version'=>$site['layoutSetsVersion']];
+        });
+    }
+
+    public function updateLayoutPart(string $setId,string $locale,string $slot,array $input,string $author='owner'): array
+    {
+        return $this->locked(function()use($setId,$locale,$slot,$input,$author){
+            $site=$this->workspace();$base=LayoutSets::load($site,$setId,$locale,$slot);
+            if(($input['version']??null)!==$base['version'])throw new Conflict('This layout area changed. Reload the editor.');
+            $account=$this->accessAccount($author);$caps=EditorAccess::resolve($account);$publish=($input['publish']??false)===true;
+            if(!$caps['design']||!$caps['shared']||!Access::enabled($account,'siteDesign')||!Access::enabled($account,'workspace:globalStyles'))throw new \InvalidArgumentException('Shared layout editing is locked for this account.');
+            if($publish&&(!$caps['publish']||!Access::enabled($account,'workspace:publishing')))throw new \InvalidArgumentException('Publishing is locked for this account.');
+            $sources=PageBuilder::sources($base['sources'],$site);$document=$input['document']??[];
+            PageBuilder::validate($document,$sources,$slot==='body',array_keys((new FileMedia($this,dirname(__DIR__,2).'/public'))->files(false)),$slot==='body');
+            Access::assertModules($account,$document,$base['document']);
+            if(count($document['nodes'])!==1||($document['nodes'][0]['tag']??'')!==($slot==='body'?'main':$slot))throw new \InvalidArgumentException('Keep one matching root in this layout area.');
+            $before=LayoutSets::page($site,$setId,$locale,$slot);$after=$before;$after['builderDocument']=$document;Workspace::assertPage($before,$after,Workspace::rules($account));
+            $part=['version'=>$base['version']+1,'mode'=>'custom','preserveBody'=>!empty($base['preserveBody'])&&!str_contains(json_encode($document),'"binding":"title"'),'updatedAt'=>gmdate('c'),'document'=>$document,'sources'=>PageBuilder::usedSources($document,$sources)];
+            $sets=LayoutSets::all($site);$sets[$setId]['parts'][$locale][$slot]=$part;$site['layoutSets']=$sets;$site['layoutSetsVersion']=($site['layoutSetsVersion']??1)+1;
+            if($publish){$live=$this->published();$liveSets=LayoutSets::all($live);if(!isset($liveSets[$setId]))throw new \InvalidArgumentException('Apply the layout assignments before publishing this area.');$liveSets[$setId]['parts'][$locale][$slot]=$part;$live['layoutSets']=$liveSets;$release=$this->build($live);}
+            $this->write($this->root.'/workspace.json',$site);if(isset($release))$this->activate($release);
+            return ['layout'=>$part,'page'=>LayoutSets::page($site,$setId,$locale,$slot),'published'=>$publish];
         });
     }
 
@@ -697,11 +837,49 @@ final class Store
         });
     }
 
+    public function configureLanguages(array $locales,array $homes,int $version): void
+    {
+        $this->locked(function()use($locales,$homes,$version){
+            $site=$this->workspace();if($site['configVersion']!==$version)throw new Conflict('Settings changed in another session. Reload this screen.');
+            $live=$this->published();$next=Languages::rebase($site,$locales,$homes);
+            $liveHomes=[];foreach($homes as $code=>$id)if(isset($live['pages'][$id]))$liveHomes[$code]=$id;
+            if(!Languages::same($locales[0],Languages::primary($site))&&!isset($live['pages'][Languages::homeId($next,$locales[0])]))throw new \InvalidArgumentException('Create and publish a homepage in the new default language first.');
+            $published=Languages::rebase($live,$locales,$liveHomes);
+            $next=Plugins::set($next,'multilingual',count($locales)>1);$published=Plugins::set($published,'multilingual',count($locales)>1);
+            $next['configVersion']++;$published['configVersion']=$next['configVersion'];
+            $release=$this->build($published);$this->write($this->root.'/workspace.json',$next);$this->activate($release);
+        });
+    }
+
+    public function createTranslation(string $sourceId,string $locale,string $actor): string
+    {
+        $site=$this->workspace();$source=$site['pages'][$sourceId]??throw new \OutOfBoundsException('Content not found.');
+        if(!Plugins::enabled($site,'multilingual')||!Languages::enabled($site,$locale)||Languages::same($source['locale'],$locale))throw new \InvalidArgumentException('Choose an enabled translation language.');
+        $account=$this->accessAccount($actor);if(!Access::enabled($account,Access::contentFeature($source)))throw new \InvalidArgumentException('This content is locked.');
+        $group=($source['translationKey']??'')?:'translation-'.bin2hex(random_bytes(8));
+        foreach($site['pages'] as $p)if(($p['translationKey']??null)===$group&&Languages::same($p['locale'],$locale))throw new \InvalidArgumentException('A translation already exists, possibly in Trash.');
+        if($source['path']===Languages::prefix($site,$source['locale']))foreach($site['pages'] as $p)if($p['path']===Languages::prefix($site,$locale))throw new Conflict('A page already uses this URL.');
+        $slug=basename(trim($source['path'],'/'))?:'home';
+        $id=$this->createEntry(['title'=>$source['title'],'slug'=>$slug,'locale'=>$locale,'kind'=>$source['kind'],'category'=>$source['category']??SiteOptions::defaults($site)['default_category']],$actor);
+        $this->locked(function()use($id,$sourceId,$source,$locale,$group){
+            $site=$this->workspace();$created=$site['pages'][$id];
+            foreach(['content','footer','builderDocument','builderSources','template','themeFields','themeImageSettings','themeHiddenSections','featuredImage','featuredAlt','fields','contactForm','seoTitle','description'] as $key)if(isset($source[$key]))$created[$key]=$source[$key];
+            if($source['path']===Languages::prefix($site,$source['locale'])){
+                $path=Languages::prefix($site,$locale);foreach($site['pages'] as $p)if($p['id']!==$id&&$p['path']===$path)throw new Conflict('A page already uses this URL.');$created['path']=$path;
+            }
+            $created['translationKey']=$group;$site['pages'][$id]=$created;$site['pages'][$sourceId]['translationKey']=$group;$site['pages'][$sourceId]['version']++;
+            $live=$this->published();if(isset($live['pages'][$sourceId]))$live['pages'][$sourceId]['translationKey']=$group;
+            $release=$this->build($live);$this->write($this->root.'/workspace.json',$site);$this->activate($release);
+        });
+        return $id;
+    }
+
     public function updateSiteSettings(array $settings, int $version): void
     {
         $this->locked(function () use ($settings,$version) {
             $site = $this->workspace();
             if ($site['configVersion'] !== $version) throw new Conflict('Settings changed in another session. Reload this screen.');
+            if(isset($settings['language'])&&!Languages::same($settings['language'],Languages::primary($site)))throw new \InvalidArgumentException('Change the default website language in Languages setup.');
             if (isset($settings['categories'])) {
                 foreach ($site['pages'] as $page) {
                     if (isset($page['category']) && !isset($settings['categories'][$page['category']])) throw new \InvalidArgumentException('Reassign articles before removing a category they use.');
@@ -817,21 +995,22 @@ final class Store
 
     public function updateMediaMetadata(string $source, array $input): array
     {
-        $values = [];
-        foreach (\App\Service\MediaMetadata::LIMITS as $field=>$limit) $values[$field] = self::field($input,$field,$limit);
-        $this->mergeMediaMetadata([$source=>$values]);
-        return $values;
+        return $this->locked(function()use($source,$input){
+            $site=$this->workspace();$locale=Languages::locale(self::field($input,'locale',10)?:Languages::primary($site));
+            if(!Languages::enabled($site,$locale))throw new \InvalidArgumentException('Choose an enabled website language.');
+            $values=[];foreach(\App\Service\MediaMetadata::LIMITS as $field=>$limit)$values[$field]=self::field($input,$field,$limit);
+            $before=$this->mediaMetadata();$metadata=$before;$current=$metadata[$source]??[];
+            $current['translations'][$locale]=$values;if(Languages::same($locale,Languages::primary($site)))$current=array_replace($current,$values);
+            $metadata[$source]=$current;$this->write($this->root.'/media.json',$metadata);
+            try{$live=$this->published();$live['mediaMetadata']=$metadata;$release=$this->build($live);$this->activate($release);}catch(\Throwable $error){$this->write($this->root.'/media.json',$before);throw $error;}
+            return MediaLocalization::resolve($current,$locale);
+        });
     }
 
-    public function updateMediaAlt(string $source, array $input): array
+    public function updateMediaAlt(string $source,array $input): array
     {
-        $alt = self::field($input,'alt_text',\App\Service\MediaMetadata::LIMITS['alt_text']);
-        return $this->locked(function () use ($source,$alt) {
-            $metadata = $this->mediaMetadata();
-            $metadata[$source]['alt_text'] = $alt;
-            $this->write($this->root.'/media.json',$metadata);
-            return $metadata[$source];
-        });
+        $locale=$input['locale']??Languages::primary($this->workspace());$current=MediaLocalization::resolve($this->mediaMetadata()[$source]??[],$locale);
+        return $this->updateMediaMetadata($source,array_replace($current,['locale'=>$locale,'alt_text'=>$input['alt_text']??'']));
     }
 
     public function mergeMediaMetadata(array $details): void
@@ -1051,10 +1230,12 @@ final class Store
 
     public function setProfileLanguage(string $id,string $language): void
     {
+        if ($language!=='' && !\App\Service\AdminTranslations::supported($language)) throw new \InvalidArgumentException('Unsupported dashboard language.');
         $this->locked(function()use($id,$language) {
             $file = $this->root.'/profiles.json';
             $profiles = is_file($file)?$this->read($file):[];
-            $profiles[$id]['language'] = $language;
+            if ($language==='') unset($profiles[$id]['language']);
+            else $profiles[$id]['language'] = $language;
             $this->write($file,$profiles);
         });
     }
@@ -1187,14 +1368,16 @@ final class Store
     private function build(array $site): string
     {
         StoragePolicy::requireDiskSpace($this->root);
+        $site['pages']=array_filter($site['pages'],static fn($page)=>empty($page['autoDraft']));
         $site['presentationVersion'] = Renderer::PRESENTATION_VERSION;
         $previous=$this->ready()?$this->published():null;
         $previousBase=$previous?$this->releasePath($this->current()).'/site/':null;
+        $site['mediaMetadata']=$site['mediaMetadata']??$this->mediaMetadata();
         $globals=array_diff_key($site,['pages'=>true,'renderFingerprints'=>true]);
-        if(($site['homepage']??'theme')==='static')$globals['homepageContent']=array_intersect_key($site['pages'],array_flip(array_filter([$site['home_de']??'',$site['home_en']??''])));
+        if(($site['homepage']??'theme')==='static')$globals['homepageContent']=array_intersect_key($site['pages'],array_flip(array_filter(array_map(fn($l)=>Languages::homeId($site,$l),Languages::active($site)))));
         $globals['pageIndex']=array_map(static fn(array $p):array=>array_intersect_key($p,array_flip(['id','path','title','kind','locale','wasPublished','trashedAt'])),$site['pages']);
         $globals['articles']=array_filter($site['pages'],static fn(array $p):bool=>$p['kind']==='article');
-        $code='';foreach(['Store.php','PageBuilder.php','SitePublisher.php','SitePackage.php','SharedChrome.php','SiteLayout.php','Renderer.php','EmbedPolicy.php','Consent.php','Seo.php','SiteIcon.php','MediaRoutes.php','ImageDelivery.php','SiteOptions.php','Sections.php','Assets.php','Newsletter.php','CareOptions.php','Categories.php','Fields.php','Plugins.php'] as $source)$code.=hash_file('sha256',__DIR__.'/'.$source);
+        $code='';foreach(['Store.php','PageBuilder.php','BuilderAdvanced.php','SitePublisher.php','SitePackage.php','SharedChrome.php','SiteLayout.php','Renderer.php','EmbedPolicy.php','Consent.php','Seo.php','SiteIcon.php','MediaRoutes.php','ImageDelivery.php','SiteOptions.php','Languages.php','MediaLocalization.php','Navigation.php','Sections.php','Assets.php','Newsletter.php','CareOptions.php','Categories.php','Fields.php','Plugins.php'] as $source)$code.=hash_file('sha256',__DIR__.'/'.$source);
         $code.=hash_file('sha256',dirname(__DIR__,2).'/plugins/events/Plugin.php').hash_file('sha256',dirname(__DIR__,2).'/plugins/announcements/Plugin.php');
         $globalKey=hash('sha256',json_encode($globals,JSON_THROW_ON_ERROR).$code.Assets::siteVersion($site));
         $fingerprints=[];
@@ -1222,11 +1405,19 @@ final class Store
                 $urls[] = '<url><loc>'.htmlspecialchars($site['origin'].$path,ENT_XML1|ENT_QUOTES,'UTF-8').'</loc>'.$lastmod.'</url>';
             }
         }
+        if(Plugins::enabled($site,'events'))foreach($site['pages'] as $eventListing){
+            if(empty($eventListing['eventArchive'])||!Plugins::visible($site,$eventListing))continue;
+            foreach(SiteOptions::defaults($site)['categories'] as $slug=>$name){if(!str_starts_with($slug,'event-'))continue;
+                $path=Navigation::categoryUrl($site,$eventListing['locale'],$slug,true);if(isset($paths[$path]))continue;
+                $copy=$eventListing;$copy['path']=$path;$copy['eventCategory']=$slug;$copy['title']=is_array($name)?($name['name']??$slug):$name;$copy['translationKey']=null;
+                $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($copy,$site));$paths[$path]=true;
+            }
+        }
         foreach ($site['pages'] as $page) {
-            if ($page['kind']!=='archive') continue;
+            if ($page['kind']!=='archive'||!Plugins::visible($site,$page)) continue;
             $last = (int)ceil(count(Renderer::articles($site,$page['locale']))/($site['posts_per_page']??9));
             for ($number = 2; $number <= $last; $number++) {
-                $path = Renderer::archiveNumberPath($page['locale'],$number);
+                $path = Renderer::archiveNumberPath($page['locale'],$number,$site);
                 if (isset($paths[$path])) continue;
                 $copy = $page;
                 $copy['path'] = $path;
@@ -1235,16 +1426,27 @@ final class Store
                 $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($copy,$site));
             }
             foreach (array_keys(SiteOptions::defaults($site)['categories']) as $slug) {
-                $path = Renderer::archivePath($page['locale']).'category/'.$slug.'/';
-                $in = array_merge([$slug],Categories::descendants($site,$slug));
-                $has = array_filter(Renderer::articles($site,$page['locale']),static fn(array $a):bool=>in_array($a['category']??'',$in,true));
-                if (isset($paths[$path])||!$has) continue;
+                $path = Renderer::archivePath($page['locale'],$site).'category/'.$slug.'/';
+                if (isset($paths[$path])) continue;
                 $copy = $page;
                 $copy['path'] = $path;
                 $copy['archiveCategory'] = $slug;
                 $copy['archiveNumber'] = 1;
                 $copy['translationKey'] = null;
                 $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($copy,$site));
+            }
+        }
+        // A category picked for navigation also works on starters without a dedicated blog page.
+        foreach($site['navigationMenus']??[] as $menu){
+            if(!Languages::enabled($site,$menu['locale']))continue;
+            foreach($menu['items'] as $item){
+                if($item['type']!=='category'||!isset(SiteOptions::defaults($site)['categories'][$item['ref']??'']))continue;
+                $path=Navigation::categoryUrl($site,$menu['locale'],$item['ref']);if(isset($paths[$path]))continue;
+                $home=$site['pages'][Languages::homeId($site,$menu['locale'])]??null;if(!$home)foreach($site['pages'] as $candidate)if(Languages::same($candidate['locale'],$menu['locale'])&&$candidate['path']===Languages::prefix($site,$menu['locale'])){$home=$candidate;break;}if(!$home)continue;
+                $copy=$home;unset($copy['template'],$copy['builderDocument'],$copy['builderSources'],$copy['builderPreviewHtml']);
+                $copy['path']=$path;$copy['kind']='archive';$copy['archiveCategory']=$item['ref'];$copy['archiveNumber']=1;$copy['translationKey']=null;
+                $copy['title']='Blog';$copy['seoTitle']='';$copy['description']='';
+                $this->dump($base.'/site/'.ltrim($path,'/').'index.html',$this->renderer->page($copy,$site));$paths[$path]=true;
             }
         }
         if (!isset($paths['/'])) throw new \RuntimeException('A release must contain a homepage.');

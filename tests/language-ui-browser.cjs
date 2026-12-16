@@ -1,0 +1,97 @@
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {execFileSync,spawn}=require('node:child_process'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),work=fs.mkdtempSync(path.join(os.tmpdir(),'care-languages-')),php=process.env.PHP_BINARY||'php',origin='http://127.0.0.1:18390';
+const username='language-'+crypto.randomBytes(5).toString('hex'),password=crypto.randomBytes(20).toString('hex');
+(async()=>{let browser,server;try{
+ browser=await chromium.launch(process.env.CARE_BROWSER_CHANNEL?{channel:process.env.CARE_BROWSER_CHANNEL}:{});
+ for(const starter of ['vita']){
+  const data=path.join(work,starter);
+  execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--password-stdin','--origin='+origin,'--starter='+starter],{cwd:root,input:password+'\n',stdio:['pipe','pipe','pipe']});
+  const env={...process.env,CARE_FILE_ROOT:data,CARE_PAGE_BUILDER:'1',CARE_STATIC_PUBLISH:'1',CARE_FRONTEND_ORIGIN:origin,CARE_THEME_MEDIA_ROOT:path.join(root,'examples',starter,'theme')};
+  server=spawn(php,['-S','127.0.0.1:18390','-t','public','public/index.php'],{cwd:root,env,windowsHide:true,stdio:['ignore','ignore','pipe']});
+  server.stderr.on('data',d=>fs.appendFileSync(path.join(work,'server.log'),d));
+  for(let i=0;i<80;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+
+  fs.mkdirSync(path.resolve(root,'../../work/care-language-checks'),{recursive:true});
+  const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>r.request().resourceType()==='image'?r.abort():r.continue());
+  await page.goto(origin+'/manage/login/?_locale=es');await page.locator('[name=username]').fill(username);await page.locator('[name=password]').fill(password);
+  await Promise.all([page.waitForURL('**/manage/'),page.locator('button[type=submit]').click()]);
+  if(await page.locator('[data-care-guide][open]').count())await page.locator('[data-care-guide] button').click();
+  const summary=page.locator('.cms-toolbar-languages summary');await summary.click();await page.locator('h1').click();
+  assert.equal(await page.locator('.cms-toolbar-languages details').getAttribute('open'),null,'outside click closes dashboard language menu');
+  await summary.click();await page.keyboard.press('Escape');assert.equal(await page.locator('.cms-toolbar-languages details').getAttribute('open'),null);
+  await page.goto(origin+'/manage/languages/');
+  assert.equal(await page.locator('select[name=primary]').count(),0,'configured VITA does not expose a per-page language setup');
+  assert.equal(await page.locator('input[name=primary]').inputValue(),'de-AT');assert.equal(await page.locator('input[name=secondary]').inputValue(),'en-AT');
+  assert.ok((await page.locator('a[href="/manage/languages/"] use').first().getAttribute('href')).endsWith('#languages'),'language icon');
+  await page.goto(origin+'/manage/pages/');
+  const options=page.locator('.file-content-list-head details').first();await options.locator('summary').click();
+  assert.equal(await options.locator('a').first().evaluate(n=>getComputedStyle(n).color),'rgb(17, 17, 17)');
+  await page.locator('h1').click();assert.equal(await options.getAttribute('open'),null);
+  const filters=page.locator('.file-content-list-head details').nth(1);await filters.locator('summary').click();
+  assert.deepEqual(await filters.locator('[name=locale] option').evaluateAll(nodes=>nodes.map(n=>n.value)),['','de-AT','en-AT']);
+  assert.ok(await filters.locator('select').first().evaluate(n=>parseFloat(getComputedStyle(n).paddingLeft)>=10));
+  await page.keyboard.press('Escape');assert.equal(await filters.getAttribute('open'),null);
+
+  const trashForm=page.locator('.care-content-actions form[data-confirm]').first();const row=trashForm.locator('xpath=ancestor::tr');await row.hover();
+  const edit=row.locator('.care-content-actions>a').first(),trash=trashForm.locator('button');
+  assert.equal(await edit.evaluate(n=>getComputedStyle(n).paddingRight),'8px','existing action link spacing is retained');
+  assert.ok((await edit.evaluate(n=>getComputedStyle(n).textDecorationLine)).includes('underline'),'existing underline is retained');
+  assert.equal(await trash.evaluate(n=>getComputedStyle(n).color),await edit.evaluate(n=>getComputedStyle(n).color),'Trash has the same black text as other actions');
+  assert.ok(Math.abs((await edit.boundingBox()).y-(await trash.boundingBox()).y)<1,'Trash aligns with existing links');
+  await page.screenshot({path:path.resolve(root,'../../work/care-language-checks/es-row-hover.png')});
+  let nativeDialogs=0;page.on('dialog',async dialog=>{nativeDialogs++;await dialog.dismiss();});
+  await trash.click();const confirm=page.locator('dialog.care-confirm[open]');await confirm.waitFor();
+  let box=await confirm.boundingBox();assert.ok(Math.abs(box.x+box.width/2-800)<2&&Math.abs(box.y+box.height/2-500)<2,'confirmation is centred');
+  assert.equal(await confirm.locator('button').first().evaluate(n=>n===document.activeElement),true,'Cancel receives safe initial focus');
+  await page.screenshot({path:path.resolve(root,'../../work/care-language-checks/es-confirmation.png')});
+  await confirm.locator('button').first().click();assert.equal(await page.locator('dialog.care-confirm[open]').count(),0,'Cancel closes without deleting');
+  await row.hover();await trash.click();await confirm.waitFor();await page.keyboard.press('Escape');assert.equal(await page.locator('dialog.care-confirm[open]').count(),0,'Escape cancels');
+  await row.hover();await trash.click();await confirm.waitFor();await Promise.all([page.waitForURL('**/manage/trash/**'),confirm.locator('[data-confirm-accept]').click()]);
+  const purge=page.locator('form[action$="/purge/"]').first();await purge.locator('button').click();await confirm.waitFor();await confirm.locator('button').first().click();
+  await purge.locator('button').click();await confirm.waitFor();await Promise.all([page.waitForURL('**status=purge'),confirm.locator('[data-confirm-accept]').click()]);
+  assert.equal(nativeDialogs,0,'deletion uses no native browser prompts');
+  await page.goto(origin+'/manage/library/');await page.locator('.media-tile').first().waitFor();
+  assert.deepEqual(await page.locator('[data-content-locale] option').evaluateAll(ns=>ns.map(n=>n.value)),['de-AT','en-AT']);
+  await page.locator('[data-open-upload]').click();assert.ok((await page.locator('.care-file-picker').innerText()).includes('Ningún archivo seleccionado'));
+  await page.locator('.media-tile').first().click();await page.locator('[data-media-details][open]').waitFor();
+  const modal=page.locator('[data-media-details]');assert.ok((await modal.innerText()).includes('Texto alternativo'));
+  assert.ok(!(await modal.innerText()).includes('Dateiname'));
+  assert.equal(await modal.locator('[data-detail-delete]').evaluate(n=>getComputedStyle(n).borderTopWidth),'1px');
+  await modal.locator('[data-detail-locale]').selectOption('en-AT');await page.waitForTimeout(300);
+  assert.equal(await modal.locator('[name=locale]').inputValue(),'en-AT');
+  const shots=path.resolve(root,'../../work/care-language-checks');fs.mkdirSync(shots,{recursive:true});await page.screenshot({path:path.join(shots,'es-media-details.png')});
+
+  await page.keyboard.press('Escape');
+  await page.locator('[data-open-upload]').click();await page.locator('#media-files').setInputFiles(path.join(root,'public/assets/starters/team.webp'));
+  await Promise.all([page.waitForResponse(r=>r.url().includes('/manage/media/upload/')&&r.request().method()==='POST'&&r.ok()),page.locator('[data-media-upload] button[type=submit]').click()]);
+  const uploaded=page.locator('.media-tile[data-source^="/assets/uploads/"]').first();await uploaded.waitFor();const src=await uploaded.getAttribute('data-source');await uploaded.click();
+  await page.locator('[data-detail-delete]').click();await confirm.waitFor();await confirm.locator('button').first().click();assert.ok(await page.locator('[data-media-details]').isVisible(),'cancel keeps media details open');
+  await page.locator('[data-detail-delete]').click();await confirm.waitFor();
+  await Promise.all([page.waitForResponse(r=>r.url().includes('/manage/media/bulk/')&&r.request().method()==='POST'&&r.ok()),confirm.locator('[data-confirm-accept]').click()]);
+  await page.waitForFunction(source=>!document.querySelector('.media-tile[data-source="'+source+'"]'),src);
+  assert.equal(nativeDialogs,0,'media deletion uses the same styled confirmation');
+  execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php';$s=careFileStore();$site=$s->workspace();$s->configureLanguages(['en-AT','zh-Hans'],['en'=>'vita-en-home'],$site['configVersion']);"],{cwd:root,env,stdio:'pipe'});
+  await page.goto(origin+'/manage/languages/');assert.equal(await page.locator('input[name=primary]').inputValue(),'en-AT');assert.equal(await page.locator('input[name=secondary]').inputValue(),'zh-Hans');
+  await page.goto(origin+'/manage/library/');assert.deepEqual(await page.locator('[data-content-locale] option').evaluateAll(ns=>ns.map(n=>n.value)),['en-AT','zh-Hans']);
+  await page.goto(origin+'/manage/design/');const tabs=page.locator('a[href^="?menu_locale="]');assert.equal(await tabs.count(),4);assert.deepEqual(await tabs.evaluateAll(ns=>[...new Set(ns.map(n=>n.getAttribute('href')))]),['?menu_locale=en','?menu_locale=zh']);
+  await page.goto(origin+'/manage/new/?kind=page');await page.locator('.builder-toolbar').waitFor();const newId=page.url().match(/builder\/([^/]+)/)[1];const newState=await(await page.request.get(origin+'/manage/builder/'+newId+'/state/')).json();assert.equal(newState.page.locale,'en-AT');assert.equal(await page.locator('select[name=locale]').count(),0);
+  execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php';$s=careFileStore();$s->setPlugin('multilingual',false,$s->workspace()['configVersion']);"],{cwd:root,env,stdio:'pipe'});
+  await page.goto(origin+'/manage/pages/');assert.equal(await page.locator('a[href="/manage/languages/"]').count(),0);
+  assert.deepEqual(await page.locator('[name=locale] option').evaluateAll(ns=>ns.map(n=>n.value)),['','en-AT']);
+
+  await page.goto(origin+'/manage/profile/owner/');await page.locator('.care-file-picker').waitFor();assert.ok((await page.locator('.care-file-picker').innerText()).includes('Elegir archivo'),'profile picker is translated too');
+  let releaseState;const stateGate=new Promise(resolve=>releaseState=resolve);
+  await page.route('**/manage/builder/vita-en-home/state/',async route=>{await stateGate;await route.continue();});
+  await page.goto(origin+'/manage/builder/vita-en-home/',{waitUntil:'domcontentloaded'});
+  const spinner=page.locator('.care-editor-spinner').first();await spinner.waitFor();
+  const ring=await spinner.evaluate(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return {width:r.width,height:r.height,radius:s.borderRadius,animation:s.animationName};});
+  assert.ok(ring.width>=24&&Math.abs(ring.width-ring.height)<1&&ring.radius==='50%'&&ring.animation!=='none','editor displays a circular animated loading indicator');
+  releaseState();await page.locator('.builder-toolbar').waitFor();
+  assert.deepEqual(errors,[]);await page.close();
+  await new Promise(resolve=>{server.once('exit',resolve);server.kill();});server=null;
+  console.log('PASS: fixed website language pair, VITA setup, language icon, localized media, dropdown dismissal, black list controls, plugin deactivation');
+ }
+}finally{await browser?.close();server?.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

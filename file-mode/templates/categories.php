@@ -64,13 +64,13 @@ require __DIR__.'/chrome.php';
         </div>
       <?php }; ?>
       <?php $bar('top') ?>
-      <div class="cms-table-scroll"><table class="cms-content-table file-content-datagrid"><thead><tr>
+      <div class="cms-table-scroll"><table class="cms-content-table file-content-datagrid care-data-table"><thead><tr>
         <th scope="col" class="file-check-col"><input type="checkbox" data-bulk-all aria-label="<?= $t('Select all','Alle auswählen') ?>"></th>
         <th scope="col"><?= $t('Name','Name') ?></th><th scope="col"><?= $t('Description','Beschreibung') ?></th><th scope="col"><?= $t('Slug','Slug') ?></th><th scope="col"><?= $t('Count','Anzahl') ?></th></tr></thead><tbody>
       <?php foreach ($rows as $row): $slug = $row['slug']; $url = '/manage/categories/'.rawurlencode($slug).'/'; $isDefault = $slug===$default; ?>
         <tr><td class="file-check-col"><?php if (!$isDefault): ?><input type="checkbox" name="ids[]" value="<?= View::escape($slug) ?>" form="bulk-form" data-bulk-row aria-label="<?= $t('Select','Auswählen') ?> <?= View::escape($row['name']) ?>"><?php endif ?></td>
         <td><div class="care-content-title"><a class="care-content-name" href="<?= $url ?>"><?= $query===''?str_repeat('— ',$row['depth']):'' ?><?= View::escape($row['name']) ?></a><?php if ($isDefault): ?> <span class="care-homepage-label"><?= $t('Default','Standard') ?></span><?php endif ?>
-          <nav class="care-content-actions" aria-label="<?= $t('Category actions','Kategorieaktionen') ?>">
+          <nav class="care-content-actions care-row-actions" aria-label="<?= $t('Category actions','Kategorieaktionen') ?>">
             <a href="<?= $url ?>"><?= $t('Edit','Bearbeiten') ?></a>
             <a href="#quick-<?= View::escape($slug) ?>" data-quick-edit="quick-<?= View::escape($slug) ?>"><?= $t('Quick edit','Schnellbearbeitung') ?></a>
             <a href="<?= View::escape(($packageSite?\CareFile\SitePackage::frontend():'').$viewUrl($slug)) ?>" target="_blank" rel="noopener"><?= $t('View','Ansehen') ?></a>

@@ -21,7 +21,7 @@ require __DIR__.'/head.php';require __DIR__.'/chrome.php';
       <?php foreach ($tabs as $id=>$label): ?><button type="button" id="design-tab-<?= $id ?>" data-option-tab="<?= $id ?>" aria-controls="design-<?= $id ?>"><?= $label ?></button><?php endforeach ?>
     </nav>
     <section id="design-header" data-option-panel="header" aria-labelledby="design-tab-header">
-      <?php if (count($languages)>1): ?><nav class="care-admin-tabs" aria-label="<?= $t('Header and footer language','Sprache für Kopf- und Fußzeile') ?>"><a href="?menu_locale=de"<?= $locale==='de'?' aria-current="page"':'' ?>>Deutsch</a><a href="?menu_locale=en"<?= $locale==='en'?' aria-current="page"':'' ?>>English</a></nav><?php endif ?>
+      <?php if (count($languages)>1): ?><nav class="care-admin-tabs" aria-label="<?= $t('Header and footer language','Sprache für Kopf- und Fußzeile') ?>"><?php foreach($languages as $language): $code=\CareFile\Languages::code($language); ?><a href="?menu_locale=<?= $code ?>"<?= $locale===$code?' aria-current="page"':'' ?>><?= View::escape(\CareFile\Languages::CHOICES[$language]) ?></a><?php endforeach ?></nav><?php endif ?>
       <div class="care-admin-split">
         <section class="care-admin-card">
           <h2><?= $t('Header name','Name in der Kopfzeile') ?></h2>
@@ -48,7 +48,7 @@ require __DIR__.'/head.php';require __DIR__.'/chrome.php';
       <?php endif ?>
     </section>
     <section id="design-footer" data-option-panel="footer" aria-labelledby="design-tab-footer">
-      <?php if (count($languages)>1): ?><nav class="care-admin-tabs" aria-label="<?= $t('Header and footer language','Sprache für Kopf- und Fußzeile') ?>"><a href="?menu_locale=de"<?= $locale==='de'?' aria-current="page"':'' ?>>Deutsch</a><a href="?menu_locale=en"<?= $locale==='en'?' aria-current="page"':'' ?>>English</a></nav><?php endif ?>
+      <?php if (count($languages)>1): ?><nav class="care-admin-tabs" aria-label="<?= $t('Header and footer language','Sprache für Kopf- und Fußzeile') ?>"><?php foreach($languages as $language): $code=\CareFile\Languages::code($language); ?><a href="?menu_locale=<?= $code ?>"<?= $locale===$code?' aria-current="page"':'' ?>><?= View::escape(\CareFile\Languages::CHOICES[$language]) ?></a><?php endforeach ?></nav><?php endif ?>
       <section class="care-admin-card">
         <h2><?= $t('Footer text','Text in der Fußzeile') ?></h2>
         <?php if (!$footerText): ?><p><?= $t('The homepage has no editable footer text.','Die Startseite hat keinen bearbeitbaren Fußzeilentext.') ?></p><?php endif ?>

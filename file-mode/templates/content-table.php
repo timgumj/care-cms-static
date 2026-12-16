@@ -1,6 +1,6 @@
 <?php use CareFile\Renderer as View; ?>
 <div class="cms-table-scroll"><table class="cms-content-table">
-<thead><tr><th scope="col"><?= $t('Title','Titel') ?></th><th scope="col"><?= $t('Language','Sprache') ?></th><th scope="col">Status</th><th scope="col"><?= $t('Updated','Aktualisiert') ?></th></tr></thead>
+<thead><tr><th scope="col"><?= $t('Title','Titel') ?></th><th scope="col"><?= $t('Language','Sprache') ?></th><th scope="col"><?= $t('Status','Status') ?></th><th scope="col"><?= $t('Updated','Aktualisiert') ?></th></tr></thead>
 <tbody>
 <?php foreach ($entries as $page):
     $id = $page['id'];
@@ -22,7 +22,7 @@
         </form>
       </details><?php endif ?>
       <?php if ($published): ?><a href="<?= View::escape($page['path']) ?>"><?= $t('View','Ansehen') ?> <?= studioIcon('arrow-up-right') ?></a><?php endif ?>
-      <?php if (!in_array($page['path'],['/','/en/'],true)): ?>
+      <?php if (!\CareFile\Languages::isHome($site,$page['path'])): ?>
       <form method="post" action="/manage/content/<?= rawurlencode($id) ?>/trash/"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><button type="submit"><?= $t('Move to Trash','In den Papierkorb') ?></button></form>
       <?php endif ?>
     </div><?php endif ?>

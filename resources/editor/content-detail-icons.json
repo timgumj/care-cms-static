@@ -1,0 +1,50 @@
+{
+  "calendar": {
+    "en": "Calendar",
+    "de": "Kalender"
+  },
+  "email": {
+    "en": "Email",
+    "de": "E-Mail"
+  },
+  "phone-call": {
+    "en": "Phone",
+    "de": "Telefon"
+  },
+  "check": {
+    "en": "Check mark",
+    "de": "Häkchen"
+  },
+  "users": {
+    "en": "People",
+    "de": "Personen"
+  },
+  "home": {
+    "en": "Home",
+    "de": "Startseite"
+  },
+  "image": {
+    "en": "Image",
+    "de": "Bild"
+  },
+  "link": {
+    "en": "Link",
+    "de": "Link"
+  },
+  "globe": {
+    "en": "Globe",
+    "de": "Globus"
+  },
+  "sun": {
+    "en": "Sun",
+    "de": "Sonne"
+  },
+  "info": {
+    "en": "Information",
+    "de": "Information"
+  },
+  "medication": {
+    "en": "Medicine",
+    "de": "Medikament"
+  }
+}

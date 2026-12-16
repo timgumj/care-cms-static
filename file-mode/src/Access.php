@@ -22,7 +22,7 @@ final class Access
     ];
 
     public const PLUGINS = [
-        'forms'=>'forms','booking'=>'booking','newsletter'=>'newsletter','cookie-consent'=>'cookieConsent',
+        'multilingual'=>'siteSettings','forms'=>'forms','booking'=>'booking','newsletter'=>'newsletter','cookie-consent'=>'cookieConsent',
         'google-sheets'=>'googleSheets','google-maps'=>'googleMaps','connect'=>'connections','support-email'=>'supportEmail',
     ];
 
@@ -62,7 +62,7 @@ final class Access
         $screen = $parts[1]??'';
         $sub = $parts[2]??'';
         return match ($screen) {
-            'team-access'=>'access','accounts'=>'accounts','design'=>'siteDesign','care-options'=>'siteOptions',
+            'languages'=>'siteSettings','team-access'=>'access','accounts'=>'accounts','site-layouts','design'=>'siteDesign','care-options'=>'siteOptions',
             'menus'=>'menus','starter'=>'starter','categories'=>'categories','fields'=>'customFields',
             'plugins'=>self::PLUGINS[$sub]??'plugins',
             'integrations'=>match($sub) {'google'=>'googleSheets','consent'=>'cookieConsent','newsletter'=>'newsletter',default=>'plugins'},

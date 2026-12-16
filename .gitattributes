@@ -2,3 +2,6 @@
 *.woff2 binary
 *.ttf binary
 *.png binary
+
+# Translated sentence fragments retain their intentional final spaces.
+resources/admin-languages/*.tsv whitespace=-blank-at-eol

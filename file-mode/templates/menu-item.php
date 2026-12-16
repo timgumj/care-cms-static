@@ -1,31 +1,12 @@
 <?php
 use CareFile\Renderer as View;
-$name = 'items['.$index.']';
-$field = 'menu_'.$index.'_';
-$empty = $t('Menu item','Menüpunkt');
+$name='items['.$index.']';$item+=['id'=>'','ref'=>'','depth'=>0,'titleAttribute'=>'','classes'=>'','new_tab'=>false,'button'=>false];
+$typeLabel=match($item['type']){'category'=>$t('Category','Kategorie'),'event-category'=>$t('Event category','Veranstaltungskategorie'),'custom'=>$t('Custom link','Individueller Link'),default=>$t('Content','Inhalt')};
 ?>
-<section class="menu-item" data-menu-item>
-<div class="menu-item-bar">
-  <button type="button" class="menu-drag" draggable="true" data-menu-drag aria-label="<?= $t('Drag to reorder','Zum Sortieren ziehen') ?>"><?= studioIcon('grip') ?></button>
-  <button type="button" data-menu-details data-empty-label="<?= $empty ?>" aria-expanded="true"><span aria-hidden="true"><?= studioIcon('chevron-down') ?></span><span data-menu-label><?= View::escape($item['title'] ?: $empty) ?></span></button>
-  <div class="menu-item-actions">
-    <button type="button" data-menu-up aria-label="<?= $t('Move up','Nach oben') ?>"><?= studioIcon('arrow-up') ?></button>
-    <button type="button" data-menu-down aria-label="<?= $t('Move down','Nach unten') ?>"><?= studioIcon('arrow-down') ?></button>
-    <button type="button" data-menu-remove><?= $t('Remove from menu','Aus dem Menü entfernen') ?></button>
-  </div>
-</div>
-<div class="menu-item-fields">
-  <div><label for="<?= $field ?>title"><?= $t('Navigation label','Menütitel') ?></label><input id="<?= $field ?>title" name="<?= $name ?>[title]" value="<?= View::escape($item['title']) ?>" maxlength="100" required data-menu-title></div>
-  <div class="file-menu-type"><label for="<?= $field ?>type"><?= $t('Link type','Linktyp') ?></label><select id="<?= $field ?>type" name="<?= $name ?>[type]" data-menu-type>
-    <option value="page" <?= $item['type']==='page'?'selected':'' ?>><?= $t('Page or article','Seite oder Artikel') ?></option><option value="custom" <?= $item['type']==='custom'?'selected':'' ?>><?= $t('Custom link','Individueller Link') ?></option>
-  </select></div>
-  <div class="menu-item-destination" data-menu-page><label for="<?= $field ?>page_path"><?= $t('Page or article','Seite oder Artikel') ?></label>
-    <select id="<?= $field ?>page_path" name="<?= $name ?>[page_path]" data-menu-page-select><option value=""><?= $t('Choose content','Inhalt auswählen') ?></option>
-    <?php if ($item['type']==='page' && $item['url'] && !in_array($item['url'],array_column($pages,'path'),true)): ?><option value="<?= View::escape($item['url']) ?>" selected><?= View::escape($item['url']) ?> · <?= $t('Unavailable','Nicht verfügbar') ?></option><?php endif ?>
-    <?php foreach ($pages as $page): ?><option value="<?= View::escape($page['path']) ?>" data-page-title="<?= View::escape($page['title']) ?>" <?= $item['type']==='page' && $item['url']===$page['path']?'selected':'' ?>><?= View::escape($page['title'].' · '.$page['path']) ?></option><?php endforeach ?>
-    </select>
-  </div>
-  <div class="menu-item-destination" data-menu-custom><label for="<?= $field ?>custom_url"><?= $t('Custom URL','Individuelle URL') ?></label><input id="<?= $field ?>custom_url" name="<?= $name ?>[custom_url]" value="<?= $item['type']==='custom'?View::escape($item['url']):'' ?>" maxlength="2048"></div>
-  <label class="menu-checkbox"><input type="checkbox" name="<?= $name ?>[new_tab]" value="1" <?= $item['new_tab']?'checked':'' ?>><?= $t('Open in a new tab','In neuem Tab öffnen') ?></label>
-  <label class="menu-checkbox"><input type="checkbox" name="<?= $name ?>[button]" value="1" <?= $item['button']?'checked':'' ?>><?= $t('Display as a button','Als Schaltfläche anzeigen') ?></label>
-</div></section>
+<section class="menu-item" data-menu-item style="--menu-depth:<?=(int)$item['depth']?>">
+<input type="hidden" name="<?=$name?>[id]" value="<?=View::escape($item['id'])?>" data-item-id><input type="hidden" name="<?=$name?>[depth]" value="<?=(int)$item['depth']?>" data-item-depth><input type="hidden" name="<?=$name?>[type]" value="<?=View::escape($item['type'])?>" data-item-type><input type="hidden" name="<?=$name?>[ref]" value="<?=View::escape($item['ref'])?>" data-item-ref>
+<div class="menu-item-bar"><input type="checkbox" data-item-selected hidden aria-label="<?=$t('Select menu item','Menüpunkt auswählen')?>"><button type="button" class="menu-drag" data-menu-drag aria-label="<?=$t('Drag to reorder','Zum Sortieren ziehen')?>"><?=studioIcon('grip')?></button><button type="button" data-menu-details aria-expanded="false"><strong data-menu-label><?=View::escape($item['title'])?></strong><small data-menu-sub <?=$item['depth']?'':'hidden'?>><?=$t('Submenu item','Untermenüpunkt')?></small><span class="menu-item-type"><?=View::escape($typeLabel)?></span><?=studioIcon('chevron-down')?></button></div>
+<div class="menu-item-fields" hidden><label><?=$t('Navigation label','Menütitel')?><input name="<?=$name?>[title]" value="<?=View::escape($item['title'])?>" maxlength="100" required data-menu-title></label><label><?=$t('URL','URL')?><input name="<?=$name?>[url]" value="<?=View::escape($item['url'])?>" maxlength="2048" required <?=$item['type']==='custom'?'':'readonly'?> data-item-url></label><label><?=$t('Title attribute','Titelattribut')?><input name="<?=$name?>[titleAttribute]" value="<?=View::escape($item['titleAttribute'])?>" maxlength="200"></label><label><?=$t('CSS classes (optional)','CSS-Klassen (optional)')?><input name="<?=$name?>[classes]" value="<?=View::escape($item['classes'])?>" maxlength="200"></label>
+<label class="menu-check"><input type="checkbox" name="<?=$name?>[new_tab]" value="1" <?=$item['new_tab']?'checked':''?>><?=$t('Open in a new tab','In neuem Tab öffnen')?></label><label class="menu-check"><input type="checkbox" name="<?=$name?>[button]" value="1" <?=$item['button']?'checked':''?>><?=$t('Display as a button','Als Schaltfläche anzeigen')?></label>
+<label><?=$t('Menu parent','Übergeordneter Menüpunkt')?><select data-menu-parent><option value=""><?=$t('No parent','Kein übergeordneter Eintrag')?></option></select></label><label><?=$t('Menu order','Menüreihenfolge')?><select data-menu-position></select></label>
+<div class="menu-item-movement"><button type="button" data-menu-up><?=$t('Move up','Nach oben')?></button><button type="button" data-menu-down><?=$t('Move down','Nach unten')?></button><button type="button" data-menu-indent><?=$t('Indent','Einrücken')?></button><button type="button" data-menu-outdent><?=$t('Outdent','Ausrücken')?></button></div><div class="menu-item-original"><span><?=$t('Original destination','Ursprüngliches Ziel')?>:</span> <a href="<?=View::escape($item['url'])?>" target="_blank" rel="noopener" data-menu-original><?=View::escape($item['url'])?></a></div><button type="button" data-menu-remove><?=$t('Remove from menu','Aus dem Menü entfernen')?></button></div></section>

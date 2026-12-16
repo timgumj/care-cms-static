@@ -8,7 +8,7 @@
   window.PracticeDraftRecovery={mount(form,field,options){
     clearSaved();const user=field.dataset.recoveryUser;if(!user||user==='0')return null;
     const kind=field.dataset.recoveryKind==='post'?'post':'page',id=field.dataset.pageId&&field.dataset.pageId!=='0'?field.dataset.pageId:'new',key=prefix+user+':'+kind+':'+id+(field.dataset.recoveryField==='footerHtml'?':footer':'');
-    const english=(field.dataset.uiLocale||'de').startsWith('en'),text=(en,de)=>english?en:de;
+    const english=(field.dataset.uiLocale||'de').startsWith('en'),text=(en,de)=>globalThis.CareAdminI18n?.text(en,de)??(english?en:de);
     function controls(){return [...form.elements].filter(el=>el.name&&allowed.test(el.name)&&!el.disabled&&!['hidden','file','submit','button'].includes(el.type));}
     function capture(){const data={};controls().forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);return data;}
     let baseline=fingerprint(JSON.stringify(capture())),timer=null,changed=false,saving=false,submitting=false;

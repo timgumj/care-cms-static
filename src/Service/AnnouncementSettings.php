@@ -17,7 +17,9 @@ final class AnnouncementSettings
         return is_array($values)&&$this->valid($values)?$values:$this->defaults();
     }
     public function valid(array $values): bool {
-        foreach(['de','en'] as $locale){
+        if(!$values)return false;
+        foreach($values as $locale=>$item){
+            if(!in_array($locale,['de','en','es','fr','ar','zh'],true))return false;
             $item=$values[$locale]??null;if(!is_array($item)||!isset($item['enabled'])||!is_bool($item['enabled']))return false;
             foreach(['title'=>80,'text'=>300,'link_label'=>80,'target'=>500,'popup_text'=>5000] as $key=>$max)
                 if(!isset($item[$key])||!is_string($item[$key])||mb_strlen($item[$key])>$max||str_contains($item[$key],"\0"))return false;

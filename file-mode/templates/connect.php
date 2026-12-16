@@ -27,7 +27,7 @@ require __DIR__.'/chrome.php';
     <p><?= $t('Create with AI. Stay in control.','Mit KI gestalten. Die Kontrolle behalten.') ?></p></div>
   <div class="care-ai-heading-actions">
     <a href="/manage/plugins/"><?= $t('Back to Plugins','Zurück zu Plugins') ?></a>
-    <span class="care-ai-badge"><?= studioIcon('lock') ?> <?= $t('Draft access only','Nur Entwurfszugriff') ?></span>
+    <span class="care-ai-badge"><?= studioIcon('sliders') ?> <?= $t('Access per key','Zugriff je Schlüssel') ?></span>
   </div>
 </header>
 <?php if (!$advancedRequest && $error!==''): ?><p class="notice" role="alert"><?= View::escape($error) ?></p><?php endif ?>
@@ -48,6 +48,7 @@ require __DIR__.'/chrome.php';
         <label for="care-ai-name"><?= $t('Name your AI tool','Name Ihres KI-Werkzeugs') ?></label>
         <div><input id="care-ai-name" name="name" maxlength="60" required placeholder="<?= $t('For example, my AI assistant','Zum Beispiel mein KI-Assistent') ?>">
           <button name="action" value="ai-create" class="submit"><?= $t('Create AI editing key','KI-Bearbeitungsschlüssel erstellen') ?> <?= studioIcon('arrow-right') ?></button></div>
+        <label class="care-ai-publish-choice"><input type="checkbox" name="can_publish" value="1"> <span><?= $t('Allow publishing','Veröffentlichen erlauben') ?></span></label>
       </form><?php endif ?>
       <?php if ($newAiKey!==''): ?><div class="care-ai-new-key" role="status">
         <strong><?= $t('Your key is ready','Ihr Schlüssel ist bereit') ?></strong>
@@ -67,8 +68,8 @@ require __DIR__.'/chrome.php';
       <p class="care-ai-note"><?= $t('Key not included.','Ohne Schlüssel.') ?></p>
     </div></li>
     <li class="care-ai-step"><span class="care-ai-step-number" aria-hidden="true">03</span><div class="care-ai-step-content">
-      <h3><?= $t('Create, review, publish','Erstellen, prüfen, veröffentlichen') ?></h3>
-      <p><?= $t('Ask your AI to create a draft. Review it in Care CMS before publishing.','Bitten Sie Ihre KI um einen Entwurf. Prüfen Sie ihn vor der Veröffentlichung in Care CMS.') ?></p>
+      <h3><?= $t('Build and go live','Erstellen und live schalten') ?></h3>
+      <p><?= $t('Ask for a draft, or enable publishing for the key and tell your AI to go live.','Bitten Sie um einen Entwurf oder erlauben Sie dem Schlüssel das Veröffentlichen und weisen Sie Ihre KI an, live zu schalten.') ?></p>
     </div></li>
   </ol>
 </section>
@@ -76,8 +77,8 @@ require __DIR__.'/chrome.php';
   <section class="care-ai-info" aria-labelledby="care-ai-safety-title">
     <div class="care-ai-info-heading"><span class="care-ai-info-icon"><?= studioIcon('lock') ?></span>
     <h2 id="care-ai-safety-title"><?= $t('You’re in control','Sie behalten die Kontrolle') ?></h2></div>
-    <ul><li><?= $t('Changes are saved as drafts','Änderungen bleiben Entwürfe') ?></li>
-      <li><?= $t('Only you can publish','Nur Sie können veröffentlichen') ?></li>
+    <ul><li><?= $t('Choose publishing access for each key','Veröffentlichungszugriff je Schlüssel wählen') ?></li>
+      <li><?= $t('Switch publishing access on or off anytime','Veröffentlichungszugriff jederzeit ändern') ?></li>
       <li><?= $t('Site settings stay protected','Website-Einstellungen bleiben geschützt') ?></li></ul>
   </section>
   <section class="care-ai-keys" aria-labelledby="care-ai-keys-title">
@@ -86,8 +87,10 @@ require __DIR__.'/chrome.php';
     <?php if (!$aiKeys): ?><p class="care-ai-empty"><?= $t('No keys created yet.','Noch keine Schlüssel erstellt.') ?></p><?php endif ?>
     <?php foreach ($aiKeys as $id=>$key): ?>
     <form method="post" action="/manage/plugins/connect/" class="care-ai-key-item"><input type="hidden" name="_token" value="<?= View::escape($token) ?>"><input type="hidden" name="id" value="<?= View::escape((string)$id) ?>">
-      <div><strong><?= View::escape($key['name']) ?></strong><code><?= View::escape($key['prefix']) ?>…</code></div>
-      <button name="action" value="ai-revoke" class="cms-outline-button"><?= $t('Revoke','Widerrufen') ?></button>
+      <div class="care-ai-key-title"><strong><?= View::escape($key['name']) ?></strong><code><?= View::escape($key['prefix']) ?>…</code><small><?= !empty($key['canPublish'])?$t('Can publish','Darf veröffentlichen'):$t('Drafts only','Nur Entwürfe') ?></small></div>
+      <div class="care-ai-key-access"><label class="care-ai-publish-choice"><input type="checkbox" name="can_publish" value="1" <?= !empty($key['canPublish'])?'checked':'' ?>> <span><?= $t('Allow publishing','Veröffentlichen erlauben') ?></span></label>
+        <div class="care-ai-key-actions"><button name="action" value="ai-permissions" class="cms-outline-button"><?= $t('Save access','Zugriff speichern') ?></button><button name="action" value="ai-revoke" class="cms-outline-button"><?= $t('Revoke','Widerrufen') ?></button></div>
+      </div>
     </form>
     <?php endforeach ?>
   </section>

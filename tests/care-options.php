@@ -25,7 +25,7 @@ $p=$store->workspace()['pages'][$id];$bad=$p;$bad['path']='/en/about/';rejects(f
 $bad=$p;$bad['path']='/manage/trap/';rejects(fn()=>$store->updatePage($id,$p['version'],$bad,false),'reserved routes cannot become page URLs');
 $home=$store->workspace()['pages']['vita-en-home'];$bad=$home;$bad['path']='/en/not-home/';rejects(fn()=>$store->updatePage($home['id'],$home['version'],$bad,false),'required homepage URL remains protected');
 $p['path']='/en/next-permalink/';$store->updatePage($id,$p['version'],$p,true);expect($store->published()['aliases']['/en/permalink-test/']==='/en/next-permalink/','successive renames update redirects without chains');
-$about=$store->workspace()['pages']['vita-en-about'];$about['path']='/en/practice-story/';$store->updatePage($about['id'],$about['version'],$about,true);$live=$store->published();expect(in_array('/en/practice-story/',array_column($live['menus']['en'],'url'),true),'default navigation retains renamed pages');
+$about=$store->workspace()['pages']['vita-en-about'];$about['path']='/en/practice-story/';$store->updatePage($about['id'],$about['version'],$about,true);$live=$store->published();expect(in_array('/en/practice-story/',array_column(\CareFile\Navigation::items($live,$live['pages']['vita-en-home'],'header'),'url'),true),'default navigation retains renamed pages');
 
 $cat=['pages'=>[],'builderLibrary'=>['t1'=>['kind'=>'template'],'t2'=>['kind'=>'template']],'builderArticleTemplate'=>'t1'];
 $fcat=['pages'=>[],'builderLibrary'=>[]];
@@ -34,7 +34,8 @@ $fcat['categories']=['uncategorized'=>'Uncategorized','news'=>'News','local'=>'L
 \CareFile\Fields::save($fcat,null,'City','','select',"Vienna\nGraz",[],false,'');
 expect(array_column(\CareFile\Fields::applicable($fcat,'uncategorized'),'key')===['city'],'custom fields limited to a category are hidden elsewhere');
 expect(array_column(\CareFile\Fields::applicable($fcat,'local'),'key')===['monthly_rent','city'],'custom fields reach sub categories');
-expect(\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>'950.5','city'=>'Graz','other'=>'x'],[])===['monthly_rent'=>'950.5','city'=>'Graz'],'custom field values are saved and unknown keys dropped');
+expect(\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>'950.5','city'=>'Graz'],[])===['monthly_rent'=>'950.5','city'=>'Graz'],'declared custom field values are saved');
+rejects(fn()=>\CareFile\Fields::clean($fcat,'local',['other'=>'x'],[]),'undeclared custom fields are rejected');
 rejects(fn()=>\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>'abc'],[]),'number fields reject text');
 rejects(fn()=>\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>'1','city'=>'Paris'],[]),'choice fields reject unlisted values');
 rejects(fn()=>\CareFile\Fields::clean($fcat,'local',['monthly_rent'=>''],[]),'required fields cannot be empty');

@@ -35,27 +35,29 @@ require __DIR__.'/head.php';require __DIR__.'/chrome.php';
         <input type="hidden" name="favicon" value="<?= View::escape($values['favicon']) ?>">
         <?php if ($can('siteIcon')): ?><div class="care-admin-actions"><a class="cms-outline-button" href="/manage/settings/icon/"><?= $t('Edit website icon','Website-Icon bearbeiten') ?> <?= studioIcon('arrow-right') ?></a></div><?php endif ?>
       </div></section>
+      <section class="care-admin-card"><h2><?= $t('Administration language','Verwaltungssprache') ?></h2><div class="care-admin-fields">
+        <p><?= $t('Changes the dashboard only. Website content and languages stay unchanged.','Ändert nur die Verwaltung. Website-Inhalte und Sprachen bleiben unverändert.') ?></p>
+        <label><?= $t('Default dashboard language','Standard-Verwaltungssprache') ?><select name="admin_language"><?php foreach (\App\Service\AdminTranslations::LANGUAGES as $locale=>$name): ?><option value="<?= $locale ?>"<?= ($values['admin_language']??'en')===$locale?' selected':'' ?>><?= View::escape($name) ?></option><?php endforeach ?></select></label>
+      </div></section>
       <section class="care-admin-card"><h2><?= $t('Language and regional formats','Sprache und regionale Formate') ?></h2><div class="care-admin-fields">
-        <?php foreach (['language'=>[$t('Default content language','Standard-Inhaltssprache'),['de-AT'=>'Deutsch','en-AT'=>'English']],
+        <?php foreach (['language'=>[$t('Default content language','Standard-Inhaltssprache'),array_intersect_key(\CareFile\Languages::CHOICES,array_flip(\CareFile\Languages::active($site)))],
           'timezone'=>[$t('Time zone','Zeitzone'),array_combine(DateTimeZone::listIdentifiers(),DateTimeZone::listIdentifiers())],
           'date_format'=>[$t('Date format','Datumsformat'),array_combine(SiteSettings::DATE_FORMATS,SiteSettings::DATE_FORMATS)],
           'time_format'=>[$t('Time format','Zeitformat'),['H:i'=>$t('24-hour · 13:00','24 Stunden · 13:00 Uhr'),'g:i a'=>$t('12-hour · 1 pm','12 Stunden · 1 pm')]]] as $field=>[$label,$choices]): ?>
-          <label><?= $label ?><select name="<?= $field ?>"><?php foreach ($choices as $value=>$name): ?><option value="<?= View::escape($value) ?>"<?= $values[$field]===$value?' selected':'' ?>><?= View::escape($name) ?></option><?php endforeach ?></select></label>
+          <label><?= $label ?><select name="<?= $field ?>"<?= $field==='language'?' disabled':'' ?>><?php foreach ($choices as $value=>$name): ?><option value="<?= View::escape($value) ?>"<?= $values[$field]===$value?' selected':'' ?>><?= View::escape($name) ?></option><?php endforeach ?></select><?php if($field==='language'):?><input type="hidden" name="language" value="<?= \CareFile\Languages::primary($site) ?>"><a href="/manage/plugins/#plugin-multilingual"><?= $t('Manage website languages in the multilingual plugin.','Website-Sprachen im Mehrsprachigkeits-Plugin verwalten.') ?></a><?php endif?></label>
         <?php endforeach ?>
       </div></section>
     <?php else: ?>
-      <?php $enabledLanguages=\CareFile\SiteOptions::languages($values);$languageMode=count($enabledLanguages)>1?'de,en':substr($enabledLanguages[0],0,2); ?>
+      <?php $enabledLanguages=\CareFile\SiteOptions::languages($values); ?>
       <section class="care-admin-card"><h2><?= $t('Homepage','Startseite') ?></h2><div class="care-admin-fields">
-        <label><?= $t('Website languages','Website-Sprachen') ?><select name="website_languages" data-care-website-languages>
-          <?php foreach (['de'=>$t('German only','Nur Deutsch'),'en'=>$t('English only','Nur Englisch'),'de,en'=>$t('German and English','Deutsch und Englisch')] as $value=>$label): ?><option value="<?= $value ?>"<?= $languageMode===$value?' selected':'' ?>><?= $label ?></option><?php endforeach ?>
-        </select></label>
+        <p><a href="/manage/plugins/#plugin-multilingual"><?= $t('Manage website languages in the multilingual plugin.','Website-Sprachen im Mehrsprachigkeits-Plugin verwalten.') ?></a></p>
         <label><?= $t('Homepage displays','Anzeige der Startseite') ?><select name="homepage">
           <?php foreach (['theme'=>$t('Built-in homepage','Vorhandene Startseite'),'static'=>$t('A published page','Eine veröffentlichte Seite'),'posts'=>$t('Latest articles','Neueste Artikel')] as $value=>$label): ?><option value="<?= $value ?>"<?= $values['homepage']===$value?' selected':'' ?>><?= $label ?></option><?php endforeach ?>
         </select></label>
-        <?php foreach (['de'=>'Deutsch','en'=>'English'] as $lang=>$label): ?>
-          <label data-care-home-language="<?= $lang ?>"<?= in_array($lang.'-AT',$enabledLanguages,true)?'':' hidden' ?>><?= $t('Static homepage','Statische Startseite') ?> · <?= $label ?><select name="home_<?= $lang ?>"><option value="">—</option>
-            <?php foreach ($values['pages'] as $entry): if ($entry['kind']!=='page'||$entry['locale']!==$lang.'-AT') continue; ?>
-              <option value="<?= View::escape($entry['id']) ?>"<?= $values['home_'.$lang]===$entry['id']?' selected':'' ?>><?= View::escape($entry['title'].' · '.$entry['path']) ?></option>
+        <?php foreach (array_combine(array_map(\CareFile\Languages::code(...),\CareFile\Languages::active($site)),array_map(fn($l)=>\CareFile\Languages::CHOICES[$l],\CareFile\Languages::active($site))) as $lang=>$label): ?>
+          <label data-care-home-language="<?= $lang ?>"<?= in_array(\CareFile\Languages::locale($lang),$enabledLanguages,true)?'':' hidden' ?>><?= $t('Static homepage','Statische Startseite') ?> · <?= $label ?><select name="home_<?= $lang ?>"><option value="">—</option>
+            <?php foreach ($values['pages'] as $entry): if ($entry['kind']!=='page'||$entry['locale']!==\CareFile\Languages::locale($lang)) continue; ?>
+              <option value="<?= View::escape($entry['id']) ?>"<?= ($values['home_'.$lang]??'')===$entry['id']?' selected':'' ?>><?= View::escape($entry['title'].' · '.$entry['path']) ?></option>
             <?php endforeach ?>
           </select></label>
         <?php endforeach ?>

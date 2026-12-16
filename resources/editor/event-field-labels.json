@@ -1,0 +1,42 @@
+{
+  "event_date": {
+    "en": "Closing date",
+    "de": "Enddatum"
+  },
+  "event_start_date": {
+    "en": "Start date",
+    "de": "Startdatum"
+  },
+  "event_opening_date": {
+    "en": "Opening date",
+    "de": "Eröffnungsdatum"
+  },
+  "event_start_time": {
+    "en": "Opening time",
+    "de": "Beginn (Uhrzeit)"
+  },
+  "event_end_time": {
+    "en": "Closing time",
+    "de": "Ende (Uhrzeit)"
+  },
+  "event_location": {
+    "en": "Venue",
+    "de": "Veranstaltungsort"
+  },
+  "event_address": {
+    "en": "Address",
+    "de": "Adresse"
+  },
+  "event_website": {
+    "en": "Event website",
+    "de": "Website der Veranstaltung"
+  },
+  "closing_help": {
+    "en": "Local time in the website time zone. Leave empty to archive at the end of the closing day.",
+    "de": "Ortszeit in der Website-Zeitzone. Leer lassen, um am Ende des Abschlusstages zu archivieren."
+  },
+  "time_help": {
+    "en": "Choose a time using the time picker.",
+    "de": "Wählen Sie eine Uhrzeit mit der Zeitauswahl."
+  }
+}

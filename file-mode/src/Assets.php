@@ -19,9 +19,18 @@ final class Assets
         $visit($entry);return array_keys($styles);
     }
 
+    /** Start shared editor chunks together rather than discovering a chain of imports. */
+    public static function studioPreloads(array $manifest,string $entry): array
+    {
+        $seen=[];$files=[];$visit=static function(string $key)use(&$visit,&$seen,&$files,$manifest):void{
+            if(isset($seen[$key]))return;$seen[$key]=true;
+            foreach($manifest[$key]['imports']??[] as $import){if(isset($manifest[$import]['file']))$files[$manifest[$import]['file']]=true;$visit($import);}
+        };$visit($entry);return array_keys($files);
+    }
+
     public static function siteVersion(array $site): string
     {
-        $urls=['/assets/site-runtime.js'];$seen=[];
+        $urls=['/assets/site-runtime.js'];if(isset($site['navigationMenus']))$urls=[...$urls,'/assets/care-navigation.css','/assets/care-navigation.js'];$seen=[];
         foreach($site['pages'] as $page){
             $id=$page['template']??null;
             if($id===null||isset($seen[$id]))continue;

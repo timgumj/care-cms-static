@@ -13,6 +13,7 @@ jobs:
   php:
     name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +46,7 @@ jobs:
   browser:
     name: Browser and Svelte integration
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -53,6 +55,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: curl, dom, fileinfo, gd, mbstring, openssl, zip
+          ini-values: opcache.enable_cli=0, opcache.jit_buffer_size=0
           coverage: none
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -84,3 +87,5 @@ jobs:
       - run: npm run test:backend-palette
       - run: npm run test:public-demo
       - run: node tests/content-list-browser.cjs
+      - run: python3 tests/admin-language-coverage.py
+      - run: npm run test:extended

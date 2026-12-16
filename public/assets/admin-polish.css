@@ -1,0 +1,98 @@
+.care-file-picker{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #aaa;background:#fff;min-width:0;position:relative;flex-wrap:wrap}
+.care-file-picker input[data-care-file-input]{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;min-width:0!important;opacity:0!important;padding:0!important;border:0!important;overflow:hidden!important;inset:10px auto auto 10px}
+.care-file-name{overflow-wrap:anywhere;min-width:0;font:inherit;color:#111}
+body.file-workspace .file-content-list-head details>div>a{display:block;color:#111!important;background:#fff!important;padding:8px 12px!important;font:inherit;text-decoration:none}
+body.file-workspace .file-content-list-head details>div>a[aria-current]{font-weight:700}
+body.file-workspace .file-content-list-head details>div>a:is(:hover,:focus-visible){color:#111!important;background:var(--care-ui-accent,#e2f755)!important}
+body.file-workspace .file-workspace-content select,body.file-workspace .file-workspace-content option{color:#111!important;background-color:#fff!important;font:inherit}
+body.file-workspace .file-list-search details>div,body.file-workspace .file-list-search details>form,body.file-workspace .file-content-list-head details>form{padding:12px;box-sizing:border-box;border:1px solid #111;background:#fff;color:#111;min-width:190px}
+body.file-workspace .file-content-list-head details :is(select,input){padding:8px 10px;line-height:1.4;border:1px solid #aaa;min-height:36px;width:100%;box-sizing:border-box}
+body.file-workspace .file-content-list-head select{border:1px solid #111;padding:7px 30px 7px 10px;min-height:36px;cursor:pointer;appearance:none;background-image:url('/assets/care-chevron.svg');background-position:right 10px center;background-size:10px;background-repeat:no-repeat}
+.media-library .media-detail-actions .media-danger{border:1px solid #111!important;padding:8px 12px!important;background:#fff!important;color:#111!important;min-height:36px!important;text-decoration:none!important;margin-inline-start:auto}
+.media-library .media-detail-actions .media-danger:disabled{opacity:.55;cursor:not-allowed}
+.media-metadata-locale{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;color:#111}
+.media-metadata-locale select{min-width:150px;padding:8px;border:1px solid #aaa;background:#fff;color:#111;font:inherit}
+.care-editor-loading{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;min-height:40vh;width:100%;color:#111;background:#fff;font:14px/1.5 'Inter',Arial,sans-serif}
+.care-editor-loading .care-editor-spinner{width:34px;height:34px;box-sizing:border-box;border:2px solid #111;border-top-color:var(--care-ui-accent,#e2f755);border-right-color:transparent;border-radius:50%!important;animation:care-editor-spin .8s linear infinite}
+@keyframes care-editor-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.care-editor-loading .care-editor-spinner{animation:none;border-right-color:var(--care-ui-accent,#e2f755)}}
+html[dir=rtl] .file-content-list-head select{background-position:left 10px center;padding-inline:10px 30px}
+
+.media-metadata-locale[hidden]{display:none!important}
+/* Keep the existing hover actions intact; only normalize buttons inside forms. */
+body.file-workspace .file-content-datagrid .care-content-actions>form{display:inline-flex;align-items:center;margin:0;padding:0;background:none}
+body.file-workspace .file-content-datagrid .care-content-actions>form>button{display:inline-flex;align-items:center;height:18px;min-height:0;margin:0;padding:0 8px;border:0;background:transparent;color:var(--care-ui-ink,#111);font:inherit;line-height:18px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+body.file-workspace .file-content-datagrid .care-content-actions>form:first-child>button{padding-inline-start:0}
+body.file-workspace dialog.care-confirm{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);padding:28px;border:1px solid #111;border-radius:0;background:#fff;color:#111;box-shadow:none;font:inherit}
+.care-confirm::backdrop{background:rgb(0 0 0 / .45)}
+.care-confirm h2{margin:0 0 16px;font-size:22px;line-height:1.2;font-weight:700;color:#111}
+.care-confirm p{margin:0;line-height:1.6;overflow-wrap:anywhere;color:#111}
+.care-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:28px}
+body.file-workspace .care-confirm-actions button{min-height:40px;padding:8px 18px;border:1px solid #111;border-radius:0;background:#fff;color:#111;font:inherit;font-weight:600;cursor:pointer}
+body.file-workspace .care-confirm-actions [data-confirm-accept]{background:var(--care-ui-accent,#e2f755)}
+.care-confirm-actions button:focus-visible{outline:2px solid #111;outline-offset:3px}
+
+.file-event-details{grid-column:1/-1;min-width:0;margin:0;padding:20px;border:1px solid #111;background:#fff}
+.file-event-details legend{padding:0 6px;font-weight:700}
+.file-event-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.file-event-fields label{min-width:0;display:grid;align-content:start;gap:7px}
+.file-event-fields input{box-sizing:border-box;width:100%;min-width:0}
+.file-event-fields small{font-size:12px;line-height:1.5;color:#555}
+@media(max-width:900px){.file-event-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.file-event-fields{grid-template-columns:1fr}}
+
+.file-event-create>p{grid-column:1/-1;margin:0;line-height:1.6}
+
+/* Scroll areas retain wheel, touch and keyboard scrolling without visible tracks. */
+html:has(body.file-workspace,body[data-cms-backend]),body.file-workspace,body.file-workspace *,body[data-cms-backend],body[data-cms-backend] *{scrollbar-width:none!important;-ms-overflow-style:none}
+html:has(body.file-workspace,body[data-cms-backend])::-webkit-scrollbar,body.file-workspace::-webkit-scrollbar,body.file-workspace *::-webkit-scrollbar,body[data-cms-backend]::-webkit-scrollbar,body[data-cms-backend] *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+body.file-workspace .cms-custom-sidebar :is(.cms-sidebar-label,.cms-sidebar-link,.cms-sidebar-link>.studio-icon,.cms-sidebar-submenu a,.cms-sidebar-label small),body[data-cms-backend] .cms-sidebar-nav :is(.cms-sidebar-label,.cms-sidebar-link,.cms-sidebar-link>.studio-icon){color:#fff!important}
+
+/* Dashboard management shortcuts keep a white surface on hover. */
+body.file-workspace .cms-dashboard .cms-dashboard-welcome-actions>a:hover{background:#fff;border-color:#111}
+
+/* Backend buttons keep their resting surface; hover only strengthens the border. */
+:is(body.file-workspace,body[data-cms-backend],body.studio-auth) :is(.cms-toolbar,.cms-custom-sidebar,.ea-sidebar,.care-editor-toolbar){--care-button-surface:transparent;--care-button-ink:#fff;--care-button-border:#fff}
+:is(body.file-workspace,body[data-cms-backend],body.studio-auth) :is(.cms-toolbar-dropdown-panel,.cms-account-panel,.care-language-menu){--care-button-surface:#fff;--care-button-ink:#111;--care-button-border:#111}
+:is(body.file-workspace,body[data-cms-backend],body.studio-auth) :is(.submit,.cms-solid-button,.menu-primary,.media-primary,.article-primary,.care-toolbar-primary,[data-confirm-accept],.media-view-switch [aria-pressed=true],.editor-rail button.active){--care-button-surface:var(--care-ui-accent,#e2f755);--care-button-ink:#111;--care-button-border:#111}
+:is(body.file-workspace,body[data-cms-backend],body.studio-auth) :is(button,input[type=submit],input[type=button],[role=button],summary,.cms-outline-button,.cms-solid-button,.studio-button,.media-button,.media-primary,.media-toolbar-link,.file-page-box,.file-trash-action,.cms-dashboard-welcome-actions>a,.cms-dashboard-compose-actions>a,.cms-dashboard-create-actions>a,.cms-dashboard-action-grid>a,.cms-quick-links>a,.care-settings-shortcuts>a):not(:disabled,[aria-disabled=true],[role=switch]):hover{background-color:var(--care-button-surface,#fff)!important;background-image:none!important;color:var(--care-button-ink,#111)!important;border-color:var(--care-button-border,#111)!important;filter:none!important}
+
+/* One boxed administration toolbar on every backend screen. */
+body.file-workspace{--care-toolbar-height:60px}
+body.file-workspace .cms-toolbar{height:var(--care-toolbar-height)!important;min-height:0!important;padding:10px 12px!important;align-items:center;gap:12px;background:#111!important;border-bottom:1px solid #444!important;box-shadow:none!important;font:550 13px/1.2 var(--care-ui-font,Inter,Arial,sans-serif)}
+body.file-workspace .cms-toolbar :is(a,summary,span,bdi,small){font-size:13px!important;font-weight:550;line-height:1.2}
+body.file-workspace .cms-toolbar :is(.cms-toolbar-left,.cms-toolbar-right){height:100%;display:flex;align-items:center!important;gap:8px;min-width:0}
+body.file-workspace .cms-toolbar .cms-toolbar-left>.cms-toolbar-dropdown{height:auto;align-self:center}
+body.file-workspace .cms-toolbar .cms-toolbar-brand,body.file-workspace .cms-toolbar .cms-toolbar-left>a,body.file-workspace .cms-toolbar :is(.cms-toolbar-dropdown,.cms-toolbar-languages details)>summary,body.file-workspace .cms-toolbar .cms-mobile-sidebar-toggle{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:38px!important;min-height:38px!important;padding:0 12px!important;margin:0;border:1px solid #555!important;background:#111!important;color:#fff!important;box-shadow:none;white-space:nowrap;flex:none}
+body.file-workspace .cms-toolbar .cms-toolbar-brand{width:auto!important;min-width:0!important;cursor:default;font-weight:650}
+body.file-workspace .cms-toolbar .cms-toolbar-brand>span{font-weight:650}
+body.file-workspace .cms-toolbar .cms-mark{display:grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid #888;background:#111;color:#fff;font-size:12px!important}
+body.file-workspace .cms-toolbar .studio-icon{width:16px;height:16px;flex:none;color:inherit!important}
+body.file-workspace .cms-toolbar .cms-chevron{margin:0;display:inline-flex;align-items:center}
+body.file-workspace .cms-toolbar .cms-toolbar-languages{margin:0;height:100%}
+body.file-workspace .cms-toolbar .cms-avatar{display:block;width:24px;height:24px;min-width:24px;object-fit:cover;margin:0;border:1px solid #888;background:#111}
+body.file-workspace .cms-toolbar .cms-account-name{max-width:180px}
+body.file-workspace .cms-toolbar .cms-toolbar-left>a:hover,body.file-workspace .cms-toolbar :is(.cms-toolbar-dropdown,.cms-toolbar-languages details):is([open],:hover)>summary,body.file-workspace .cms-toolbar .cms-mobile-sidebar-toggle:hover{border-color:#fff!important;background:#111!important;color:#fff!important}
+body.file-workspace .cms-toolbar :is(.cms-toolbar-dropdown-panel,.care-language-menu){--care-button-surface:#fff;--care-button-ink:#111;--care-button-border:#111;position:absolute;top:calc(100% + 8px);padding:6px;min-width:190px;max-width:calc(100vw - 24px);background:#fff!important;color:#111!important;border:1px solid #111!important;box-shadow:none!important}
+body.file-workspace .cms-toolbar .cms-toolbar-dropdown-panel{inset-inline-start:0;inset-inline-end:auto}
+body.file-workspace .cms-toolbar :is(.cms-account .cms-toolbar-dropdown-panel,.care-language-menu){inset-inline-start:auto;inset-inline-end:0}
+body.file-workspace .cms-toolbar :is(.cms-toolbar-dropdown-panel,.care-language-menu) :is(a,button){min-height:34px!important;height:auto;padding:8px 10px!important;border:1px solid transparent!important;background:#fff!important;color:#111!important;line-height:1.4;white-space:normal}
+body.file-workspace .cms-toolbar :is(.cms-toolbar-dropdown-panel,.care-language-menu) :is(a,button):hover{border-color:#111!important;background:#fff!important;color:#111!important}
+body.file-workspace .cms-toolbar .cms-account-role{display:block;padding:8px 10px;margin-bottom:4px;border-bottom:1px solid #aaa;color:#555}
+body.file-workspace .cms-toolbar .cms-mobile-sidebar-toggle{display:none}
+@media(max-width:991px){body.file-workspace .cms-toolbar .cms-mobile-sidebar-toggle{display:flex}}
+@media(max-width:600px){
+ body.file-workspace{--care-toolbar-height:52px}
+ body.file-workspace .cms-toolbar{padding:8px!important;gap:8px}
+ body.file-workspace .cms-toolbar :is(.cms-toolbar-left,.cms-toolbar-right){gap:4px}
+ body.file-workspace .cms-toolbar .cms-toolbar-brand,body.file-workspace .cms-toolbar .cms-toolbar-left>a,body.file-workspace .cms-toolbar :is(.cms-toolbar-dropdown,.cms-toolbar-languages details)>summary,body.file-workspace .cms-toolbar .cms-mobile-sidebar-toggle{height:36px!important;min-height:36px!important;padding:0 8px!important;gap:6px}
+ body.file-workspace .cms-toolbar :is(.cms-toolbar-brand>span:last-child,.cms-toolbar-left>a>span,.cms-toolbar-label,.cms-account-name){display:none!important}
+ body.file-workspace .cms-toolbar .cms-toolbar-left>.cms-toolbar-dropdown>summary>.cms-chevron{display:none}
+ body.file-workspace .cms-toolbar .cms-mark{width:20px;height:20px}
+}
+
+body.file-workspace.cms-workspace .cms-toolbar .cms-toolbar-languages .care-language-menu a:is(:hover,:focus-visible){background:#fff!important;color:#111!important;border-color:#111!important}
+
+body.file-workspace .cms-toolbar :is(.cms-toolbar-dropdown-panel,.care-language-menu) :is(a,button):focus-visible{outline:2px solid #111!important;outline-offset:-2px;border-color:#111!important;background:#fff!important;color:#111!important}
+
+@media(max-width:600px){body.file-workspace .cms-toolbar .cms-account>summary::after{display:none}}

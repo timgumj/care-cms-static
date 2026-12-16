@@ -18,9 +18,11 @@ if ($view === 'edit') $bodyClass .= ' ea-edit';
 if ($view === 'media' && !empty($picker)) $bodyClass .= ' file-media-picker';
 ?>
 <!doctype html>
-<html lang="<?= $language ?>">
+<html lang="<?= $language ?>" dir="<?= \App\Service\AdminTranslations::direction($language) ?>">
 <head>
 <meta charset="utf-8">
+<script type="application/json" id="care-admin-i18n"><?= json_encode(['locale'=>$language,'messages'=>\App\Service\AdminTranslations::catalog($language),'aliases'=>\App\Service\AdminTranslations::aliases()],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) ?></script>
+<script src="<?= View::escape(\CareFile\Assets::url('/assets/admin-i18n.js')) ?>" defer></script>
 <link rel="icon" type="image/svg+xml" href="/assets/care-icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -48,8 +50,8 @@ if ($view === 'media' && !empty($picker)) $bodyClass .= ' file-media-picker';
 <?php if ($view==='accounts'): ?><link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/users.css?v=20261120-min12')) ?>"><?php endif ?>
 <?php if (in_array($view,['accounts','consent','audio'],true)): ?><script src="<?= View::escape(\CareFile\Assets::url('/assets/file-admin-controls.js')) ?>" defer></script><?php endif ?>
 <?php if ($view === 'menus'): ?>
-<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/menu-editor.css?v=13')) ?>">
-<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/menu-editor.js?v=2')) ?>" defer></script>
+<link rel="stylesheet" href="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/menu-editor.css?v=14')) ?>">
+<script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/menu-editor.js?v=3')) ?>" defer></script>
 <?php endif ?>
 <?php if ($view === 'edit'): ?>
 <?php if (in_array($status,['saved','published'],true)): ?><meta name="practice-editor-saved" content="<?= View::escape(json_encode(['user'=>$_SESSION['accountId'],'kind'=>$isArticle?'post':'page','id'=>$page['id']])) ?>"><?php endif ?>
@@ -71,7 +73,17 @@ if ($view === 'media' && !empty($picker)) $bodyClass .= ' file-media-picker';
 <?php if($view==='entry-new'): ?><script src="<?= \CareFile\Renderer::escape(\CareFile\Assets::url('/assets/entry-create.js?v=20261120')) ?>" defer></script><?php endif ?>
 <?php if(isset($editingPermissions)&&!$editingPermissions['design']):?><style><?=($editingPermissions['posts']??false)?'.care-content-access a[href="/manage/new/"],.care-content-access a[href^="/manage/new/?kind=page"],':'.care-content-access a[href^="/manage/new/"],'?>.care-content-access form[action^="/manage/content/"],.care-content-access a[href^="/manage/quick-edit/"],.care-content-access a[href="/manage/trash/"]{display:none!important}</style><?php endif?>
 <?php if(in_array($view,['care-options','design'],true)):?><link rel="stylesheet" href="<?=View::escape(\CareFile\Assets::url('/assets/care-settings.css'))?>"><script src="<?=View::escape(\CareFile\Assets::url('/assets/care-settings.js'))?>" defer></script><?php endif?>
+<?php if (!in_array($view,['login','invite','two-factor'],true)): ?>
+<link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/care-ui.css?v=1')) ?>">
+<?php endif ?>
+<link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/admin-languages.css')) ?>">
+<link rel="stylesheet" href="<?= View::escape(\CareFile\Assets::url('/assets/admin-polish.css')) ?>">
+<script src="<?= View::escape(\CareFile\Assets::url('/assets/admin-confirm.js')) ?>" defer></script>
+<script src="<?= View::escape(\CareFile\Assets::url('/assets/admin-ui.js')) ?>" defer></script>
+<?php if(in_array($view,['page-builder','article-editor'],true)): ?>
+<style>body.care-editor-booting{visibility:hidden;overflow:hidden}body.care-editor-booting [data-builder-boot],body.care-editor-booting [data-article-boot]{visibility:visible;position:fixed;inset:0;z-index:2147483640;margin:0;background:#fff;display:flex;align-items:center;justify-content:center;gap:12px;color:#111;font:13px Inter,Arial,sans-serif}</style>
+<?php endif ?>
 </head>
-<body class="<?= $bodyClass ?>">
+<body class="<?= $bodyClass ?><?=in_array($view,['page-builder','article-editor'],true)?' care-editor-booting':''?>">
 <script src="<?= View::escape(\CareFile\Assets::url('/assets/cms-start.js')) ?>"></script>
 

@@ -1,4 +1,4 @@
-const {clickEditor}=require('./BuilderUI.cjs');
+const {clickEditor,openSection}=require('./BuilderUI.cjs');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {execFileSync,spawn}=require('node:child_process'),{chromium}=require('playwright');
 const {expect}=require('playwright/test');
@@ -8,6 +8,22 @@ execFileSync(php,['bin/install.php','--data='+data,'--username='+username,'--pas
 const env={...process.env,CARE_FILE_ROOT:data,CARE_PAGE_BUILDER:'',CARE_VISUAL_PILOT:'',CARE_STATIC_PUBLISH:'1',CARE_FRONTEND_ORIGIN:origin,CARE_THEME_MEDIA_ROOT:path.join(root,'examples/vita/theme')};
 const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php';$store=careFileStore();"+code],{cwd:root,env,encoding:'utf8'});
 const id=mutate("$id=$store->createEntry(['title'=>'Builder parity','slug'=>'builder-parity','locale'=>'en-AT','kind'=>'page']);$p=$store->workspace()['pages'][$id];$p['content']='<main id=\"main\" class=\"vh-wrap\"><section id=\"test-section\" style=\"padding:40px 10px\"><h1>Original heading</h1><p>First paragraph</p><p>Last paragraph</p><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:24px\"><div id=\"first-column\"><p>Column text</p></div><div id=\"second-column\" style=\"min-height:80px\"></div></div></section></main>';$store->updatePage($id,$p['version'],$p,false,'owner');echo $id;").trim();
+const scrollingEntries=JSON.parse(mutate(`
+ $ids=[];
+ foreach (['page','article'] as $kind) {
+   $id=$store->createEntry(['title'=>'Editor scroll check','slug'=>'editor-scroll-check','locale'=>'en-AT','kind'=>$kind]);
+   $entry=$store->workspace()['pages'][$id];
+   $block=static fn(string $id,string $tag,string $text):array=>['id'=>$id,'type'=>'element','tag'=>$tag,'props'=>[],
+      'children'=>[['id'=>$id.'-text','type'=>'text','text'=>$text]]];
+   $blocks=[$block('scroll-start','h2','Start of scroll test')];
+   for ($i=1;$i<=30;$i++) $blocks[]=$block('scroll-p'.$i,'p','Scroll check paragraph '.$i);
+   $blocks[]=$block('scroll-end','p','End of scroll test');
+   $entry['builderDocument']=['version'=>1,'nodes'=>[['id'=>'scroll-section','type'=>'element','tag'=>'section','module'=>'section','props'=>[],'children'=>$blocks]]];
+   $store->updatePage($id,$entry['version'],$entry,false,'owner');
+   $ids[$kind]=$id;
+ }
+ echo json_encode($ids);
+`));
 const server=spawn(php,['-S','127.0.0.1:8087','-t','public','public/index.php'],{cwd:root,env,windowsHide:true,stdio:['ignore','ignore','pipe']});server.stderr.on('data',d=>fs.appendFileSync(path.join(work,'server.log'),d));
 (async()=>{let browser,page;try{
  for(let i=0;i<80;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
@@ -16,26 +32,35 @@ const server=spawn(php,['-S','127.0.0.1:8087','-t','public','public/index.php'],
  async function login(p,user,pw){await p.goto(origin+'/manage/login/');await p.locator('[name=username]').fill(user);await p.locator('[name=password]').fill(pw);await p.locator('button[type=submit]').click();await p.waitForURL('**/manage/');}
  await login(page,username,password);await page.goto(origin+'/manage/builder/'+id+'/');await page.locator('iframe.canvas-ready').waitFor();
  const canvas=page.frameLocator('iframe[title="Real page builder preview"]');
- await page.getByRole('button',{name:'Open Workspace',exact:true}).click();await expect(page.getByRole('button',{name:'Basic: text and images',exact:true})).toBeVisible();await page.getByRole('button',{name:'Open Workspace',exact:true}).click();
+ await page.getByRole('button',{name:'Open Editing tools',exact:true}).click();await expect(page.getByRole('button',{name:'Basic: text and images',exact:true})).toBeVisible();await page.getByRole('button',{name:'Open Editing tools',exact:true}).click();
  await expect(page.locator('.builder-toolbar')).toHaveCSS('background-color','rgb(17, 17, 17)');
- await expect(page.getByRole('button',{name:'Exit to dashboard',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
+ await expect(page.getByRole('button',{name:'Exit',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
  await canvas.locator('h1 [contenteditable=true]').click();await page.getByRole('button',{name:'Page sections',exact:true}).click();
  await expect(page.locator('.navigator')).toBeVisible();await expect(page.locator('.inspector')).toBeVisible();
+ const branch=page.locator('.navigator .expand').first();
+ const arrow=branch.locator('.care-chevron');
+ await expect(arrow).toHaveCSS('width','16px');
+ await expect(arrow).toHaveCSS('mask-image',/care-chevron\.svg/);
+ const wasExpanded=await branch.getAttribute('aria-expanded')==='true';
+ await branch.click();
+ await expect(branch).toHaveAttribute('aria-expanded',String(!wasExpanded));
+ await branch.click();
+ await expect(branch).toHaveAttribute('aria-expanded',String(wasExpanded));
  let [left,middle,right]=await Promise.all(['.navigator','.canvas-area','.inspector'].map(s=>page.locator(s).boundingBox()));assert.ok(left.x+left.width<=middle.x+1&&middle.x+middle.width<=right.x+1,'Layers and settings dock on opposite sides');
- await page.getByLabel('Search layers',{exact:true}).fill('Last paragraph');await expect(page.locator('.navigator button.node').filter({hasText:'Last paragraph'})).toHaveCount(1);await expect(page.locator('.navigator .layer-label').filter({hasText:/^H1$/})).toHaveCount(0);
- await page.locator('.navigator button.node').filter({hasText:'Last paragraph'}).click();await expect(page.getByLabel('Module text',{exact:true})).toHaveText('Last paragraph');await expect(page.locator('.navigator')).toBeVisible();await page.getByLabel('Search layers',{exact:true}).fill('');
- await page.getByRole('button',{name:'Full screen',exact:true}).click();assert.ok(Math.abs((await page.locator('.editor-rail').boundingBox()).y-(await page.locator('.canvas-area').boundingBox()).y)<1,'rail starts at canvas top in fullscreen');await page.getByRole('button',{name:'Toggle page details',exact:true}).click();await expect(page.locator('.page-metadata')).toBeHidden();await page.screenshot({path:path.join(work,'layers-and-settings.png'),fullPage:true});
- await page.getByRole('button',{name:'Design',exact:true}).click();await expect(page.getByRole('button',{name:'Appearance',exact:true})).toBeVisible();await clickEditor(page,'Spacing');await expect(page.getByLabel('Selected module desktop margin top',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Advanced',exact:true}).click();await expect(page.getByLabel('Entrance animation',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Content',exact:true}).focus();await page.keyboard.press('ArrowRight');await expect(page.getByRole('button',{name:'Design',exact:true})).toBeFocused();
- await page.getByRole('button',{name:'Wireframe view',exact:true}).click();await expect(page.locator('.wireframe-view')).toBeVisible();await expect(page.locator('.canvas')).toBeHidden();
+ await page.getByLabel('Search page outline',{exact:true}).fill('Last paragraph');await expect(page.locator('.navigator button.node').filter({hasText:'Last paragraph'})).toHaveCount(1);await expect(page.locator('.navigator .layer-label').filter({hasText:/^H1$/})).toHaveCount(0);
+ await page.locator('.navigator button.node').filter({hasText:'Last paragraph'}).click();await expect(page.getByLabel('Block text',{exact:true})).toHaveText('Last paragraph');await expect(page.locator('.navigator')).toBeVisible();await page.getByLabel('Search page outline',{exact:true}).fill('');
+ assert.ok(await page.locator('.builder.fullscreen').count());assert.ok(Math.abs((await page.locator('.editor-rail').boundingBox()).y-(await page.locator('.canvas-area').boundingBox()).y)<1,'rail starts at canvas top in fullscreen');await page.getByRole('button',{name:'Toggle page details',exact:true}).click();await expect(page.locator('.page-metadata')).toBeHidden();await page.screenshot({path:path.join(work,'layers-and-settings.png'),fullPage:true});
+ await page.getByRole('button',{name:'Design',exact:true}).click();await openSection(page,'spacing');await expect(page.getByLabel('Selected block desktop margin top',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Advanced',exact:true}).click();await openSection(page,'animation');await expect(page.getByLabel('Entrance animation',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Content',exact:true}).focus();await page.keyboard.press('ArrowRight');await expect(page.getByRole('button',{name:'Design',exact:true})).toBeFocused();
+ await page.getByRole('button',{name:'Wireframe view',exact:true}).click();await expect(page.locator('.wireframe-view')).toBeVisible();await expect(page.locator('.canvas')).toBeVisible();
  await page.locator('.wire-select').filter({hasText:'First paragraph'}).click();await page.locator('.wire-block.current > .wire-header').getByRole('button',{name:'Duplicate Paragraph',exact:true}).click();
- await page.getByLabel('Module text',{exact:true}).fill('Independent wireframe copy');await expect(page.locator('.wire-select').filter({hasText:'First paragraph'})).toHaveCount(1);await expect(page.locator('.wire-select').filter({hasText:'Independent wireframe copy'})).toHaveCount(1);
- await page.locator('.wire-block.current > .wire-header').getByRole('button',{name:'Delete Paragraph',exact:true}).click();await expect(page.locator('.wire-select').filter({hasText:'Independent wireframe copy'})).toHaveCount(0);await clickEditor(page,'Undo');await expect(page.locator('.wire-select').filter({hasText:'Independent wireframe copy'})).toHaveCount(1);
+ await page.getByLabel('Block text',{exact:true}).fill('Independent wireframe copy');await expect(page.locator('.wire-select').filter({hasText:'First paragraph'})).toHaveCount(1);await expect(page.locator('.wire-select').filter({hasText:'Independent wireframe copy'})).toHaveCount(1);
+ await page.locator('.wire-block.current > .wire-header').getByRole('button',{name:'Delete Paragraph',exact:true}).click();await page.getByRole('dialog',{name:'Confirm action',exact:true}).getByRole('button',{name:'Confirm',exact:true}).click();await expect(page.locator('.wire-select').filter({hasText:'Independent wireframe copy'})).toHaveCount(0);await clickEditor(page,'Undo');await expect(page.locator('.wire-select').filter({hasText:'Independent wireframe copy'})).toHaveCount(1);
  await page.screenshot({path:path.join(work,'wireframe.png'),fullPage:true});await page.getByRole('button',{name:'Wireframe view',exact:true}).click();await expect(page.locator('.canvas')).toBeVisible();
  await canvas.locator('h1 [contenteditable=true]').fill('Saved from the canvas keyboard');await page.keyboard.press('Control+s');await page.getByRole('status').filter({hasText:'Draft saved'}).waitFor();
  let state=await(await page.request.get(origin+'/manage/builder/'+id+'/state/')).json();assert.ok(JSON.stringify(state.document).includes('Saved from the canvas keyboard'));assert.equal((await page.request.get(origin+'/en/builder-parity/')).status(),404,'keyboard save cannot publish');
  await page.getByRole('button',{name:'Editor help',exact:true}).click();await expect(page.locator('.editor-help')).toBeVisible();await expect(page.locator('.inspector')).toBeVisible();await page.screenshot({path:path.join(work,'editing-guide.png'),fullPage:true});
- await page.getByRole('button',{name:'Global styles',exact:true}).click();await page.getByLabel('Accent hex colour',{exact:true}).fill('#334455');await page.getByRole('button',{name:'Publish global styles',exact:true}).click();await page.getByRole('status').filter({hasText:'Global styles published'}).waitFor();await page.screenshot({path:path.join(work,'global-styles.png'),fullPage:true});
+ await page.getByRole('button',{name:'Global styles',exact:true}).click();await page.getByLabel('Search global styles',{exact:true}).fill('accent');await page.getByLabel('Accent hex colour',{exact:true}).fill('#334455');await page.getByRole('button',{name:'Publish global styles',exact:true}).click();await page.getByRole('status').filter({hasText:'Global styles published'}).waitFor();await page.screenshot({path:path.join(work,'global-styles.png'),fullPage:true});
  const globals=await(await page.request.get(origin+'/manage/builder-design/')).json();assert.equal(globals.design.primary,'#334455');assert.equal((await page.request.get(origin+'/en/builder-parity/')).status(),404,'global style publication does not publish page drafts');
  const headers={'X-CSRF-Token':state.token,Accept:'application/json'};
  assert.equal((await page.request.post(origin+'/manage/builder-design/',{headers,data:{version:globals.version-1,design:globals.design}})).status(),409,'stale global saves are rejected');
@@ -43,9 +68,76 @@ const server=spawn(php,['-S','127.0.0.1:8087','-t','public','public/index.php'],
  assert.equal((await page.request.post(origin+'/manage/builder-design/',{data:{version:globals.version,design:globals.design}})).status(),403,'global saves require CSRF');
  // The editor must remain usable without horizontal page overflow on a small screen.
  await page.getByRole('button',{name:'Global styles',exact:true}).click();await page.setViewportSize({width:390,height:844});await expect(page.locator('.inspector')).toBeVisible();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(work,'small-screen-settings.png'),fullPage:true});
+ for (const [kind,entryId] of Object.entries(scrollingEntries)) {
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto(origin+'/manage/edit/'+entryId+'/');
+  await page.locator('iframe.canvas-ready').waitFor();
+  const status=page.locator('.toolbar-status');
+  await expect(status).toHaveText('Draft loaded · publication unchanged');
+  await expect(status).toHaveCSS('white-space','nowrap');
+  assert.ok(await status.evaluate(node=>node.scrollWidth<=node.clientWidth),kind+' status fits on one line');
+  for (const action of ['Undo','Redo','Preview','Return to normal view']) await expect(page.getByRole('button',{name:action,exact:true}).locator('svg')).toHaveCount(1);
+  const atViewportBottom=locator=>expect.poll(()=>locator.evaluate(node=>Math.abs(innerHeight-node.getBoundingClientRect().bottom))).toBeLessThan(2);
+  await atViewportBottom(page.locator('.canvas-area'));
+  await canvas.getByText('Start of scroll test',{exact:true}).click();
+  await page.getByRole('button',{name:'Design',exact:true}).click();
+  const tabs=page.getByRole('toolbar',{name:'Block setting sections'});
+  const design=tabs.getByRole('button',{name:'Design',exact:true});
+  await expect(design).toHaveCSS('font-size','12px');
+  await expect(design).toHaveCSS('font-weight','700');
+  await expect(design).toHaveCSS('border-bottom-width','1px');
+  await expect(design).toHaveCSS('border-bottom-color','rgb(17, 17, 17)');
+  await expect(design).toHaveCSS('background-color','rgb(255, 255, 255)');
+  await expect(tabs.getByRole('button',{name:'Content',exact:true})).toHaveCSS('font-weight','400');
+  const inspector=page.locator('.inspector-scroll');
+  const sectionNames=['typography','sizing','spacing','background','border','opacity'];
+  for(const name of sectionNames){
+   const section=inspector.locator('[data-setting-group="'+name+'"]');
+   await expect(section).not.toHaveAttribute('open','');
+   await expect(section.locator(':scope > summary')).toHaveCSS('font-size','12px');
+  }
+  await page.screenshot({path:path.join(work,kind+'-design-closed.png')});
+  await openSection(page,'typography');
+  const slider=page.getByLabel('Variable weight slider',{exact:true});
+  await expect(slider).toBeVisible();
+  await expect(slider).toHaveCSS('background-color','rgb(17, 17, 17)');
+  await expect(inspector.locator('[data-setting-group="typography"] label').first()).toHaveCSS('font-weight','400');
+  await page.screenshot({path:path.join(work,kind+'-typography.png')});
+  await openSection(page,'spacing');
+  await expect(page.getByLabel('Selected block desktop margin top',{exact:true})).toBeVisible();
+  await inspector.evaluate(node=>node.scrollTop=node.scrollHeight);
+  await atViewportBottom(inspector);
+  await expect.poll(()=>inspector.evaluate(node=>node.scrollHeight-node.clientHeight-node.scrollTop)).toBeLessThan(2);
+  await expect(inspector.locator('.box-controls button').last()).toBeInViewport();
+  await page.getByRole('button',{name:'Page sections',exact:true}).click();
+  await page.getByRole('button',{name:'Expand all',exact:true}).click();
+  const lastLayer=page.locator('.navigator .node').filter({hasText:'End of scroll test'});
+  await lastLayer.click();
+  await expect(page.getByLabel('Block text',{exact:true})).toHaveText('End of scroll test');
+  await expect(canvas.getByText('End of scroll test',{exact:true})).toBeInViewport();
+  await atViewportBottom(page.locator('.navigator'));
+  await page.getByRole('button',{name:'Add blocks',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Content blocks',exact:true})).toBeVisible();
+  const drawer=page.locator('.navigator .drawer-body');
+  await expect.poll(()=>drawer.evaluate(node=>node.scrollTop)).toBe(0);
+  await page.locator('.module-buttons summary').getByText('Dynamic content',{exact:true}).click();
+  await drawer.evaluate(node=>node.scrollTop=node.scrollHeight);
+  await expect(page.locator('.module-buttons button').last()).toBeInViewport();
+  await page.getByRole('button',{name:'Content library',exact:true}).click();
+  await expect(page.locator('.navigator').getByRole('heading',{name:'Content library',exact:true})).toBeVisible();
+  await expect.poll(()=>drawer.evaluate(node=>node.scrollTop)).toBe(0);
+  await page.getByText('Keep content for reuse',{exact:true}).click();
+  await drawer.evaluate(node=>node.scrollTop=node.scrollHeight);
+  await expect(page.getByRole('button',{name:'Save selected block',exact:true})).toBeInViewport();
+  await page.getByRole('button',{name:'Content library',exact:true}).click();
+  await page.getByRole('button',{name:'Toggle page details',exact:true}).click();
+  await atViewportBottom(page.locator('.canvas-area'));
+  assert.equal(await page.evaluate(()=>window.scrollY),0,kind+' tools scroll independently of the editor shell');
+  await page.screenshot({path:path.join(work,kind+'-editor-scroll.png'),fullPage:true});
+ }
  const clientPassword=crypto.randomBytes(20).toString('hex');mutate("$store->saveTeamMember(null,['email'=>'client@example.invalid','name'=>'Client','role'=>'editor','enabled'=>'1','password'=>'"+clientPassword+"']);");const clientContext=await browser.newContext();const client=await clientContext.newPage();await login(client,'client@example.invalid',clientPassword);
  assert.equal((await client.request.get(origin+'/manage/builder-design/')).status(),403,'client editors cannot access global styles');
- await client.goto(origin+'/manage/builder/vita-en-about/');await client.locator('iframe.canvas-ready').waitFor();await expect(client.getByRole('button',{name:'Global styles',exact:true})).toHaveCount(0);await client.getByRole('button',{name:'Wireframe view',exact:true}).click();await expect(client.locator('.wire-header button[title="Duplicate module"],.wire-header button[title="Delete module"],.wire-header button[draggable=true]')).toHaveCount(0);
+ await client.goto(origin+'/manage/builder/vita-en-about/');await client.locator('iframe.canvas-ready').waitFor();await expect(client.getByRole('button',{name:'Global styles',exact:true})).toHaveCount(0);await client.getByRole('button',{name:'Wireframe view',exact:true}).click();await expect(client.locator('.wire-header button[title="Duplicate block"],.wire-header button[title="Delete block"],.wire-header button[draggable=true]')).toHaveCount(0);
  assert.deepEqual(errors,[]);console.log('PASS: independent docked panels, layer search, compact keyboard settings, live wireframe duplicate/delete/Undo, canvas draft shortcut, help, validated global styles, conflict/CSRF/client locks and small-screen layout.');
  }catch(e){if(page)await page.screenshot({path:path.join(work,'failure.png'),fullPage:true});throw e;}finally{await browser?.close();server.kill();if(process.env.CARE_TEST_OUTPUT){fs.mkdirSync(process.env.CARE_TEST_OUTPUT,{recursive:true});for(const name of fs.readdirSync(work))if(/\.(png|log)$/.test(name))fs.copyFileSync(path.join(work,name),path.join(process.env.CARE_TEST_OUTPUT,name));}}
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});

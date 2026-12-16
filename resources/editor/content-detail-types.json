@@ -1,0 +1,122 @@
+{
+  "text": {
+    "en": "Short text",
+    "de": "Kurzer Text"
+  },
+  "textarea": {
+    "en": "Text area",
+    "de": "Textbereich"
+  },
+  "number": {
+    "en": "Decimal number",
+    "de": "Dezimalzahl"
+  },
+  "integer": {
+    "en": "Whole number",
+    "de": "Ganze Zahl"
+  },
+  "date": {
+    "en": "Calendar date",
+    "de": "Kalenderdatum"
+  },
+  "time": {
+    "en": "Time of day",
+    "de": "Uhrzeit"
+  },
+  "datetime": {
+    "en": "Date and time",
+    "de": "Datum und Uhrzeit"
+  },
+  "date_span": {
+    "en": "Date period",
+    "de": "Zeitraum"
+  },
+  "url": {
+    "en": "Web address",
+    "de": "Webadresse"
+  },
+  "link": {
+    "en": "Website link",
+    "de": "Website-Link"
+  },
+  "image": {
+    "en": "Library image",
+    "de": "Bibliotheksbild"
+  },
+  "gallery": {
+    "en": "Image collection",
+    "de": "Bildersammlung"
+  },
+  "files": {
+    "en": "Download links",
+    "de": "Download-Links"
+  },
+  "boolean": {
+    "en": "On / off",
+    "de": "An / Aus"
+  },
+  "select": {
+    "en": "Single choice",
+    "de": "Einzelauswahl"
+  },
+  "multiple": {
+    "en": "Several choices",
+    "de": "Mehrfachauswahl"
+  },
+  "radio": {
+    "en": "Visible choices",
+    "de": "Sichtbare Auswahl"
+  },
+  "email": {
+    "en": "Email address",
+    "de": "E-Mail-Adresse"
+  },
+  "phone": {
+    "en": "Telephone number",
+    "de": "Telefonnummer"
+  },
+  "details": {
+    "en": "Detail panel",
+    "de": "Detailbereich"
+  },
+  "items": {
+    "en": "Repeatable items",
+    "de": "Wiederholbare Einträge"
+  },
+  "related": {
+    "en": "Connected content",
+    "de": "Verknüpfte Inhalte"
+  },
+  "list": {
+    "en": "Ordered list",
+    "de": "Geordnete Liste"
+  },
+  "tags": {
+    "en": "Keywords",
+    "de": "Schlagwörter"
+  },
+  "table": {
+    "en": "Data table",
+    "de": "Datentabelle"
+  },
+  "color": {
+    "en": "Colour value",
+    "de": "Farbwert"
+  },
+  "icon": {
+    "en": "Symbol",
+    "de": "Symbol"
+  },
+  "range": {
+    "en": "Value slider",
+    "de": "Wertregler"
+  },
+  "directory": {
+    "en": "Shared choices",
+    "de": "Gemeinsame Auswahl"
+  },
+  "video": {
+    "en": "Video address",
+    "de": "Videoadresse"
+  }
+}

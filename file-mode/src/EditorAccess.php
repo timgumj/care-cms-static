@@ -43,6 +43,11 @@ final class EditorAccess {
         }
         $authoring=($after['kind']??'')==='article'&&($caps['posts']??false)&&isset($after['builderDocument'])&&(!isset($before['builderDocument'])||PageBuilder::authorable($before['builderDocument']));
         if($authoring&&!$caps['design'])PageBuilder::validateAuthorDocument($after['builderDocument'],$after['builderSources']??[]);
+        if(($before['fields']??[])!==($after['fields']??[])){
+            if(!$caps['settings']&&!$authoring)throw new \InvalidArgumentException('Content details are locked for this account.');
+            $site=careFileStore()->workspace();
+            foreach(Fields::all($site) as $f)if(($before['fields'][$f['key']]??null)!==($after['fields'][$f['key']]??null))Fields::assertAccess($f,$caps);
+        }
         if(!$caps['images'])foreach(['featuredImage','featuredAlt'] as $key)if(($before[$key]??'')!==($after[$key]??''))throw new \InvalidArgumentException('Featured image changes are locked.');
         if($publish&&!$caps['publish'])throw new \InvalidArgumentException('This account can save drafts but cannot publish.');
         if(!$caps['settings'])foreach($authoring?['path','locale','kind','template']:['title','seoTitle','description','category','path','locale','kind','template'] as $key)if(($before[$key]??null)!==($after[$key]??null))throw new \InvalidArgumentException('Page settings are locked for this account.');

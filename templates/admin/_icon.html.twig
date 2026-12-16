@@ -1,1 +1,6 @@
+{% if name in ['chevron-up','chevron-down','chevron-right','chevron-left','arrow-up','arrow-down','arrow-right','arrow-left'] %}
+{% set direction = name|split('-') %}
+<span class="{{ icon_class|default('studio-icon') }} care-{{ direction[0] }} care-{{ direction[0] }}--{{ direction[1] }}" aria-hidden="true"></span>
+{% else %}
 <svg class="{{ icon_class|default('studio-icon') }}" aria-hidden="true" width="{{ icon_size|default(18) }}" height="{{ icon_size|default(18) }}"><use href="/assets/admin-icons.svg?v=5#{{ name }}"/></svg>
+{% endif %}

@@ -1,0 +1,57 @@
+English	Español	Français	العربية	简体中文
+All file types	Todos los tipos de archivo	Tous les types de fichiers	كل أنواع الملفات	所有文件类型
+Alt text	Texto alternativo	Texte alternatif	النص البديل	替代文本
+Any dimensions	Todas las dimensiones	Toutes les dimensions	كل الأبعاد	所有尺寸
+Any file size	Todos los tamaños	Toutes les tailles	كل أحجام الملفات	所有文件大小
+Bulk select	Selección múltiple	Sélection multiple	تحديد متعدد	批量选择
+Choose file	Elegir archivo	Choisir un fichier	اختيار ملف	选择文件
+Choose files	Elegir archivos	Choisir des fichiers	اختيار ملفات	选择文件
+No file selected	Ningún archivo seleccionado	Aucun fichier sélectionné	لم يتم اختيار ملف	未选择文件
+file selected.	archivo seleccionado.	fichier sélectionné.	ملف محدد.	个文件已选择。
+files selected.	archivos seleccionados.	fichiers sélectionnés.	ملفات محددة.	个文件已选择。
+Create WebP copy	Crear copia WebP	Créer une copie WebP	إنشاء نسخة WebP	创建 WebP 副本
+Create a WebP copy	Crear una copia WebP	Créer une copie WebP	إنشاء نسخة WebP	创建 WebP 副本
+Download ZIP	Descargar ZIP	Télécharger le ZIP	تنزيل ZIP	下载 ZIP
+Download file	Descargar archivo	Télécharger le fichier	تنزيل الملف	下载文件
+File URL	URL del archivo	URL du fichier	رابط الملف	文件网址
+Filter media	Filtrar medios	Filtrer les médias	تصفية الوسائط	筛选媒体
+Focal position	Posición del foco	Position du point focal	موضع التركيز	焦点位置
+Image dimensions	Dimensiones de imagen	Dimensions de l’image	أبعاد الصورة	图片尺寸
+Manage audio	Gestionar audio	Gérer les fichiers audio	إدارة الصوت	管理音频
+Manage image replacements	Gestionar sustituciones de imágenes	Gérer les remplacements d’images	إدارة استبدال الصور	管理图片替换
+More filters	Más filtros	Plus de filtres	مزيد من عوامل التصفية	更多筛选条件
+Next file	Archivo siguiente	Fichier suivant	الملف التالي	下一个文件
+Previous file	Archivo anterior	Fichier précédent	الملف السابق	上一个文件
+Optimize as WebP	Optimizar como WebP	Optimiser en WebP	تحسين بصيغة WebP	优化为 WebP
+Quality	Calidad	Qualité	الجودة	质量
+Save details	Guardar detalles	Enregistrer les détails	حفظ التفاصيل	保存详情
+Select visible	Seleccionar visibles	Sélectionner les éléments visibles	تحديد العناصر الظاهرة	选择可见项
+Show more files	Mostrar más archivos	Afficher plus de fichiers	عرض المزيد من الملفات	显示更多文件
+Spreadsheets	Hojas de cálculo	Feuilles de calcul	جداول البيانات	电子表格
+Videos	Vídeos	Vidéos	مقاطع الفيديو	视频
+Video	Vídeo	Vidéo	فيديو	视频
+Starter images cannot be deleted.	Las imágenes del paquete inicial no se pueden eliminar.	Les images du kit de démarrage ne peuvent pas être supprimées.	لا يمكن حذف صور حزمة البداية.	入门包图片无法删除。
+The original stays unchanged.	El original no cambia.	L’original reste inchangé.	يبقى الأصل دون تغيير.	原始文件保持不变。
+Up to 10 files per upload. Images up to 25 MB retain up to 3,840 px. PDF, MP4, WebM, CSV, XLSX and ODS files up to 25 MB are stored privately. Your server may have lower limits.	Hasta 10 archivos por subida. Las imágenes de hasta 25 MB conservan hasta 3840 px. PDF, MP4, WebM, CSV, XLSX y ODS de hasta 25 MB se guardan de forma privada. Tu servidor puede tener límites menores.	Jusqu’à 10 fichiers par envoi. Les images de 25 Mo maximum conservent jusqu’à 3 840 px. Les fichiers PDF, MP4, WebM, CSV, XLSX et ODS de 25 Mo maximum sont stockés en privé. Votre serveur peut imposer des limites inférieures.	حتى 10 ملفات في كل رفع. تحتفظ الصور حتى 25 ميغابايت بدقة تصل إلى 3840 بكسل. تُخزّن ملفات PDF وMP4 وWebM وCSV وXLSX وODS حتى 25 ميغابايت بشكل خاص. قد يفرض الخادم حدودًا أقل.	每次最多上传 10 个文件。最大 25 MB 的图片保留最多 3840 像素。最大 25 MB 的 PDF、MP4、WebM、CSV、XLSX 和 ODS 文件私密存储。服务器可能有更低的限制。
+Use this image	Usar esta imagen	Utiliser cette image	استخدام هذه الصورة	使用此图片
+Width (px)	Ancho (px)	Largeur (px)	العرض (بكسل)	宽度（px）
+Metadata language	Idioma de los metadatos	Langue des métadonnées	لغة البيانات الوصفية	元数据语言
+Choose a page	Elegir una página	Choisir une page	اختيار صفحة	选择页面
+Choose the default website language and an optional second language. Dashboard language is separate.	Elige el idioma predeterminado del sitio y un segundo idioma opcional. El idioma del escritorio es independiente.	Choisissez la langue par défaut du site et une seconde langue facultative. La langue du tableau de bord est indépendante.	اختر لغة الموقع الافتراضية ولغة ثانية اختيارية. لغة لوحة التحكم مستقلة.	选择网站默认语言和可选的第二语言。控制面板语言独立设置。
+Choosing one language switches this plugin off. Turn it on again under Plugins to manage website languages.	Elegir un solo idioma desactiva este plugin. Actívalo de nuevo en Plugins para gestionar los idiomas del sitio.	Choisir une seule langue désactive cette extension. Réactivez-la dans Extensions pour gérer les langues du site.	اختيار لغة واحدة يعطّل هذه الإضافة. أعد تفعيلها من الإضافات لإدارة لغات الموقع.	选择单一语言会关闭此插件。可在插件中重新启用以管理网站语言。
+Default website language	Idioma predeterminado del sitio	Langue par défaut du site	لغة الموقع الافتراضية	网站默认语言
+Second website language	Segundo idioma del sitio	Seconde langue du site	لغة الموقع الثانية	网站第二语言
+Save languages	Guardar idiomas	Enregistrer les langues	حفظ اللغات	保存语言
+Website languages saved.	Idiomas del sitio guardados.	Langues du site enregistrées.	تم حفظ لغات الموقع.	网站语言已保存。
+Change language setup	Cambiar configuración de idiomas	Modifier la configuration des langues	تغيير إعداد اللغات	更改语言配置
+Enable a second language, create and publish its homepage, then choose it as the default. Existing content is preserved. URL changes keep redirects where possible.	Activa un segundo idioma, crea y publica su inicio y luego elígelo como predeterminado. El contenido se conserva y los cambios de URL mantienen redirecciones cuando es posible.	Activez une seconde langue, créez et publiez son accueil, puis choisissez-la par défaut. Le contenu est conservé et les changements d’URL gardent des redirections si possible.	فعّل لغة ثانية وأنشئ صفحتها الرئيسية وانشرها ثم اخترها افتراضية. يُحفظ المحتوى وتبقى عمليات إعادة التوجيه حيثما أمكن.	启用第二语言，创建并发布其首页后即可将其设为默认语言。现有内容会保留，并尽可能为网址变更保留重定向。
+Multilingual website	Sitio multilingüe	Site multilingue	موقع متعدد اللغات	多语言网站
+Choose a default and optional second website language. Translate pages, posts and media.	Elige un idioma predeterminado y otro opcional. Traduce páginas, artículos y medios.	Choisissez une langue par défaut et une seconde facultative. Traduisez pages, articles et médias.	اختر لغة افتراضية وثانية اختيارية. ترجم الصفحات والمقالات والوسائط.	选择默认语言和可选的第二语言，翻译页面、文章和媒体。
+Manage website languages in the multilingual plugin.	Gestiona los idiomas del sitio en el plugin multilingüe.	Gérez les langues du site dans l’extension multilingue.	أدر لغات الموقع من إضافة تعدد اللغات.	在多语言插件中管理网站语言。
+Create translation	Crear traducción	Créer une traduction	إنشاء ترجمة	创建译文
+Back to list	Volver a la lista	Retour à la liste	العودة إلى القائمة	返回列表
+selected	seleccionados	sélectionnés	محدد	已选择
+Showing	Mostrando	Affichage	عرض	显示
+images optimized and website references updated.	imágenes optimizadas y referencias del sitio actualizadas.	images optimisées et références du site mises à jour.	صور محسّنة ومراجع الموقع محدّثة.	张图片已优化，网站引用已更新。
+WebP, SVG or animated files kept unchanged.	archivos WebP, SVG o animados sin cambios.	fichiers WebP, SVG ou animés conservés.	ملفات WebP أو SVG أو متحركة دون تغيير.	个 WebP、SVG 或动画文件保持不变。
+files deleted.	archivos eliminados.	fichiers supprimés.	ملفات محذوفة.	个文件已删除。
