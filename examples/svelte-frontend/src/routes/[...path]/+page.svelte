@@ -1,5 +1,5 @@
 <script>
-  import ThemePage from '$lib/ThemePage.svelte';
+  import ThemePage from '#lib/ThemePage.svelte';
   let { data } = $props();
 </script>
 

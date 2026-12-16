@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { readPage } from '$lib/content.server.js';
+import { readPage } from '#lib/content.server.js';
 
 export const trailingSlash = 'always';
 

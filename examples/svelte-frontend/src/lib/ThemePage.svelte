@@ -1,6 +1,6 @@
 <script>
  import {onMount,tick} from 'svelte';
- import ContentNode from '$lib/ContentNode.svelte';
+ import ContentNode from '#lib/ContentNode.svelte';
  let {data}=$props();
  let fields=$state({...data.fields});
  let imageSettings=$state({...data.imageSettings});

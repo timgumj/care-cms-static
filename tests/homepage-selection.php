@@ -9,7 +9,7 @@ $store=careFileStore();
 if($templateMode){
     $site=$store->published();$root=$site['pages']['home'];
     $selected=$root;$selected['id']='selected-template';$selected['path']='/angebot/';$selected['locale']='de-AT';$selected['title']=$selected['seoTitle']='Selected template homepage';
-    $site['pages'][$selected['id']]=$selected;$site['homepage']='static';$site['home_de']=$selected['id'];
+    $site['pages'][$selected['id']]=$selected;$site['language']='de-AT';$site['contentLanguages']=['de-AT'];$site['homepage']='static';$site['home_de']=$selected['id'];
     $html=CareFile\SitePublisher::page($root,$site);
     expect(str_contains($html,'Selected template homepage'),'template publisher uses the selected homepage metadata');
     expect(CareFile\Renderer::homepagePage($root,$site)['id']===$selected['id'],'homepage toolbar resolves the selected template identity');

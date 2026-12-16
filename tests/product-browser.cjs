@@ -97,7 +97,10 @@ const mutate=code=>execFileSync(php,['-r',"require 'file-mode/src/bootstrap.php'
   await page.goto(origin+'/manage/library/');await page.locator('.media-tile[data-source="'+uploadedImage.src+'"]').click();
   const deleted=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/manage/media/bulk/'));
   await page.locator('[data-detail-delete]').click();await page.locator('dialog.care-confirm [data-confirm-accept]').click();
-  assert.ok((await (await deleted).json()).results.every(r=>r.ok));await page.locator('.media-tile[data-source="'+uploadedImage.src+'"]').waitFor({state:'detached'});
+  assert.ok((await (await deleted).json()).results.every(r=>!r.ok),'media referenced by a saved release remains protected');
+  await page.locator('[data-media-details-close]').click();await page.locator('[data-open-upload]').click();await page.locator('#media-files').setInputFiles(path.join(root,'public/assets/starters/team.webp'));
+  const unusedUpload=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/manage/media/upload/'));await page.locator('[data-media-upload] button[type=submit]').click();const unused=(await(await unusedUpload).json()).data[0];await page.locator('.media-tile[data-source="'+unused.src+'"]').click();
+  const unusedDeleted=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/manage/media/bulk/'));await page.locator('[data-detail-delete]').click();await page.locator('dialog.care-confirm [data-confirm-accept]').click();assert.ok((await(await unusedDeleted).json()).results.every(r=>r.ok));await page.locator('.media-tile[data-source="'+unused.src+'"]').waitFor({state:'detached'});
   await page.locator('.media-tile[data-source="/assets/starters/team.webp"]').click();
   assert.equal(await page.locator('[data-detail-delete]').isDisabled(),true);assert.equal(await page.locator('[data-media-protected]').isVisible(),true);
   console.log('PASS: visible pencil text edits, black/yellow-green editor, full media picker upload, metadata, crop, image selection and administrator deletion.');
