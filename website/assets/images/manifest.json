@@ -1,0 +1,362 @@
+{
+  "1": {
+    "title": "Visual page editor",
+    "caption": "Page editing overview",
+    "variants": {
+      "640": {
+        "file": "visual-page-editor-640.4482c4960a.webp",
+        "bytes": 22336
+      },
+      "1200": {
+        "file": "visual-page-editor-1200.8b4982f2e3.webp",
+        "bytes": 47720
+      },
+      "1920": {
+        "file": "visual-page-editor-1920.ce308b834a.webp",
+        "bytes": 87208
+      }
+    }
+  },
+  "2": {
+    "title": "Dashboard",
+    "caption": "Content management overview",
+    "variants": {
+      "640": {
+        "file": "dashboard-640.92c983366a.webp",
+        "bytes": 13000
+      },
+      "1200": {
+        "file": "dashboard-1200.7c8d353897.webp",
+        "bytes": 34632
+      },
+      "1920": {
+        "file": "dashboard-1920.df8995a10d.webp",
+        "bytes": 71338
+      }
+    }
+  },
+  "3": {
+    "title": "Editing workspace",
+    "caption": "Choose simple or full editing tools",
+    "variants": {
+      "640": {
+        "file": "editing-workspace-640.2d686cb2ec.webp",
+        "bytes": 23904
+      },
+      "1200": {
+        "file": "editing-workspace-1200.7495c73965.webp",
+        "bytes": 54926
+      },
+      "1920": {
+        "file": "editing-workspace-1920.82278d16b2.webp",
+        "bytes": 106672
+      }
+    }
+  },
+  "4": {
+    "title": "Inline rich text editing",
+    "caption": "Format text directly beside the page",
+    "variants": {
+      "640": {
+        "file": "inline-rich-text-640.6b61189fde.webp",
+        "bytes": 24514
+      },
+      "1200": {
+        "file": "inline-rich-text-1200.a0546d0e4f.webp",
+        "bytes": 54700
+      },
+      "1920": {
+        "file": "inline-rich-text-1920.6aca70ec50.webp",
+        "bytes": 103026
+      }
+    }
+  },
+  "5": {
+    "title": "Nested page structure",
+    "caption": "Organise parent and child elements",
+    "variants": {
+      "640": {
+        "file": "nested-page-structure-640.00a476b7b4.webp",
+        "bytes": 25126
+      },
+      "1200": {
+        "file": "nested-page-structure-1200.ac15a5ad8d.webp",
+        "bytes": 58746
+      },
+      "1920": {
+        "file": "nested-page-structure-1920.83c5cd1135.webp",
+        "bytes": 110904
+      }
+    }
+  },
+  "6": {
+    "title": "Mobile preview",
+    "caption": "Review responsive page layouts",
+    "variants": {
+      "640": {
+        "file": "mobile-preview-640.625adad0c3.webp",
+        "bytes": 12414
+      },
+      "1200": {
+        "file": "mobile-preview-1200.f2e8014a5b.webp",
+        "bytes": 31482
+      },
+      "1920": {
+        "file": "mobile-preview-1920.194a78f3ec.webp",
+        "bytes": 63724
+      }
+    }
+  },
+  "7": {
+    "title": "Text design controls",
+    "caption": "Fonts, sizes, colours and spacing",
+    "variants": {
+      "640": {
+        "file": "text-design-640.b7577d11ab.webp",
+        "bytes": 27658
+      },
+      "1200": {
+        "file": "text-design-1200.be44fff320.webp",
+        "bytes": 64782
+      },
+      "1920": {
+        "file": "text-design-1920.8551082aa6.webp",
+        "bytes": 127000
+      }
+    }
+  },
+  "8": {
+    "title": "Reusable content library",
+    "caption": "Saved sections and layouts",
+    "variants": {
+      "640": {
+        "file": "content-library-640.ce16e38db3.webp",
+        "bytes": 23680
+      },
+      "1200": {
+        "file": "content-library-1200.23581e4d1d.webp",
+        "bytes": 54878
+      },
+      "1920": {
+        "file": "content-library-1920.7ad0ac0941.webp",
+        "bytes": 102328
+      }
+    }
+  },
+  "9": {
+    "title": "Global styles",
+    "caption": "Website colours and typography",
+    "variants": {
+      "640": {
+        "file": "global-styles-640.653f210c55.webp",
+        "bytes": 24670
+      },
+      "1200": {
+        "file": "global-styles-1200.6fa2ddc19f.webp",
+        "bytes": 57568
+      },
+      "1920": {
+        "file": "global-styles-1920.6e57ba4952.webp",
+        "bytes": 109436
+      }
+    }
+  },
+  "10": {
+    "title": "Visibility and CSS",
+    "caption": "Device-specific visibility and styling",
+    "variants": {
+      "640": {
+        "file": "visibility-and-css-640.90c46b6900.webp",
+        "bytes": 28118
+      },
+      "1200": {
+        "file": "visibility-and-css-1200.769e431c3a.webp",
+        "bytes": 67514
+      },
+      "1920": {
+        "file": "visibility-and-css-1920.c978dac4c9.webp",
+        "bytes": 129724
+      }
+    }
+  },
+  "11": {
+    "title": "Visual post editor",
+    "caption": "Edit article content in its page layout",
+    "variants": {
+      "640": {
+        "file": "visual-post-editor-640.1deb624e38.webp",
+        "bytes": 16596
+      },
+      "1200": {
+        "file": "visual-post-editor-1200.036ab29251.webp",
+        "bytes": 44750
+      },
+      "1920": {
+        "file": "visual-post-editor-1920.d8519d6397.webp",
+        "bytes": 87540
+      }
+    }
+  },
+  "12": {
+    "title": "Menu editor",
+    "caption": "Menu content and display locations",
+    "variants": {
+      "640": {
+        "file": "menu-editor-640.729daa6f6d.webp",
+        "bytes": 14430
+      },
+      "1200": {
+        "file": "menu-editor-1200.66be5cde4d.webp",
+        "bytes": 38442
+      },
+      "1920": {
+        "file": "menu-editor-1920.13a1e519d4.webp",
+        "bytes": 82370
+      }
+    }
+  },
+  "13": {
+    "title": "Site layouts",
+    "caption": "Shared headers, content layouts and footers",
+    "variants": {
+      "640": {
+        "file": "site-layouts-640.f8d2e1b823.webp",
+        "bytes": 10942
+      },
+      "1200": {
+        "file": "site-layouts-1200.c37762cd6b.webp",
+        "bytes": 27464
+      },
+      "1920": {
+        "file": "site-layouts-1920.1ecaddd87a.webp",
+        "bytes": 55904
+      }
+    }
+  },
+  "14": {
+    "title": "Plugins",
+    "caption": "Optional website features and services",
+    "variants": {
+      "640": {
+        "file": "plugins-640.eb5d8a10ca.webp",
+        "bytes": 16518
+      },
+      "1200": {
+        "file": "plugins-1200.10bd3521e1.webp",
+        "bytes": 47858
+      },
+      "1920": {
+        "file": "plugins-1920.dd659711ae.webp",
+        "bytes": 102132
+      }
+    }
+  },
+  "15": {
+    "title": "Connect AI",
+    "caption": "AI editing setup and publishing controls",
+    "variants": {
+      "640": {
+        "file": "connect-ai-640.7de9ee9151.webp",
+        "bytes": 12160
+      },
+      "1200": {
+        "file": "connect-ai-1200.a13953fe84.webp",
+        "bytes": 35046
+      },
+      "1920": {
+        "file": "connect-ai-1920.797059ae47.webp",
+        "bytes": 75946
+      }
+    }
+  },
+  "16": {
+    "title": "Media library",
+    "caption": "Browse and manage website images",
+    "variants": {
+      "640": {
+        "file": "media-library-640.0c26bf21ec.webp",
+        "bytes": 13954
+      },
+      "1200": {
+        "file": "media-library-1200.a2203a0bec.webp",
+        "bytes": 36516
+      },
+      "1920": {
+        "file": "media-library-1920.2331782f86.webp",
+        "bytes": 76314
+      }
+    }
+  },
+  "17": {
+    "title": "Website languages",
+    "caption": "Language and homepage assignments",
+    "variants": {
+      "640": {
+        "file": "website-languages-640.b50036a37b.webp",
+        "bytes": 9852
+      },
+      "1200": {
+        "file": "website-languages-1200.1f2d2aa4d8.webp",
+        "bytes": 27504
+      },
+      "1920": {
+        "file": "website-languages-1920.0a81412257.webp",
+        "bytes": 60606
+      }
+    }
+  },
+  "18": {
+    "title": "Team access",
+    "caption": "Role-specific editing permissions",
+    "variants": {
+      "640": {
+        "file": "team-access-640.e8435a6ef7.webp",
+        "bytes": 24434
+      },
+      "1200": {
+        "file": "team-access-1200.94936d5907.webp",
+        "bytes": 64332
+      },
+      "1920": {
+        "file": "team-access-1920.6371f981f2.webp",
+        "bytes": 129854
+      }
+    }
+  },
+  "19": {
+    "title": "Sign in",
+    "caption": "Dashboard languages and password visibility",
+    "variants": {
+      "640": {
+        "file": "sign-in-640.86b91c98bc.webp",
+        "bytes": 2934
+      },
+      "1200": {
+        "file": "sign-in-1200.7e9b9a8445.webp",
+        "bytes": 8466
+      },
+      "1920": {
+        "file": "sign-in-1920.91e9f8b2e8.webp",
+        "bytes": 17518
+      }
+    }
+  },
+  "20": {
+    "title": "Post permalink and SEO",
+    "caption": "Article URL, excerpt and search title",
+    "variants": {
+      "640": {
+        "file": "post-permalink-seo-640.cd9f620269.webp",
+        "bytes": 7890
+      },
+      "1200": {
+        "file": "post-permalink-seo-1200.3fc6c92eb5.webp",
+        "bytes": 20796
+      },
+      "1920": {
+        "file": "post-permalink-seo-1920.38afea67a6.webp",
+        "bytes": 45178
+      }
+    }
+  }
+}

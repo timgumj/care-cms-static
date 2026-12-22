@@ -1,5 +1,7 @@
 # Care CMS Static
 
+[Visit the Care CMS website](https://timgumj.github.io/care-cms-static/) · [Features](https://timgumj.github.io/care-cms-static/features/) · [Documentation](https://timgumj.github.io/care-cms-static/docs/) · [Get started](https://timgumj.github.io/care-cms-static/get-started/)
+
 Database-free editable websites. The PHP dashboard writes private JSON/files and publishes HTML; a frontend package defines the client design. No SQL server, SQLite database, Node server or build tools are required on the deployed PHP host.
 
 This repository contains the shared CMS, a fictional demo and an optional SvelteKit frontend example. It does not contain a client website, installation accounts, password hashes, security keys, uploads or hosting credentials. The database edition and existing client installations remain separate.

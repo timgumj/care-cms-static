@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://timgumj.github.io/care-cms-static/sitemap.xml
