@@ -45,6 +45,9 @@ const username='language-'+crypto.randomBytes(5).toString('hex'),password=crypto
   }
   await checkLayoutSpacing();
   async function checkUpwardMenu(card,selector,upward=true){
+    await card.hover();const firstFrame=await card.locator(selector).evaluate(summary=>{summary.click();const c=summary.closest('.care-layout-card').getBoundingClientRect(),m=summary.parentElement.querySelector('.care-layout-popover').getBoundingClientRect();return {left:m.left-c.left,right:c.right-m.right};});
+    assert.ok(firstFrame.left>=10&&firstFrame.right>=10,'menus are positioned inside their column before the first paint: '+JSON.stringify(firstFrame));
+    await card.locator(selector).click();
     await card.hover();const trigger=card.locator(selector);await trigger.click();const menu=trigger.locator('..').locator('.care-layout-popover');await menu.waitFor();
     const c=await card.boundingBox(),m=await menu.boundingBox(),a=await trigger.boundingBox();
     if(upward)assert.ok(m.y+m.height<=a.y-6,'default and area menus open upward');else assert.ok(m.y>=a.y+a.height+6,'other layout menus open downward');const padding=await menu.evaluate(n=>{const r=n.getBoundingClientRect(),first=n.firstElementChild.getBoundingClientRect(),last=n.lastElementChild.getBoundingClientRect();return {top:first.top-r.top,bottom:r.bottom-last.bottom,scrolling:n.scrollHeight>n.clientHeight};});if(upward&&c.y<300)assert.equal(padding.scrolling,false,'top-row layout menus fit without clipping their bottom padding');if(!padding.scrolling)assert.ok(Math.abs(padding.top-padding.bottom)<1,'black menus have equal visible top and bottom padding');assert.ok(m.x>=c.x+10&&m.x+m.width<=c.x+c.width-10,'menus stay inside their column');

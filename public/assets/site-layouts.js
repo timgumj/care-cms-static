@@ -25,7 +25,10 @@
     const toolbar=document.querySelector('.cms-toolbar')?.getBoundingClientRect().bottom??0;
     menu.style.maxHeight=Math.max(64,downward?innerHeight-anchor.bottom-24:anchor.top-Math.max(toolbar,8)-16)+'px';
   }
-  function more(items,label){const d=node('details','care-layout-more');const summary=node('summary');summary.title=label;summary.setAttribute('aria-label',label);summary.append(icon('dots'));d.append(summary);const list=node('div','care-layout-popover');for(const [text,fn,symbol] of items){const option=button(text,()=>{d.open=false;fn();});if(symbol){option.replaceChildren(icon(symbol),node('span','',text));option.classList.add('care-layout-icon-option');}list.append(option);}d.append(list);d.addEventListener('toggle',()=>positionMenu(d));return d;}
+  function more(items,label){const d=node('details','care-layout-more');const summary=node('summary');summary.title=label;summary.setAttribute('aria-label',label);summary.append(icon('dots'));d.append(summary);const list=node('div','care-layout-popover');for(const [text,fn,symbol] of items){const option=button(text,()=>{d.open=false;fn();});if(symbol){option.replaceChildren(icon(symbol),node('span','',text));option.classList.add('care-layout-icon-option');}list.append(option);}d.append(list);
+    // Position during activation: the native toggle event can run after the first paint.
+    summary.addEventListener('click',event=>{event.preventDefault();d.open=!d.open;positionMenu(d);});
+    d.addEventListener('toggle',()=>positionMenu(d));return d;}
   function shift(set,offset){const order=Object.keys(state.sets).filter(id=>id!=='default'),i=order.indexOf(set.id),next=i+offset;if(next<0||next>=order.length)return;[order[i],order[next]]=[order[next],order[i]];change({operation:'reorder',order});}
   function partRow(set,slot){
     const part=set.parts?.[locale]?.[slot],mode=part?.mode??'inherit',base=set.id==='default',filled=mode!=='hidden'&&(mode==='custom'||base&&slot!=='body');
