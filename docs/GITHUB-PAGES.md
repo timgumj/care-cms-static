@@ -52,8 +52,7 @@ the variants and byte sizes. No credentials or real client content are included.
 Images declare their dimensions and responsive `srcset`/`sizes`. The first main
 image on Home and Features is eager/high priority; the remaining images are lazy
 loaded. Opening a screenshot loads its 1920-pixel view in an accessible dialog.
-Images still open through ordinary links if JavaScript is unavailable. Fonts are
-system fonts; no analytics, embeds, remote fonts or third-party scripts load.
+Images still open through ordinary links if JavaScript is unavailable. Roboto Mono is self-hosted under the SIL Open Font License (see `website/assets/fonts/OFL.txt`). No analytics, embeds, remote font requests or third-party scripts load. The homepage keeps the complete screenshot beside the introduction on desktop; smaller screens show it first. CSS uses a content-hashed filename to avoid stale styles after deployment.
 
 The checker enforces compressed HTML/CSS/JavaScript budgets and a 240 KB maximum
 per image. Lab audits are a development check, not a guarantee of field Core Web
