@@ -74,6 +74,13 @@ Use straight SVG arrows for internal navigation and diagonal SVG arrows for
 external destinations. Rebuild the CSS filename from its SHA-256 content hash
 and update all five HTML references when changing styles.
 
+Describe the product as a flat-file CMS for static websites. Lead with the
+visitor's outcome, then show actual features; do not imply automatic WordPress
+migration or promise integrations that require an external provider. The Home
+page includes six illustrated feature cards in three desktop columns, two on
+tablets and one on mobile. Body paragraphs start at 16 px, headings at 30 px,
+list items at 14 px and interface captions at 12 px. Use 1.4 line height.
+
 The download currently points to the verified v0.1.1 hosting release. The site
 states that development screenshots may show newer features. When publishing a
 new installer, update its version, download and instruction links, requirements

@@ -76,7 +76,8 @@ const username='language-'+crypto.randomBytes(5).toString('hex'),password=crypto
   await profile.locator('[name=username]').fill(username);await profile.locator('[name=password]').fill(password);
   await Promise.all([profile.waitForURL('**/manage/'),profile.locator('button[type=submit]').click()]);
   await profile.goto(origin+'/manage/profile/owner/');await profile.locator('select[name=language]').selectOption('fr');
-  await Promise.all([profile.waitForURL('**/manage/profile/owner/**'),profile.locator('button[value=locale]').click()]);
+  // The current profile URL already matches the old wildcard. Wait for the save redirect.
+  await Promise.all([profile.waitForURL(url=>url.pathname==='/manage/profile/owner/'&&url.searchParams.get('status')==='saved'),profile.locator('button[value=locale]').click()]);
   await profile.reload();assert.equal(await profile.locator('html').getAttribute('lang'),'fr','saved profile language wins');
   const logoutToken=await profile.locator('form[action="/manage/logout/"] [name=_token]').inputValue();
   await profile.request.post(origin+'/manage/logout/',{form:{_token:logoutToken}});
