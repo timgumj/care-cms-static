@@ -83,13 +83,17 @@ const username='language-'+crypto.randomBytes(5).toString('hex'),password=crypto
   assert.deepEqual(await page.locator('[name=locale] option').evaluateAll(ns=>ns.map(n=>n.value)),['','en-AT']);
 
   await page.goto(origin+'/manage/profile/owner/');await page.locator('.care-file-picker').waitFor();assert.ok((await page.locator('.care-file-picker').innerText()).includes('Elegir archivo'),'profile picker is translated too');
-  let releaseState;const stateGate=new Promise(resolve=>releaseState=resolve);
-  await page.route('**/manage/builder/vita-en-home/state/',async route=>{await stateGate;await route.continue();});
-  await page.goto(origin+'/manage/builder/vita-en-home/',{waitUntil:'domcontentloaded'});
+  // Builder state is embedded in the page now. Hold the editor module to exercise a real slow load.
+  let releaseEditor;const editorGate=new Promise(resolve=>releaseEditor=resolve);
+  const modulePattern=/\/assets\/studio-pilot\/assets\/builder-[^/?]+\.js(?:\?.*)?$/;
+  await page.route(modulePattern,async route=>{await editorGate;await route.continue();});
+  const moduleRequest=page.waitForRequest(modulePattern);
+  await page.goto(origin+'/manage/builder/vita-en-home/',{waitUntil:'commit'});
+  await moduleRequest;
   const spinner=page.locator('.care-editor-spinner').first();await spinner.waitFor();
   const ring=await spinner.evaluate(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return {width:r.width,height:r.height,radius:s.borderRadius,animation:s.animationName};});
   assert.ok(ring.width>=24&&Math.abs(ring.width-ring.height)<1&&ring.radius==='50%'&&ring.animation!=='none','editor displays a circular animated loading indicator');
-  releaseState();await page.locator('.builder-toolbar').waitFor();
+  releaseEditor();await page.locator('.builder-toolbar').waitFor();
   assert.deepEqual(errors,[]);await page.close();
   await new Promise(resolve=>{server.once('exit',resolve);server.kill();});server=null;
   console.log('PASS: fixed website language pair, VITA setup, language icon, localized media, dropdown dismissal, black list controls, plugin deactivation');
