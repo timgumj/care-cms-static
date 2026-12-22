@@ -23,7 +23,7 @@
     "symfony/mailer": "7.4.*",
     "symfony/password-hasher": "7.4.*",
     "symfony/yaml": "7.4.*",
-    "twig/twig": "^3.31"
+    "twig/twig": "^3.32.1"
   },
   "autoload": {
     "psr-4": {

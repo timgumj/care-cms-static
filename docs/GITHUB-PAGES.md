@@ -66,6 +66,14 @@ navigation bold with no coloured underline. Use white, black, neutral grey and
 the CMS lime (`#e4fa50`), thin borders, minimal framing and no decorative gradients
 or hover background fills.
 
+Use the same content frame for the header, hero, sections and footer: up to
+1660 px wide, with 32 px desktop gutters, 24 px tablet gutters and 16 px mobile
+gutters. Sections share 76 px vertical padding on desktop and 48 px on mobile.
+The Features introduction uses the same text-and-screenshot hero as Home.
+Use straight SVG arrows for internal navigation and diagonal SVG arrows for
+external destinations. Rebuild the CSS filename from its SHA-256 content hash
+and update all five HTML references when changing styles.
+
 The download currently points to the verified v0.1.1 hosting release. The site
 states that development screenshots may show newer features. When publishing a
 new installer, update its version, download and instruction links, requirements
