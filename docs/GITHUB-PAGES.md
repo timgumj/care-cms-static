@@ -79,7 +79,15 @@ visitor's outcome, then show actual features; do not imply automatic WordPress
 migration or promise integrations that require an external provider. The Home
 page includes six illustrated feature cards in three desktop columns, two on
 tablets and one on mobile. Body paragraphs start at 16 px, headings at 30 px,
-list items at 14 px and interface captions at 12 px. Use 1.4 line height.
+list items, navigation and interface captions at 14 px. Keep the approved brand
+lockup unchanged. Body copy uses 1.4 line height; headings use 1.16 to remove
+60% of the previous extra leading without overlapping letters. Stack section
+descriptions beneath their headings. Frame each illustrated feature with a
+1 px neutral border and internal padding. Text-and-image rows use a 36 px
+desktop gap and let the text fill its column.
+Use thin neutral separators between major sections, and individually bordered
+feature and toolkit cards. Footer links share a centered inline row with thin
+vertical separators; Documentation uses the internal straight-arrow icon.
 
 The download currently points to the verified v0.1.1 hosting release. The site
 states that development screenshots may show newer features. When publishing a
